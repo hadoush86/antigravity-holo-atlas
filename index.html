@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Holo Atlas — 3D Hologram Diorama Map</title>
+
+  <!-- Apple PWA & Web App Manifest -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Holo Atlas" />
+  <meta name="theme-color" content="#071428" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+
+  <style>
+    :root {
+      --accent: #16d690;
+      --cover: #0b4a3e;
+      --bg-deep: #050b18;
+      --glass: rgba(8, 17, 34, 0.76);
+      --glass-strong: rgba(8, 17, 34, 0.9);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f7ff;
+      --muted: #9eb3cc;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 24%, var(--cover) 0%, #071328 52%, var(--bg-deep) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      transition: background 0.6s ease;
+      overscroll-behavior: none;
+      user-select: none;
+    }
+
+    body.mode-paper {
+      background: radial-gradient(circle at 50% 22%, #1a3860 0%, #0d1d3b 58%, #071024 100%);
+    }
+    body.mode-fantasy {
+      background: radial-gradient(circle at 50% 18%, #241152 0%, #0d1238 52%, #050716 100%);
+    }
+
+    /* Main responsive app shell: side-by-side when unfolded! */
+    .app-shell {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #map-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #atlas-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #atlas-canvas:active { cursor: grabbing; }
+
+    /* Hologram Scanlines Overlay */
+    #holo-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(34, 245, 216, 0.08) 0px,
+          rgba(34, 245, 216, 0.08) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        radial-gradient(circle at center, transparent 48%, rgba(6, 182, 212, 0.28) 100%);
+      box-shadow: inset 0 0 40px rgba(34, 245, 216, 0.35);
+      z-index: 6;
+    }
+    body.mode-holo #holo-overlay { opacity: 1; }
+
+    /* 3D Projected Labels Layer */
+    #labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .map-pin {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 4px 10px 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(8, 18, 36, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #f4f8ff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+      transition: opacity 0.18s ease, border-color 0.2s ease;
+      will-change: transform;
+    }
+    .map-pin:hover, .map-pin:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+    .map-pin.occluded {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pin-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+      flex-shrink: 0;
+    }
+    .pin-peak .pin-dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
+    .pin-beach .pin-dot { background: #ffd84d; box-shadow: 0 0 8px #ffd84d; }
+    .pin-portal { border-color: rgba(34, 245, 216, 0.55); }
+    .pin-portal .pin-dot { background: #22f5d8; box-shadow: 0 0 10px #22f5d8; }
+    .pin-elev {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #d8b4fe;
+      margin-left: 2px;
+    }
+    .pin-go {
+      font-size: 11px;
+      color: #22f5d8;
+      font-weight: 800;
+    }
+
+    /* Fantasy Creature Mini-Card on Map */
+    .creature-minicard {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 5px 10px 5px 6px;
+      border-radius: 13px;
+      border: 1.5px solid var(--el-color);
+      background: linear-gradient(135deg, rgba(10, 14, 34, 0.92), rgba(20, 22, 52, 0.88));
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--el-color) 48%, transparent);
+      color: #fff;
+      cursor: pointer;
+      pointer-events: auto;
+      white-space: nowrap;
+      transition: opacity 0.2s ease;
+      will-change: transform;
+    }
+    .creature-minicard.occluded { opacity: 0; pointer-events: none; }
+    .cmc-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--el-color);
+      color: #06101f;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .cmc-icon svg { width: 17px; height: 17px; }
+    .cmc-body { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+    .cmc-name { font-size: 12.5px; font-weight: 800; letter-spacing: 0.01em; }
+    .cmc-hp { font-size: 10px; font-weight: 700; color: var(--el-color); }
+
+    /* ======================================================================
+       TOP NAVIGATION & HEADER HUD
+       ====================================================================== */
+    .top-hud {
+      position: absolute;
+      top: calc(var(--sat) + 10px);
+      left: calc(var(--sal) + 10px);
+      right: calc(var(--sar) + 10px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .nav-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .group-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      pointer-events: auto;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .group-tabs::-webkit-scrollbar { display: none; }
+
+    .group-tab {
+      min-height: 44px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .group-tab.active {
+      background: var(--accent);
+      color: #04131c;
+    }
+
+    .top-right-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-shrink: 0;
+    }
+
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #e2f1ff;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .view-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      pointer-events: auto;
+      padding-bottom: 2px;
+    }
+    .view-pills::-webkit-scrollbar { display: none; }
+
+    .view-pill {
+      min-height: 44px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #dce9fa;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    .view-pill.active {
+      background: rgba(255, 255, 255, 0.94);
+      color: #061326;
+      border-color: #fff;
+      font-weight: 800;
+    }
+    .view-pill.view-back {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .title-banner {
+      display: inline-flex;
+      flex-direction: column;
+      align-self: flex-start;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(6, 14, 28, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: min(320px, 82vw);
+    }
+    #view-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+    #view-subtitle {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ======================================================================
+       BOTTOM ACTION HUD & HINT PILL
+       ====================================================================== */
+    .bottom-hud {
+      position: absolute;
+      left: calc(var(--sal) + 10px);
+      right: calc(var(--sar) + 10px);
+      bottom: calc(var(--sab) + 12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    #hint-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(7, 15, 30, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #c7daef;
+      font-size: 11.5px;
+      font-weight: 500;
+      transition: opacity 0.25s ease;
+    }
+    /* Hide hint text whenever a card is open! */
+    body.card-open #hint-pill {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .hud-dock {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      pointer-events: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      max-width: 100%;
+    }
+
+    .hud-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 13px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+    .hud-btn:active { transform: scale(0.95); }
+    .hud-btn.active {
+      background: rgba(34, 245, 216, 0.22);
+      border-color: #22f5d8;
+      color: #9ffef0;
+    }
+    .hud-btn[data-style="paper"] {
+      background: linear-gradient(135deg, #ff8a73, #ffd84d);
+      color: #1c1008;
+    }
+    .hud-btn[data-style="fantasy"] {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: #fff;
+    }
+    .hud-btn-hunt {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: rgba(192, 132, 252, 0.45);
+    }
+
+    /* Loading pill & Toast */
+    #loading-pill {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--glass-strong);
+      border: 1px solid var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 30;
+      pointer-events: none;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
+    }
+    #loading-pill.hidden { display: none; }
+
+    #toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--sab) + 84px);
+      transform: translate(-50%, 16px);
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(8, 22, 42, 0.94);
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      max-width: min(90vw, 380px);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ======================================================================
+       LANDMARK / CREATURE INFO CARD (Bottom Sheet on Phone, Side Panel Unfolded)
+       ====================================================================== */
+    #info-card {
+      position: fixed;
+      left: var(--sal);
+      right: var(--sar);
+      bottom: 0;
+      max-height: 68dvh;
+      padding: 10px 16px calc(var(--sab) + 16px);
+      border-radius: 24px 24px 0 0;
+      background: var(--glass-strong);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      z-index: 40;
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
+    }
+    #info-card.open { transform: translateY(0); }
+
+    .card-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.28);
+      margin: 0 auto;
+    }
+    #btn-close-card {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    #info-card-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+    }
+
+    /* Landmark Card Styling */
+    .lc-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0a1b33;
+      margin-bottom: 6px;
+    }
+    .lc-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .lc-chips {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      display: flex;
+      gap: 6px;
+    }
+    .lc-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(5, 14, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .lc-render-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.9);
+      color: #031520;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .lc-credit {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+    .lc-credit a { color: #7dd3fc; text-decoration: none; }
+    .render-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(34, 245, 216, 0.2);
+      color: #22f5d8;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .lc-title { margin: 0 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+    .lc-desc { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: #d5e3f5; }
+    .lc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-primary, .btn-secondary {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 0;
+    }
+    .btn-primary { background: var(--accent); color: #04131c; }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid var(--border);
+      color: #fff;
+    }
+
+    /* ======================================================================
+       COLLECTIBLE FOIL TRADING CARD (Original Design + Interactive Tilt)
+       ====================================================================== */
+    .tc-shell {
+      position: relative;
+      border-radius: 20px;
+      padding: 5px;
+      background: var(--el-bg);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 24px color-mix(in srgb, var(--el-color) 42%, transparent);
+      transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.1s ease-out;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .tc-foil-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background:
+        radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.08) 28%, transparent 62%),
+        linear-gradient(125deg, transparent 15%, rgba(255, 110, 220, 0.14) 38%, rgba(80, 245, 255, 0.18) 52%, rgba(255, 230, 90, 0.14) 68%, transparent 85%);
+      mix-blend-mode: screen;
+    }
+    .tc-inner {
+      position: relative;
+      z-index: 2;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(10, 16, 36, 0.92), rgba(7, 11, 26, 0.96));
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .tc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tc-rarity {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--el-glow);
+    }
+    .tc-name { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: -0.01em; }
+    .tc-hp-wrap { display: inline-flex; align-items: center; gap: 5px; }
+    .tc-hp-label { font-size: 10px; font-weight: 800; color: var(--el-glow); }
+    .tc-hp-val { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+    .el-pip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #06101e;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .el-pip svg { width: 68%; height: 68%; }
+
+    .tc-stage-frame {
+      position: relative;
+      width: 100%;
+      height: 162px;
+      border-radius: 13px;
+      overflow: hidden;
+      border: 1.5px solid color-mix(in srgb, var(--el-color) 65%, white);
+      margin-bottom: 8px;
+      background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--el-color) 36%, #0b132b), #060b1c 78%);
+    }
+    .tc-portrait-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 22% 24%, rgba(255, 255, 255, 0.16), transparent 40%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 18px);
+      pointer-events: none;
+    }
+    .tc-stage-canvas { position: relative; z-index: 2; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    .tc-stage-badge {
+      position: absolute;
+      left: 8px;
+      bottom: 7px;
+      z-index: 3;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(5, 10, 24, 0.78);
+      color: var(--el-glow);
+      pointer-events: none;
+    }
+    .tc-stage-spin-hint {
+      position: absolute;
+      right: 8px;
+      top: 7px;
+      z-index: 3;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(5, 10, 24, 0.65);
+      color: #cbd5e1;
+      pointer-events: none;
+    }
+    .tc-lore {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #cbd9ee;
+      margin-bottom: 9px;
+    }
+    .tc-moves { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+    .tc-move {
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .tc-move-top { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
+    .tc-move-cost { display: inline-flex; gap: 3px; }
+    .tc-move-name { font-size: 13px; font-weight: 800; flex: 1; }
+    .tc-move-dmg { font-size: 15px; font-weight: 900; color: var(--el-glow); }
+    .tc-move-text { font-size: 11px; color: #b7c8e0; line-height: 1.35; }
+
+    .tc-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      margin-bottom: 8px;
+      font-size: 10.5px;
+    }
+    .tc-stat { display: flex; flex-direction: column; gap: 3px; }
+    .tc-stat > span { color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .tc-stat > strong { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
+    .tc-retreat { display: inline-flex; gap: 4px; }
+    .retreat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff, #94a3b8);
+      display: inline-block;
+    }
+    .tc-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* ======================================================================
+       MODALS (About Sheet, Hologram Permission Prompt, Creature Hunt, WebGL Fallback)
+       ====================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 8, 20, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px);
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 82dvh;
+      border-radius: 22px;
+      background: #09152b;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
+    .modal-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #d2e0f3;
+    }
+    .modal-body h3 { margin: 12px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .modal-body p { margin: 0 0 8px; }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Creature Hunt List */
+    .hunt-status { margin: 0 0 10px; font-size: 13px; color: #dbeafe; }
+    .hunt-list { display: flex; flex-direction: column; gap: 7px; }
+    .hunt-row {
+      width: 100%;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+    .hunt-row.found { border-color: rgba(34, 245, 216, 0.42); background: rgba(34, 245, 216, 0.08); }
+    .hunt-pip {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #061020;
+      flex-shrink: 0;
+    }
+    .hunt-pip svg { width: 20px; height: 20px; }
+    .hunt-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .hunt-row-info strong { font-size: 13px; }
+    .hunt-row-info span { font-size: 11.5px; color: var(--muted); }
+    .hunt-row-cta { font-size: 11.5px; font-weight: 800; color: var(--accent); flex-shrink: 0; }
+
+    /* ======================================================================
+       FOLDABLE UNFOLDED (e.g. 760×840) & TABLET SIDE-BY-SIDE LAYOUT
+       ====================================================================== */
+    @media (min-width: 720px) and (min-height: 501px) {
+      #info-card {
+        position: relative;
+        inset: auto;
+        width: 0;
+        max-height: 100dvh;
+        height: 100dvh;
+        padding: 0;
+        border-radius: 0;
+        border-top: 0;
+        border-left: 1px solid transparent;
+        transform: none;
+        overflow: hidden;
+        flex: 0 0 0px;
+        transition: flex-basis 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #info-card.open {
+        width: clamp(325px, 44vw, 400px);
+        flex: 0 0 clamp(325px, 44vw, 400px);
+        padding: calc(var(--sat) + 12px) 16px calc(var(--sab) + 16px);
+        border-left-color: var(--border);
+      }
+      .sheet-handle { display: none; }
+    }
+
+    /* ======================================================================
+       LANDSCAPE PHONE (e.g. 874×402) — Ultra-clean compact chrome + side card
+       ====================================================================== */
+    @media (max-height: 500px) {
+      .top-hud {
+        top: calc(var(--sat) + 6px);
+        gap: 4px;
+      }
+      .title-banner { display: none; }
+      .bottom-hud {
+        bottom: calc(var(--sab) + 6px);
+        flex-direction: row;
+        justify-content: center;
+      }
+      #hint-pill { display: none; }
+      #info-card {
+        position: relative;
+        inset: auto;
+        width: 0;
+        height: 100dvh;
+        max-height: 100dvh;
+        padding: 0;
+        border-radius: 0;
+        border-top: 0;
+        border-left: 1px solid transparent;
+        transform: none;
+        overflow: hidden;
+        flex: 0 0 0px;
+        transition: flex-basis 0.25s ease, width 0.25s ease;
+      }
+      #info-card.open {
+        width: 340px;
+        flex: 0 0 340px;
+        padding: 8px 12px calc(var(--sab) + 10px);
+        border-left-color: var(--border);
+      }
+      .sheet-handle { display: none; }
+      .tc-stage-frame { height: 122px; }
+    }
+
+    /* Compact phone portrait screens (360×780 Folded, 375×667 SE, 402×874 & 440×956 iPhone) */
+    @media (max-width: 445px) {
+      .top-hud { left: calc(var(--sal) + 8px); right: calc(var(--sar) + 8px); }
+      .nav-bar-row { gap: 5px; }
+      .group-tab { padding: 0 9px; font-size: 12px; }
+      .clock-pill { padding: 0 9px; font-size: 11.5px; }
+      .clock-ico { display: none; }
+      .hud-btn { padding: 0 10px; font-size: 12px; }
+      #view-title { font-size: 14.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 3D Map Viewport -->
+    <main id="map-stage">
+      <canvas id="atlas-canvas" aria-label="Interactive 3D Holo Atlas Map"></canvas>
+      <div id="holo-overlay" aria-hidden="true"></div>
+      <div id="labels-layer"></div>
+
+      <!-- Top Navigation HUD -->
+      <header class="top-hud">
+        <div class="nav-bar-row">
+          <nav class="group-tabs" id="group-tabs" data-hud-obstacle aria-label="Regions"></nav>
+          <div class="top-right-tools" data-hud-obstacle>
+            <div class="clock-pill" title="Local time">
+              <span class="clock-ico" aria-hidden="true">🕒</span>
+              <span id="local-clock">--:--</span>
+            </div>
+            <button type="button" class="icon-btn" id="btn-about" aria-label="About Holo Atlas">ⓘ</button>
+          </div>
+        </div>
+        <div class="view-pills" id="view-pills" data-hud-obstacle aria-label="Map views"></div>
+        <div class="title-banner" data-hud-obstacle>
+          <h1 id="view-title">Mahé</h1>
+          <span id="view-subtitle">Victoria, Beau Vallon &amp; Morne Seychellois</span>
+        </div>
+      </header>
+
+      <!-- Bottom Action HUD -->
+      <div class="bottom-hud">
+        <div id="hint-pill">Drag to orbit · Pinch to zoom · Tap pins to explore</div>
+        <div class="hud-dock" data-hud-obstacle>
+          <button type="button" class="hud-btn" id="btn-style" data-style="real" aria-label="Toggle visual style">
+            <span aria-hidden="true">🎨</span>
+            <span class="hud-btn-label">Real</span>
+          </button>
+          <button type="button" class="hud-btn" id="btn-holo" aria-label="Toggle Hologram mode">
+            <span aria-hidden="true">✦</span>
+            <span>Holo</span>
+          </button>
+          <button type="button" class="hud-btn hud-btn-hunt" id="btn-hunt" aria-label="Creature Hunt progress">
+            <span aria-hidden="true">✨</span>
+            <span id="hunt-count">0 / 12</span>
+          </button>
+          <button type="button" class="hud-btn" id="btn-reset" aria-label="Reset camera">
+            <span aria-hidden="true">⌖</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="loading-pill" class="hidden">Loading diorama…</div>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <!-- Landmark / Creature Card (Bottom Sheet on phone, Side-by-Side when unfolded!) -->
+    <aside id="info-card" aria-label="Details">
+      <div class="card-top-bar">
+        <div class="sheet-handle"></div>
+        <button type="button" id="btn-close-card" aria-label="Close card">✕</button>
+      </div>
+      <div id="info-card-body"></div>
+    </aside>
+  </div>
+
+  <!-- Hologram Mode Camera Permission Prompt -->
+  <div class="modal-backdrop hidden" id="holo-prompt" role="dialog" aria-modal="true" aria-labelledby="holo-prompt-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="holo-prompt-title">✦ Enable Hologram Mode</h2>
+        <button type="button" class="icon-btn" data-close-modal="holo-prompt" aria-label="Cancel">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Hologram Mode uses your front camera to gently track your head position for an off-axis 3D parallax window effect, layered with cyan holographic scanlines.</p>
+        <p><strong>100% On-Device Privacy:</strong> Camera frames are processed locally inside your browser and are never recorded, stored, or sent anywhere.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="holo-allow-cam">Use Front Camera</button>
+        <button type="button" class="btn-secondary" id="holo-tilt-only">Holo Without Camera</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Creature Hunt Modal -->
+  <div class="modal-backdrop hidden" id="hunt-modal" role="dialog" aria-modal="true" aria-labelledby="hunt-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="hunt-modal-title">✨ Fantasy Creature Hunt</h2>
+        <button type="button" class="icon-btn" data-close-modal="hunt-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="hunt-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- About & Data Credits Modal -->
+  <div class="modal-backdrop hidden" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="about-modal-title">About Holo Atlas</h2>
+        <button type="button" class="icon-btn" data-close-modal="about-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Holo Atlas</strong> transforms real geographic data of Seychelles, Cape Town &amp; Winelands, and Dubai into an interactive 3D hologram diorama right in your browser.</p>
+        <h3>Real Geographic Data Credits</h3>
+        <p>• <strong>Satellite Imagery:</strong> Sentinel-2 Cloudless true-colour mosaic (ESA / EOX IT Services, CC BY 4.0).</p>
+        <p>• <strong>Elevation Terrain:</strong> Copernicus 30 m Global DEM (GLO-30, European Space Agency).</p>
+        <p>• <strong>3D Buildings &amp; Places:</strong> Overture Maps Foundation open geographic datasets.</p>
+        <p>• <strong>Landmark Photography:</strong> Wikimedia Commons contributors (individual authors and Creative Commons licences credited on each card).</p>
+        <h3>Privacy</h3>
+        <p>Zero tracking, zero analytics, and zero server uploads. Hologram head-tracking camera processing happens strictly on your device, and your Creature Hunt progress is saved only in your browser's local storage.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-mute">Sound: On</button>
+        <button type="button" class="btn-primary" data-close-modal="about-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friendly WebGL Unavailable Fallback (e.g. iOS Lockdown Mode) -->
+  <div class="modal-backdrop hidden" id="webgl-fallback" role="alertdialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>3D Graphics Unavailable</h2>
+      </div>
+      <div class="modal-body">
+        <p>Holo Atlas needs WebGL to render its 3D hologram dioramas, and WebGL appears to be turned off in this browser.</p>
+        <p>If you're using <strong>iOS Lockdown Mode</strong>, you can exclude this site from Lockdown Mode or open Holo Atlas in a standard browser session to enjoy the full 3D maps.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-build static scripts (Three.js r147) -->
+  <script src="vendor/three.min.js"></script>
+  <script src="info.js"></script>
+  <script src="fantasy.js"></script>
+  <script src="engine.js"></script>
+</body>
+</html>

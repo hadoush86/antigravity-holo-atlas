@@ -1,0 +1,72 @@
+{
+  "id": "winelands",
+  "region": "cape",
+  "bounds": [
+    18.8,
+    -34.03,
+    19.18,
+    -33.76
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 2.2,
+  "seaLevel": -50.0,
+  "maxElev": 1776.4,
+  "buildingCount": 24000,
+  "marks": [
+    {
+      "id": "stellenbosch",
+      "name": "Stellenbosch",
+      "type": "town",
+      "lon": 18.85951,
+      "lat": -33.93155,
+      "verified": "Overture Places (88 m)",
+      "elev": 109
+    },
+    {
+      "id": "franschhoek",
+      "name": "Franschhoek",
+      "type": "town",
+      "lon": 19.11796,
+      "lat": -33.91057,
+      "verified": "Overture Places (105 m)",
+      "elev": 263
+    },
+    {
+      "id": "simonsberg",
+      "name": "Simonsberg",
+      "type": "peak",
+      "lon": 18.92708,
+      "lat": -33.88375,
+      "elev": 1357,
+      "verified": "DEM max 1357 m"
+    },
+    {
+      "id": "jonkershoek",
+      "name": "Jonkershoek Peak",
+      "type": "peak",
+      "lon": 19.00014,
+      "lat": -33.98708,
+      "elev": 1478,
+      "verified": "DEM max 1478 m"
+    },
+    {
+      "id": "boschendal",
+      "name": "Boschendal Estate",
+      "type": "landmark",
+      "lon": 18.97601,
+      "lat": -33.87432,
+      "verified": "Overture Places (552 m)",
+      "elev": 193
+    },
+    {
+      "id": "huguenot_monument",
+      "name": "Huguenot Monument",
+      "type": "landmark",
+      "lon": 19.12349,
+      "lat": -33.91528,
+      "verified": "Overture Places (149 m)",
+      "elev": 281
+    }
+  ]
+}

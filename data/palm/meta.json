@@ -1,0 +1,63 @@
+{
+  "id": "palm",
+  "region": "dubai",
+  "bounds": [
+    55.095,
+    25.085,
+    55.178,
+    25.155
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 1.4,
+  "seaLevel": 0.0,
+  "maxElev": 27.4,
+  "buildingCount": 5629,
+  "marks": [
+    {
+      "id": "atlantis",
+      "name": "Atlantis, The Palm",
+      "type": "landmark",
+      "lon": 55.11719,
+      "lat": 25.13042,
+      "verified": "Overture Places (2 m)",
+      "elev": 8
+    },
+    {
+      "id": "atlantis_royal",
+      "name": "Atlantis The Royal",
+      "type": "landmark",
+      "lon": 55.12789,
+      "lat": 25.13883,
+      "verified": "Overture Places (97 m)",
+      "elev": 4
+    },
+    {
+      "id": "the_pointe",
+      "name": "The Pointe",
+      "type": "area",
+      "lon": 55.12275,
+      "lat": 25.12713,
+      "verified": "Overture Places (304 m)",
+      "elev": 3
+    },
+    {
+      "id": "nakheel_mall",
+      "name": "Nakheel Mall & The View",
+      "type": "landmark",
+      "lon": 55.1389,
+      "lat": 25.1142,
+      "verified": "Overture Places (1174 m)",
+      "elev": 3
+    },
+    {
+      "id": "palm_west_beach",
+      "name": "Palm West Beach",
+      "type": "beach",
+      "lon": 55.143,
+      "lat": 25.10808,
+      "verified": "Overture Places (169 m)",
+      "elev": 3
+    }
+  ]
+}

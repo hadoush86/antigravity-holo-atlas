@@ -1,0 +1,63 @@
+{
+  "id": "ladigue",
+  "region": "seychelles",
+  "bounds": [
+    55.812,
+    -4.388,
+    55.862,
+    -4.335
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 2.2,
+  "seaLevel": 0.0,
+  "maxElev": 328.2,
+  "buildingCount": 2724,
+  "marks": [
+    {
+      "id": "anse_source_dargent",
+      "name": "Anse Source d'Argent",
+      "type": "beach",
+      "lon": 55.82665,
+      "lat": -4.37032,
+      "verified": "Overture Places (276 m)",
+      "elev": 5
+    },
+    {
+      "id": "nid_daigle",
+      "name": "Nid d'Aigle",
+      "type": "peak",
+      "lon": 55.84325,
+      "lat": -4.35958,
+      "elev": 329,
+      "verified": "DEM max 329 m"
+    },
+    {
+      "id": "la_passe",
+      "name": "La Passe",
+      "type": "town",
+      "lon": 55.83226,
+      "lat": -4.34745,
+      "verified": "Overture Places (351 m)",
+      "elev": 8
+    },
+    {
+      "id": "grand_anse",
+      "name": "Grand Anse",
+      "type": "beach",
+      "lon": 55.84431,
+      "lat": -4.37132,
+      "verified": "Overture Places (347 m)",
+      "elev": 34
+    },
+    {
+      "id": "anse_severe",
+      "name": "Anse S\u00e9v\u00e8re",
+      "type": "beach",
+      "lon": 55.83046,
+      "lat": -4.34182,
+      "verified": "Overture Places (570 m)",
+      "elev": 8
+    }
+  ]
+}

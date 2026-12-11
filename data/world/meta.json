@@ -1,0 +1,54 @@
+{
+  "id": "world",
+  "region": "dubai",
+  "bounds": [
+    55.12,
+    25.185,
+    55.225,
+    25.268
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 1.6,
+  "seaLevel": 0.0,
+  "maxElev": 10.0,
+  "buildingCount": 284,
+  "marks": [
+    {
+      "id": "heart_of_europe",
+      "name": "The Heart of Europe",
+      "type": "area",
+      "lon": 55.15955,
+      "lat": 25.23042,
+      "verified": "Overture Places (258 m)",
+      "elev": 3
+    },
+    {
+      "id": "lebanon_island",
+      "name": "Lebanon Island",
+      "type": "beach",
+      "lon": 55.1818,
+      "lat": 25.2176,
+      "verified": "Curated + DEM",
+      "elev": 3
+    },
+    {
+      "id": "anantara_world",
+      "name": "Anantara World Islands",
+      "type": "landmark",
+      "lon": 55.164,
+      "lat": 25.2055,
+      "verified": "Curated + DEM",
+      "elev": 3
+    },
+    {
+      "id": "northern_breakwater",
+      "name": "Northern Breakwater",
+      "type": "area",
+      "lon": 55.139,
+      "lat": 25.2525,
+      "verified": "Curated + DEM",
+      "elev": 0
+    }
+  ]
+}

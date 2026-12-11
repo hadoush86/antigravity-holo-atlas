@@ -1,0 +1,72 @@
+{
+  "id": "downtown",
+  "region": "dubai",
+  "bounds": [
+    55.242,
+    25.172,
+    55.308,
+    25.226
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 1.2,
+  "seaLevel": 0.0,
+  "maxElev": 33.0,
+  "buildingCount": 17799,
+  "marks": [
+    {
+      "id": "burj_khalifa",
+      "name": "Burj Khalifa",
+      "type": "landmark",
+      "lon": 55.27416,
+      "lat": 25.19721,
+      "verified": "Overture Places (25 m)",
+      "elev": 15
+    },
+    {
+      "id": "dubai_mall",
+      "name": "Dubai Mall",
+      "type": "landmark",
+      "lon": 55.27961,
+      "lat": 25.19874,
+      "verified": "Overture Places (27 m)",
+      "elev": 10
+    },
+    {
+      "id": "dubai_fountain",
+      "name": "The Dubai Fountain",
+      "type": "landmark",
+      "lon": 55.27619,
+      "lat": 25.19573,
+      "verified": "Overture Places (116 m)",
+      "elev": 3
+    },
+    {
+      "id": "museum_of_the_future",
+      "name": "Museum of the Future",
+      "type": "landmark",
+      "lon": 55.28192,
+      "lat": 25.21916,
+      "verified": "Overture Places (5 m)",
+      "elev": 6
+    },
+    {
+      "id": "business_bay",
+      "name": "Business Bay",
+      "type": "area",
+      "lon": 55.26219,
+      "lat": 25.18536,
+      "verified": "Overture Places (183 m)",
+      "elev": 11
+    },
+    {
+      "id": "difc",
+      "name": "DIFC Gate Village",
+      "type": "area",
+      "lon": 55.28293,
+      "lat": 25.21306,
+      "verified": "Overture Places (300 m)",
+      "elev": 13
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "peninsula",
+  "region": "cape",
+  "bounds": [
+    18.315,
+    -34.25,
+    18.515,
+    -34.045
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 2.1,
+  "seaLevel": 0.0,
+  "maxElev": 917.9,
+  "buildingCount": 23998,
+  "marks": [
+    {
+      "id": "chapmans_peak",
+      "name": "Chapman's Peak",
+      "type": "peak",
+      "lon": 18.35986,
+      "lat": -34.08819,
+      "elev": 568,
+      "verified": "DEM max 568 m"
+    },
+    {
+      "id": "noordhoek_beach",
+      "name": "Noordhoek Beach",
+      "type": "beach",
+      "lon": 18.35369,
+      "lat": -34.11252,
+      "verified": "Overture Places (349 m)",
+      "elev": 2
+    },
+    {
+      "id": "boulders_beach",
+      "name": "Boulders Beach",
+      "type": "beach",
+      "lon": 18.45304,
+      "lat": -34.19842,
+      "verified": "Overture Places (217 m)",
+      "elev": 15
+    },
+    {
+      "id": "simons_town",
+      "name": "Simon's Town",
+      "type": "town",
+      "lon": 18.43274,
+      "lat": -34.19302,
+      "verified": "Overture Places (62 m)",
+      "elev": 7
+    },
+    {
+      "id": "muizenberg",
+      "name": "Muizenberg Beach",
+      "type": "beach",
+      "lon": 18.46857,
+      "lat": -34.10758,
+      "verified": "Overture Places (408 m)",
+      "elev": 8
+    },
+    {
+      "id": "kalk_bay",
+      "name": "Kalk Bay",
+      "type": "town",
+      "lon": 18.44849,
+      "lat": -34.12708,
+      "verified": "Overture Places (165 m)",
+      "elev": 11
+    }
+  ]
+}

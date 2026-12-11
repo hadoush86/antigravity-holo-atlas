@@ -1,0 +1,81 @@
+{
+  "id": "citybowl",
+  "region": "cape",
+  "bounds": [
+    18.365,
+    -34.0,
+    18.485,
+    -33.89
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 1.7,
+  "seaLevel": 0.0,
+  "maxElev": 1081.7,
+  "buildingCount": 24000,
+  "marks": [
+    {
+      "id": "table_mountain",
+      "name": "Table Mountain",
+      "type": "peak",
+      "lon": 18.42542,
+      "lat": -33.96681,
+      "elev": 1082,
+      "verified": "DEM max 1082 m"
+    },
+    {
+      "id": "devils_peak",
+      "name": "Devil's Peak",
+      "type": "peak",
+      "lon": 18.43931,
+      "lat": -33.95431,
+      "elev": 981,
+      "verified": "DEM max 981 m"
+    },
+    {
+      "id": "lions_head",
+      "name": "Lion's Head",
+      "type": "peak",
+      "lon": 18.38903,
+      "lat": -33.93542,
+      "elev": 600,
+      "verified": "DEM max 600 m"
+    },
+    {
+      "id": "signal_hill",
+      "name": "Signal Hill",
+      "type": "peak",
+      "lon": 18.40347,
+      "lat": -33.91708,
+      "elev": 350,
+      "verified": "DEM max 350 m"
+    },
+    {
+      "id": "va_waterfront",
+      "name": "V&A Waterfront",
+      "type": "landmark",
+      "lon": 18.42005,
+      "lat": -33.9038,
+      "verified": "Overture Places (23 m)",
+      "elev": 16
+    },
+    {
+      "id": "bo_kaap",
+      "name": "Bo-Kaap",
+      "type": "area",
+      "lon": 18.41504,
+      "lat": -33.92148,
+      "verified": "Overture Places (38 m)",
+      "elev": 42
+    },
+    {
+      "id": "camps_bay",
+      "name": "Camps Bay",
+      "type": "beach",
+      "lon": 18.37839,
+      "lat": -33.95099,
+      "verified": "Overture Places (82 m)",
+      "elev": 5
+    }
+  ]
+}

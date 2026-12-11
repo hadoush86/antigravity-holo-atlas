@@ -1,0 +1,63 @@
+{
+  "id": "capepoint",
+  "region": "cape",
+  "bounds": [
+    18.35,
+    -34.375,
+    18.525,
+    -34.215
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 2.4,
+  "seaLevel": 0.0,
+  "maxElev": 663.1,
+  "buildingCount": 545,
+  "marks": [
+    {
+      "id": "cape_point_lighthouse",
+      "name": "Cape Point Lighthouse",
+      "type": "landmark",
+      "lon": 18.4974,
+      "lat": -34.3572,
+      "verified": "Overture Places (754 m)",
+      "elev": 4
+    },
+    {
+      "id": "cape_of_good_hope",
+      "name": "Cape of Good Hope",
+      "type": "landmark",
+      "lon": 18.47398,
+      "lat": -34.35687,
+      "verified": "Overture Places (8 m)",
+      "elev": 7
+    },
+    {
+      "id": "dias_beach",
+      "name": "Dias Beach",
+      "type": "beach",
+      "lon": 18.4823,
+      "lat": -34.35493,
+      "verified": "Overture Places (480 m)",
+      "elev": 0
+    },
+    {
+      "id": "vasco_da_gama_peak",
+      "name": "Vasco da Gama Peak",
+      "type": "peak",
+      "lon": 18.47486,
+      "lat": -34.34542,
+      "elev": 262,
+      "verified": "DEM max 262 m"
+    },
+    {
+      "id": "buffels_bay",
+      "name": "Buffels Bay",
+      "type": "beach",
+      "lon": 18.46,
+      "lat": -34.3185,
+      "verified": "Curated + DEM",
+      "elev": 11
+    }
+  ]
+}

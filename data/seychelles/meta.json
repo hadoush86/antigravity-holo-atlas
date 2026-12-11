@@ -1,0 +1,66 @@
+{
+  "id": "seychelles",
+  "region": "seychelles",
+  "bounds": [
+    55.34,
+    -4.82,
+    55.88,
+    -4.26
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 3.5,
+  "seaLevel": 0.0,
+  "maxElev": 874.4,
+  "buildingCount": 0,
+  "marks": [
+    {
+      "id": "mahe",
+      "name": "Mah\u00e9",
+      "type": "area",
+      "lon": 55.466,
+      "lat": -4.679,
+      "go": "mahe",
+      "verified": "Overture Places (1373 m)",
+      "elev": 196
+    },
+    {
+      "id": "praslin",
+      "name": "Praslin",
+      "type": "area",
+      "lon": 55.735,
+      "lat": -4.325,
+      "go": "praslin",
+      "verified": "Overture Places (1429 m)",
+      "elev": 255
+    },
+    {
+      "id": "ladigue",
+      "name": "La Digue",
+      "type": "area",
+      "lon": 55.838,
+      "lat": -4.36,
+      "go": "ladigue",
+      "verified": "Overture Places (1422 m)",
+      "elev": 80
+    },
+    {
+      "id": "sainte_anne",
+      "name": "Sainte Anne Marine Park",
+      "type": "area",
+      "lon": 55.50396,
+      "lat": -4.60603,
+      "verified": "Overture Places (594 m)",
+      "elev": 172
+    },
+    {
+      "id": "curieuse",
+      "name": "Curieuse Island",
+      "type": "area",
+      "lon": 55.7317,
+      "lat": -4.28379,
+      "verified": "Overture Places (94 m)",
+      "elev": 0
+    }
+  ]
+}

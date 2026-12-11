@@ -1,0 +1,72 @@
+{
+  "id": "praslin",
+  "region": "seychelles",
+  "bounds": [
+    55.665,
+    -4.375,
+    55.79,
+    -4.275
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 2.4,
+  "seaLevel": 0.0,
+  "maxElev": 367.5,
+  "buildingCount": 6852,
+  "marks": [
+    {
+      "id": "vallee_de_mai",
+      "name": "Vall\u00e9e de Mai",
+      "type": "area",
+      "lon": 55.7401,
+      "lat": -4.33185,
+      "verified": "Overture Places (376 m)",
+      "elev": 172
+    },
+    {
+      "id": "anse_lazio",
+      "name": "Anse Lazio",
+      "type": "beach",
+      "lon": 55.70134,
+      "lat": -4.29506,
+      "verified": "Overture Places (244 m)",
+      "elev": 6
+    },
+    {
+      "id": "anse_georgette",
+      "name": "Anse Georgette",
+      "type": "beach",
+      "lon": 55.67901,
+      "lat": -4.29962,
+      "verified": "Overture Places (412 m)",
+      "elev": 12
+    },
+    {
+      "id": "cote_dor",
+      "name": "C\u00f4te d'Or Beach",
+      "type": "beach",
+      "lon": 55.75197,
+      "lat": -4.32004,
+      "verified": "Overture Places (669 m)",
+      "elev": 7
+    },
+    {
+      "id": "fond_azore",
+      "name": "Fond Azore",
+      "type": "peak",
+      "lon": 55.74097,
+      "lat": -4.33931,
+      "elev": 368,
+      "verified": "DEM max 368 m"
+    },
+    {
+      "id": "baie_sainte_anne",
+      "name": "Baie Sainte Anne",
+      "type": "town",
+      "lon": 55.764,
+      "lat": -4.349,
+      "verified": "Curated + DEM",
+      "elev": 44
+    }
+  ]
+}

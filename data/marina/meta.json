@@ -1,0 +1,63 @@
+{
+  "id": "marina",
+  "region": "dubai",
+  "bounds": [
+    55.112,
+    25.06,
+    55.162,
+    25.105
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 1.2,
+  "seaLevel": 0.0,
+  "maxElev": 29.0,
+  "buildingCount": 3842,
+  "marks": [
+    {
+      "id": "dubai_marina_walk",
+      "name": "Dubai Marina Walk",
+      "type": "area",
+      "lon": 55.1408,
+      "lat": 25.0805,
+      "verified": "Overture Places (1311 m)",
+      "elev": 2
+    },
+    {
+      "id": "ain_dubai",
+      "name": "Ain Dubai",
+      "type": "landmark",
+      "lon": 55.12378,
+      "lat": 25.08009,
+      "verified": "Overture Places (384 m)",
+      "elev": 2
+    },
+    {
+      "id": "jbr_beach",
+      "name": "JBR Beach",
+      "type": "beach",
+      "lon": 55.13147,
+      "lat": 25.07695,
+      "verified": "Overture Places (201 m)",
+      "elev": 4
+    },
+    {
+      "id": "cayan_tower",
+      "name": "Cayan Tower",
+      "type": "landmark",
+      "lon": 55.14546,
+      "lat": 25.08674,
+      "verified": "Overture Places (31 m)",
+      "elev": 2
+    },
+    {
+      "id": "dubai_harbour",
+      "name": "Dubai Harbour",
+      "type": "landmark",
+      "lon": 55.14,
+      "lat": 25.09874,
+      "verified": "Overture Places (623 m)",
+      "elev": 2
+    }
+  ]
+}

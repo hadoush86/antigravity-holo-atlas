@@ -1,0 +1,73 @@
+{
+  "id": "mahe",
+  "region": "seychelles",
+  "bounds": [
+    55.355,
+    -4.81,
+    55.545,
+    -4.555
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 2.2,
+  "seaLevel": 0.0,
+  "maxElev": 910.7,
+  "buildingCount": 24000,
+  "marks": [
+    {
+      "id": "victoria",
+      "name": "Victoria",
+      "type": "town",
+      "lon": 55.45218,
+      "lat": -4.62215,
+      "go": "victoria",
+      "verified": "Overture Places (353 m)",
+      "elev": 8
+    },
+    {
+      "id": "morne_seychellois",
+      "name": "Morne Seychellois",
+      "type": "peak",
+      "lon": 55.43903,
+      "lat": -4.64486,
+      "elev": 916,
+      "verified": "DEM max 916 m"
+    },
+    {
+      "id": "beau_vallon",
+      "name": "Beau Vallon",
+      "type": "beach",
+      "lon": 55.42678,
+      "lat": -4.61491,
+      "verified": "Overture Places (526 m)",
+      "elev": 9
+    },
+    {
+      "id": "anse_intendance",
+      "name": "Anse Intendance",
+      "type": "beach",
+      "lon": 55.50044,
+      "lat": -4.78515,
+      "verified": "Overture Places (184 m)",
+      "elev": 2
+    },
+    {
+      "id": "port_launay",
+      "name": "Port Launay",
+      "type": "beach",
+      "lon": 55.39996,
+      "lat": -4.65319,
+      "verified": "Overture Places (631 m)",
+      "elev": 2
+    },
+    {
+      "id": "eden_island",
+      "name": "Eden Island",
+      "type": "landmark",
+      "lon": 55.47682,
+      "lat": -4.63871,
+      "verified": "Overture Places (272 m)",
+      "elev": 7
+    }
+  ]
+}

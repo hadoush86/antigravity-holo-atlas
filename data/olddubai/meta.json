@@ -1,0 +1,72 @@
+{
+  "id": "olddubai",
+  "region": "dubai",
+  "bounds": [
+    55.275,
+    25.232,
+    55.345,
+    25.288
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 1.3,
+  "seaLevel": 0.0,
+  "maxElev": 29.8,
+  "buildingCount": 18806,
+  "marks": [
+    {
+      "id": "al_fahidi",
+      "name": "Al Fahidi Historical District",
+      "type": "area",
+      "lon": 55.29712,
+      "lat": 25.25807,
+      "verified": "Overture Places (615 m)",
+      "elev": 7
+    },
+    {
+      "id": "gold_souk",
+      "name": "Dubai Gold Souk",
+      "type": "landmark",
+      "lon": 55.29734,
+      "lat": 25.27333,
+      "verified": "Overture Places (256 m)",
+      "elev": 3
+    },
+    {
+      "id": "spice_souk",
+      "name": "Dubai Spice Souk",
+      "type": "landmark",
+      "lon": 55.29656,
+      "lat": 25.26763,
+      "verified": "Overture Places (92 m)",
+      "elev": 5
+    },
+    {
+      "id": "dubai_creek",
+      "name": "Dubai Creek",
+      "type": "area",
+      "lon": 55.305,
+      "lat": 25.261,
+      "verified": "Overture Places (745 m)",
+      "elev": 5
+    },
+    {
+      "id": "dubai_frame",
+      "name": "Dubai Frame",
+      "type": "landmark",
+      "lon": 55.30038,
+      "lat": 25.23551,
+      "verified": "Overture Places (2 m)",
+      "elev": 6
+    },
+    {
+      "id": "al_seef",
+      "name": "Al Seef Waterfront",
+      "type": "area",
+      "lon": 55.3055,
+      "lat": 25.2638,
+      "verified": "Overture Places (827 m)",
+      "elev": 3
+    }
+  ]
+}

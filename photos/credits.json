@@ -1,0 +1,610 @@
+{
+  "mahe": {
+    "file": "photos/mahe.jpg",
+    "author": "Hansueli Krapf (User:Simisa)",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seychelles_003.JPG",
+    "isRender": false
+  },
+  "praslin": {
+    "file": "photos/praslin.jpg",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Insel_Praslin,_Seychellen_(38908943104).jpg",
+    "isRender": false
+  },
+  "ladigue": {
+    "file": "photos/ladigue.jpg",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luftbild_Insel_La_Digue_Seychellen.DNG_(39617026111).jpg",
+    "isRender": false
+  },
+  "sainte_anne": {
+    "file": "photos/sainte_anne.jpg",
+    "author": "A.Savin",
+    "license": "FAL",
+    "licenseUrl": "http://artlibre.org/licence/lal/en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sainte_Anne_Marine_Park_asv2024-10_img19.jpg",
+    "isRender": false
+  },
+  "curieuse": {
+    "file": "photos/curieuse.jpg",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luftbild_der_Insel_Curieuse_Seychellen_(25746038688).jpg",
+    "isRender": false
+  },
+  "victoria": {
+    "file": "photos/victoria.jpg",
+    "author": "Gerard Larose, Seychelles Tourism Board",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Victoria_clock_tower.jpg",
+    "isRender": false
+  },
+  "morne_seychellois": {
+    "file": "photos/morne_seychellois.jpg",
+    "author": "patano",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Port_Victoria,_Seychelles_-_panoramio.jpg",
+    "isRender": false
+  },
+  "beau_vallon": {
+    "file": "photos/beau_vallon.jpg",
+    "author": "Welcomematt22 at English Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beau_Vallon_(Seychelles).jpg",
+    "isRender": false
+  },
+  "anse_intendance": {
+    "file": "photos/anse_intendance.jpg",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_point_Anse_Intendance_beach_Mahe_Seychelles_(38723090535).jpg",
+    "isRender": false
+  },
+  "port_launay": {
+    "file": "photos/port_launay.jpg",
+    "author": "Suaudeau at French Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Port_Launay.jpg",
+    "isRender": false
+  },
+  "eden_island": {
+    "file": "photos/eden_island.jpg",
+    "author": "Prom\u00e9th\u00e9e",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eden_Island.jpg",
+    "isRender": false
+  },
+  "clocktower": {
+    "file": "photos/clocktower.jpg",
+    "author": "Gerard Larose, Seychelles Tourism Board",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Victoria_clock_tower.jpg",
+    "isRender": false
+  },
+  "sir_selwyn_market": {
+    "file": "photos/sir_selwyn_market.jpg",
+    "author": "Gerard Larose, Seychelles Tourism Board",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Victoria_clock_tower.jpg",
+    "isRender": false
+  },
+  "botanical_gardens": {
+    "file": "photos/botanical_gardens.jpg",
+    "author": "Seychelles Nation",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seychelles_National_Botanical_Gardens_Mahe_Victoria.jpg",
+    "isRender": false
+  },
+  "port_victoria": {
+    "file": "photos/port_victoria.jpg",
+    "author": "Gerard Larose, Seychelles Tourism Board",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Victoria_clock_tower.jpg",
+    "isRender": false
+  },
+  "eden_island_vic": {
+    "file": "photos/eden_island_vic.jpg",
+    "author": "Prom\u00e9th\u00e9e",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eden_Island.jpg",
+    "isRender": false
+  },
+  "vallee_de_mai": {
+    "file": "photos/vallee_de_mai.jpg",
+    "author": "Wikimedia Commons contributor",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Valle%C3%A9_de_mai2.jpg",
+    "isRender": false
+  },
+  "anse_lazio": {
+    "file": "photos/anse_lazio.jpg",
+    "author": "Bj\u00f8rn Christian T\u00f8rrissen",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anse_Lazio-rama_2015.JPG",
+    "isRender": false
+  },
+  "anse_georgette": {
+    "file": "photos/anse_georgette.jpg",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Insel_Praslin,_Seychellen_(38908943104).jpg",
+    "isRender": false
+  },
+  "cote_dor": {
+    "file": "photos/cote_dor.jpg",
+    "author": "NorbertNagel",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cote_D%27Or_Beach_-_Anse_Volbert_-_Praslin_-_Seychelles.jpg",
+    "isRender": false
+  },
+  "fond_azore": {
+    "file": "photos/fond_azore.jpg",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Insel_Praslin,_Seychellen_(38908943104).jpg",
+    "isRender": false
+  },
+  "baie_sainte_anne": {
+    "file": "photos/baie_sainte_anne.jpg",
+    "author": "Remi Jouan",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ile_Praslin_-_Baie_Sainte-Anne_(1).JPG",
+    "isRender": false
+  },
+  "anse_source_dargent": {
+    "file": "photos/anse_source_dargent.jpg",
+    "author": "A.Savin",
+    "license": "FAL",
+    "licenseUrl": "http://artlibre.org/licence/lal/en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_Digue_asv2024-10_img22_Union_Estate.jpg",
+    "isRender": false
+  },
+  "nid_daigle": {
+    "file": "photos/nid_daigle.jpg",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luftbild_Insel_La_Digue_Seychellen.DNG_(39617026111).jpg",
+    "isRender": false
+  },
+  "la_passe": {
+    "file": "photos/la_passe.jpg",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luftbild_Insel_La_Digue_Seychellen.DNG_(39617026111).jpg",
+    "isRender": false
+  },
+  "grand_anse": {
+    "file": "photos/grand_anse.jpg",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luftbild_Insel_La_Digue_Seychellen.DNG_(39617026111).jpg",
+    "isRender": false
+  },
+  "anse_severe": {
+    "file": "photos/anse_severe.jpg",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luftbild_Insel_La_Digue_Seychellen.DNG_(39617026111).jpg",
+    "isRender": false
+  },
+  "table_mountain": {
+    "file": "photos/table_mountain.jpg",
+    "author": "Danie van der Merwe from Cape Town, South Africa",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Table_Mountain_DanieVDM.jpg",
+    "isRender": false
+  },
+  "devils_peak": {
+    "file": "photos/devils_peak.jpg",
+    "author": "Warrickball",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Devils_Peak_from_Lions_Head.jpg",
+    "isRender": false
+  },
+  "lions_head": {
+    "file": "photos/lions_head.jpg",
+    "author": "Daniel Case",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fynbos,_Lion%27s_Head_and_trees_from_Table_Mountain_trail.jpg",
+    "isRender": false
+  },
+  "signal_hill": {
+    "file": "photos/signal_hill.jpg",
+    "author": "Winstonza",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lions_Head_%26_Signal_Hill_wza.jpg",
+    "isRender": false
+  },
+  "va_waterfront": {
+    "file": "photos/va_waterfront.jpg",
+    "author": "Daniel Case",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Signal_Hill_and_Ferris_wheel_from_Victoria_Wharf_balcony,_Cape_Town.jpg",
+    "isRender": false
+  },
+  "bo_kaap": {
+    "file": "photos/bo_kaap.jpg",
+    "author": "SkyPixels",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boe-Kaap.jpg",
+    "isRender": false
+  },
+  "camps_bay": {
+    "file": "photos/camps_bay.jpg",
+    "author": "Andrew Massyn",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_of_Camps_Bay.jpg",
+    "isRender": false
+  },
+  "kirstenbosch": {
+    "file": "photos/kirstenbosch.jpg",
+    "author": "Discott",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kirstenbosch_National_Botanical_Garden_2024_7th_batch_09.jpg",
+    "isRender": false
+  },
+  "groot_constantia": {
+    "file": "photos/groot_constantia.jpg",
+    "author": "Tjeerd Wiersma from Amsterdam, The Netherlands",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Groot_Constantia.jpg",
+    "isRender": false
+  },
+  "constantiaberg": {
+    "file": "photos/constantiaberg.jpg",
+    "author": "Xiphon at English Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Constantiaberg.JPG",
+    "isRender": false
+  },
+  "hout_bay": {
+    "file": "photos/hout_bay.jpg",
+    "author": "TapticInfo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chapman%27s_Peak_2022_02.jpg",
+    "isRender": false
+  },
+  "klein_constantia": {
+    "file": "photos/klein_constantia.jpg",
+    "author": "Michaeljauch",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Constantia-Tal.jpg",
+    "isRender": false
+  },
+  "chapmans_peak": {
+    "file": "photos/chapmans_peak.jpg",
+    "author": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chapmans_Peak_Drive_2.jpg",
+    "isRender": false
+  },
+  "noordhoek_beach": {
+    "file": "photos/noordhoek_beach.jpg",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Playa_Noordhoek,_Sud%C3%A1frica,_2018-07-23,_DD_126.jpg",
+    "isRender": false
+  },
+  "boulders_beach": {
+    "file": "photos/boulders_beach.jpg",
+    "author": "Olga Ernst",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boulders_Beach_Suedafrika.jpg",
+    "isRender": false
+  },
+  "simons_town": {
+    "file": "photos/simons_town.jpg",
+    "author": "Henry Trotter",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Simons-town.jpg",
+    "isRender": false
+  },
+  "muizenberg": {
+    "file": "photos/muizenberg.jpg",
+    "author": "Hilton Teper",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muizenberg_Railway_Station.jpg",
+    "isRender": false
+  },
+  "kalk_bay": {
+    "file": "photos/kalk_bay.jpg",
+    "author": "Joe Ross from Lansing, Michigan",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:AHI_Treasures_of_Southern_Africa_3-07_0738_N_(665149294).jpg",
+    "isRender": false
+  },
+  "cape_point_lighthouse": {
+    "file": "photos/cape_point_lighthouse.jpg",
+    "author": "Ernmuhl at lb.wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Goodhope2.jpg",
+    "isRender": false
+  },
+  "cape_of_good_hope": {
+    "file": "photos/cape_of_good_hope.jpg",
+    "author": "August Dominus",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rt_dobre_nade,_najjugozapadnija_to%C4%8Dka_afri%C4%8Dkog_kontinenta.jpg",
+    "isRender": false
+  },
+  "dias_beach": {
+    "file": "photos/dias_beach.jpg",
+    "author": "Ernmuhl at lb.wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Goodhope2.jpg",
+    "isRender": false
+  },
+  "vasco_da_gama_peak": {
+    "file": "photos/vasco_da_gama_peak.jpg",
+    "author": "August Dominus",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rt_dobre_nade,_najjugozapadnija_to%C4%8Dka_afri%C4%8Dkog_kontinenta.jpg",
+    "isRender": false
+  },
+  "buffels_bay": {
+    "file": "photos/buffels_bay.jpg",
+    "author": "August Dominus",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rt_dobre_nade,_najjugozapadnija_to%C4%8Dka_afri%C4%8Dkog_kontinenta.jpg",
+    "isRender": false
+  },
+  "stellenbosch": {
+    "file": "photos/stellenbosch.jpg",
+    "author": "CJJ2501",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stellenbosch_aerial_photo_from_north-west_2024-01.jpg",
+    "isRender": false
+  },
+  "franschhoek": {
+    "file": "photos/franschhoek.jpg",
+    "author": "Olga Ernst",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Franschhoek_(S%C3%BCdafrika).jpg",
+    "isRender": false
+  },
+  "simonsberg": {
+    "file": "photos/simonsberg.jpg",
+    "author": "Hendrik van den Berg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Simonsberg_sunset_-_panoramio.jpg",
+    "isRender": false
+  },
+  "jonkershoek": {
+    "file": "photos/jonkershoek.jpg",
+    "author": "BruceHarryAnderson",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jonkershoek_Mountain_Image_2026-08-20_at_13.13.39.jpg",
+    "isRender": false
+  },
+  "boschendal": {
+    "file": "photos/boschendal.jpg",
+    "author": "No machine-readable author provided. KlausF assumed (based on copyright claims).",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boschendal.jpg",
+    "isRender": false
+  },
+  "huguenot_monument": {
+    "file": "photos/huguenot_monument.jpg",
+    "author": "Adri Alb",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:19.12.11_Franschhoek_(16).jpg",
+    "isRender": false
+  },
+  "burj_khalifa": {
+    "file": "photos/burj_khalifa.jpg",
+    "author": "imran shahabuddin",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg",
+    "isRender": false
+  },
+  "dubai_fountain": {
+    "file": "photos/dubai_fountain.jpg",
+    "author": "GinaD",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dubai_Fountain.jpg",
+    "isRender": false
+  },
+  "business_bay": {
+    "file": "photos/business_bay.jpg",
+    "author": "Robert Luxemburg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Downtown_Burj_Dubai_and_Business_Bay,_seen_from_Safa_Park.jpg",
+    "isRender": false
+  },
+  "atlantis_royal": {
+    "file": "photos/atlantis_royal.jpg",
+    "author": "EditQ",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Atlantis_The_Royal,_Dubai_1.jpg",
+    "isRender": false
+  },
+  "the_pointe": {
+    "file": "photos/the_pointe.jpg",
+    "author": "Member of the Expedition 22 crew.",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Artificial_Archipelagos,_Dubai,_United_Arab_Emirates_ISS022-E-024940_lrg_(cropped).jpg",
+    "isRender": false
+  },
+  "nakheel_mall": {
+    "file": "photos/nakheel_mall.jpg",
+    "author": "Member of the Expedition 22 crew.",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Artificial_Archipelagos,_Dubai,_United_Arab_Emirates_ISS022-E-024940_lrg_(cropped).jpg",
+    "isRender": false
+  },
+  "palm_west_beach": {
+    "file": "photos/palm_west_beach.jpg",
+    "author": "Member of the Expedition 22 crew.",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Artificial_Archipelagos,_Dubai,_United_Arab_Emirates_ISS022-E-024940_lrg_(cropped).jpg",
+    "isRender": false
+  },
+  "heart_of_europe": {
+    "file": "photos/heart_of_europe.jpg",
+    "author": "Member of the Expedition 22 crew.",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Artificial_Archipelagos,_Dubai,_United_Arab_Emirates_ISS022-E-024940_lrg_(cropped_to_The_World).jpg",
+    "isRender": false
+  },
+  "lebanon_island": {
+    "file": "photos/lebanon_island.jpg",
+    "author": "Member of the Expedition 22 crew.",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Artificial_Archipelagos,_Dubai,_United_Arab_Emirates_ISS022-E-024940_lrg_(cropped_to_The_World).jpg",
+    "isRender": false
+  },
+  "anantara_world": {
+    "file": "photos/anantara_world.jpg",
+    "author": "Member of the Expedition 22 crew.",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Artificial_Archipelagos,_Dubai,_United_Arab_Emirates_ISS022-E-024940_lrg_(cropped_to_The_World).jpg",
+    "isRender": false
+  },
+  "northern_breakwater": {
+    "file": "photos/northern_breakwater.jpg",
+    "author": "Member of the Expedition 22 crew.",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Artificial_Archipelagos,_Dubai,_United_Arab_Emirates_ISS022-E-024940_lrg_(cropped_to_The_World).jpg",
+    "isRender": false
+  },
+  "dubai_marina_walk": {
+    "file": "photos/dubai_marina_walk.jpg",
+    "author": "Norlando Pobre",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dubai_Marina_Skyline.jpg",
+    "isRender": false
+  },
+  "ain_dubai": {
+    "file": "photos/ain_dubai.jpg",
+    "author": "anoldent",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Ain_Dubai_6_(51824167326).jpg",
+    "isRender": false
+  },
+  "jbr_beach": {
+    "file": "photos/jbr_beach.jpg",
+    "author": "pe-sa",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dubai_Jumeirah_Beach.JPG",
+    "isRender": false
+  },
+  "dubai_harbour": {
+    "file": "photos/dubai_harbour.jpg",
+    "author": "SHARON VISHAKHAM",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:DUBAI_CREEK_HARBOUR_1.jpg",
+    "isRender": false
+  },
+  "al_fahidi": {
+    "file": "photos/al_fahidi.jpg",
+    "author": "Delta.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Al_Fahidi_Historical_Neighbourhood,_Dubai.jpg",
+    "isRender": false
+  },
+  "gold_souk": {
+    "file": "photos/gold_souk.jpg",
+    "author": "Imre Solt",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dubai_Gold_Souk_on_31_May_2007_Pict_1.jpg",
+    "isRender": false
+  },
+  "spice_souk": {
+    "file": "photos/spice_souk.jpg",
+    "author": "A.Savin",
+    "license": "FAL",
+    "licenseUrl": "http://artlibre.org/licence/lal/en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:UAE_Dubai_Spice_Souq_img2_asv2018-01.jpg",
+    "isRender": false
+  },
+  "dubai_creek": {
+    "file": "photos/dubai_creek.jpg",
+    "author": "Phil6007",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_view_of_Dubai_Creek.jpg",
+    "isRender": false
+  },
+  "al_seef": {
+    "file": "photos/al_seef.jpg",
+    "author": "Phil6007",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_view_of_Dubai_Creek.jpg",
+    "isRender": false
+  }
+}

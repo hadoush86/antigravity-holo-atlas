@@ -1,0 +1,63 @@
+{
+  "id": "victoria",
+  "region": "seychelles",
+  "bounds": [
+    55.432,
+    -4.648,
+    55.488,
+    -4.6
+  ],
+  "demW": 256,
+  "demH": 256,
+  "vExag": 1.6,
+  "seaLevel": 0.0,
+  "maxElev": 913.7,
+  "buildingCount": 11832,
+  "marks": [
+    {
+      "id": "clocktower",
+      "name": "Victoria Clocktower",
+      "type": "landmark",
+      "lon": 55.4513,
+      "lat": -4.6231,
+      "verified": "Curated + DEM",
+      "elev": 10
+    },
+    {
+      "id": "sir_selwyn_market",
+      "name": "Sir Selwyn Market",
+      "type": "landmark",
+      "lon": 55.452,
+      "lat": -4.6209,
+      "verified": "Curated + DEM",
+      "elev": 7
+    },
+    {
+      "id": "botanical_gardens",
+      "name": "National Botanical Gardens",
+      "type": "area",
+      "lon": 55.4535,
+      "lat": -4.6305,
+      "verified": "Curated + DEM",
+      "elev": 36
+    },
+    {
+      "id": "port_victoria",
+      "name": "Port Victoria",
+      "type": "landmark",
+      "lon": 55.46194,
+      "lat": -4.62548,
+      "verified": "Overture Places (665 m)",
+      "elev": 6
+    },
+    {
+      "id": "eden_island_vic",
+      "name": "Eden Island Marina",
+      "type": "area",
+      "lon": 55.4745,
+      "lat": -4.6395,
+      "verified": "Curated + DEM",
+      "elev": 0
+    }
+  ]
+}
