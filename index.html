@@ -131,19 +131,18 @@
     .map-pin:hover, .map-pin:focus-visible { border-color: var(--accent); outline: none; }
     .map-pin.occluded { opacity: 0; pointer-events: none; }
 
-    .pin-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 8px #38bdf8;
+    .pin-glyph {
+      font-size: 9.5px;
+      line-height: 1;
+      color: #38bdf8;
+      text-shadow: 0 0 8px #38bdf8;
       flex-shrink: 0;
     }
-    .pin-peak .pin-dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
-    .pin-beach .pin-dot { background: #ffd84d; box-shadow: 0 0 8px #ffd84d; }
+    .pin-peak .pin-glyph { color: #d8b4fe; text-shadow: 0 0 8px #c084fc; }
+    .pin-beach .pin-glyph { color: #fde047; text-shadow: 0 0 8px #ffd84d; }
     .pin-portal { border-color: rgba(34, 245, 216, 0.62); }
-    .pin-portal .pin-dot { background: #22f5d8; box-shadow: 0 0 10px #22f5d8; }
-    .pin-elev { font-size: 10px; font-weight: 700; color: #d8b4fe; margin-left: 2px; }
+    .pin-portal .pin-glyph { color: #22f5d8; text-shadow: 0 0 10px #22f5d8; }
+    .pin-elev { font-size: 10px; font-weight: 700; color: #e9d5ff; margin-left: 2px; }
     .pin-go { font-size: 11px; color: #22f5d8; font-weight: 800; }
 
     /* Mythic Creature Mini-Card on Map */
@@ -332,24 +331,21 @@
       display: inline-flex;
       flex-direction: column;
       align-self: flex-start;
-      padding: 7px 13px;
-      border-radius: 14px;
-      background: rgba(7, 14, 28, 0.46);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      max-width: min(330px, 84vw);
+      padding: 2px 4px;
+      max-width: min(340px, 86vw);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.85);
     }
     #view-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 800;
-      line-height: 1.18;
-      letter-spacing: -0.02em;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
     }
     #view-subtitle {
       font-size: 11.5px;
-      color: var(--muted);
+      font-weight: 500;
+      color: rgba(226, 238, 255, 0.82);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -725,12 +721,13 @@
       background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--el-color) 32%, #0d1230), #040714 82%);
       box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.6);
     }
-    .tc-portrait-bg {
+    .tc-portrait-canvas {
       position: absolute;
       inset: 0;
-      background:
-        radial-gradient(circle at 22% 20%, rgba(255, 255, 255, 0.14), transparent 40%),
-        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 20px);
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
       pointer-events: none;
     }
     .tc-stage-canvas { position: relative; z-index: 2; width: 100%; height: 100%; cursor: grab; touch-action: none; }

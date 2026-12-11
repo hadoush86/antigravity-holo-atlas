@@ -1,8 +1,10 @@
 /* ==========================================================================
    Holo Atlas — Tier-1 3D Hologram Diorama Engine (Three.js r147)
-   Apple-Grade PBR Water, Atmospheric Sky + Aurora Dome, Volumetric Clouds,
-   Real Shadows, Architectural Glass Buildings, Avatar/LOTR/GoT Fantasy World,
-   2-View LRU Cache, 0.5s HUD Collision Avoidance & On-Device Hologram Mode
+   • Per-Fragment Anti-Aliased Shoreline & Beer-Lambert Ocean (Zero Sawteeth!)
+   • Real Overture Maps BLD2 Multi-Tier 3D Skyscrapers (Burj Khalifa, Atlantis, Frame)
+   • Die-Cut Stacked Cardstock Papercraft Shader (Zero Washed-Out Pastels!)
+   • Resin-and-Stone Museum Cutaway Diorama Block + Atmospheric Sky/Aurora Dome
+   • 2-View LRU GPU Cache, 0.5s HUD Collision Avoidance & On-Device Hologram Mode
    ========================================================================== */
 
 (function () {
@@ -33,7 +35,7 @@
       osc.type = type || "sine";
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(vol || 0.06, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.055, now + 0.014);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       osc.connect(gain).connect(c.destination);
       osc.start(now);
@@ -42,33 +44,32 @@
     return {
       isMuted: () => muted,
       toggleMute() { muted = !muted; return muted; },
-      tap() { tone(660, 0.06, "triangle", 0.045); },
+      tap() { tone(680, 0.055, "triangle", 0.042); },
       fly() {
-        tone(330, 0.14, "sine", 0.04, 0);
-        tone(495, 0.16, "sine", 0.04, 0.05);
+        tone(340, 0.13, "sine", 0.038, 0);
+        tone(510, 0.15, "sine", 0.038, 0.05);
       },
       style(idx) {
         if (idx === 2) {
-          // Ethereal fantasy shimmer chord
-          [392, 493.88, 587.33, 783.99, 987.77].forEach((n, i) => tone(n, 0.35, "sine", 0.05, i * 0.055));
+          [392, 493.88, 587.33, 783.99, 987.77].forEach((n, i) => tone(n, 0.34, "sine", 0.048, i * 0.052));
         } else {
-          tone(523.25, 0.11, "triangle", 0.05, 0);
-          tone(659.25, 0.13, "triangle", 0.05, 0.05);
-          tone(783.99, 0.16, "sine", 0.045, 0.1);
+          tone(523.25, 0.1, "triangle", 0.045, 0);
+          tone(659.25, 0.12, "triangle", 0.045, 0.048);
+          tone(783.99, 0.15, "sine", 0.042, 0.095);
         }
       },
       discover() {
         [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((n, i) =>
-          tone(n, 0.32, i % 2 ? "triangle" : "sine", 0.068, i * 0.06)
+          tone(n, 0.3, i % 2 ? "triangle" : "sine", 0.065, i * 0.058)
         );
       },
       holo(on) {
         if (on) {
-          tone(330, 0.18, "sine", 0.045, 0);
-          tone(660, 0.24, "triangle", 0.045, 0.065);
+          tone(330, 0.16, "sine", 0.042, 0);
+          tone(660, 0.22, "triangle", 0.042, 0.06);
         } else {
-          tone(480, 0.14, "sine", 0.038, 0);
-          tone(280, 0.16, "sine", 0.038, 0.055);
+          tone(480, 0.13, "sine", 0.036, 0);
+          tone(280, 0.15, "sine", 0.036, 0.05);
         }
       },
     };
@@ -160,18 +161,114 @@
   }
 
   // ------------------------------------------------------------------------
-  // Shared Shader Uniforms (patched via onBeforeCompile on Terrain, Buildings & Sky)
+  // High-Res Per-Fragment Shoreline & Bathymetry Map (512x512 LinearFilter)
+  // Eliminates sawtooth mesh coastline edges completely!
+  // ------------------------------------------------------------------------
+  function buildSmoothWaterTexture(demDm, demW, demH, satImg, regionId) {
+    const W = 512, H = 512;
+    const cnv = document.createElement("canvas");
+    cnv.width = W; cnv.height = H;
+    const ctx = cnv.getContext("2d");
+    if (satImg && satImg.naturalWidth > 0) ctx.drawImage(satImg, 0, 0, W, H);
+    const rgb = ctx.getImageData(0, 0, W, H).data;
+
+    const mask = new Float32Array(W * H);
+    const depth = new Float32Array(W * H);
+
+    // Bilinear sample of baked DEM + optical sub-pixel shoreline refinement!
+    for (let y = 0; y < H; y++) {
+      const fy = (y / (H - 1)) * (demH - 1);
+      const r0 = Math.floor(fy), r1 = Math.min(demH - 1, r0 + 1);
+      const ty = fy - r0;
+      for (let x = 0; x < W; x++) {
+        const fx = (x / (W - 1)) * (demW - 1);
+        const c0 = Math.floor(fx), c1 = Math.min(demW - 1, c0 + 1);
+        const tx = fx - c0;
+
+        const v00 = demDm[r0 * demW + c0];
+        const v10 = demDm[r0 * demW + c1];
+        const v01 = demDm[r1 * demW + c0];
+        const v11 = demDm[r1 * demW + c1];
+
+        // Bilinear signed DEM (negative = water depth, positive = land height)
+        const dmInterp =
+          (v00 * (1 - tx) + v10 * tx) * (1 - ty) +
+          (v01 * (1 - tx) + v11 * tx) * ty;
+
+        const anyWaterNeighbor = v00 <= 0 || v10 <= 0 || v01 <= 0 || v11 <= 0;
+        const anyLandNeighbor = v00 > 0 || v10 > 0 || v01 > 0 || v11 > 0;
+
+        let wVal = dmInterp <= 0 ? 1.0 : 0.0;
+        // Right along the 1-cell coastal boundary, use the 512px Sentinel-2 optical edge for razor-smooth beaches/fronds!
+        if (anyWaterNeighbor && anyLandNeighbor) {
+          const pi = (y * W + x) * 4;
+          const R = rgb[pi], G = rgb[pi + 1], B = rgb[pi + 2];
+          const lum = 0.299 * R + 0.587 * G + 0.114 * B;
+          // Sub-pixel optical water score blended with DEM zero-crossing
+          let optWater = 0.5;
+          if (regionId === "dubai") {
+            optWater = lum < 38 ? 0.92 : lum > 58 && R >= B - 10 ? 0.08 : 0.5;
+          } else {
+            optWater = B > R + 8 && lum < 125 ? 0.88 : (G > B + 6 || (R > 135 && R > B)) ? 0.12 : 0.5;
+          }
+          const demSoft = Math.max(0, Math.min(1, (6.0 - dmInterp) / 14.0));
+          wVal = demSoft * 0.62 + optWater * 0.38;
+        }
+
+        const idx = y * W + x;
+        mask[idx] = wVal;
+        depth[idx] = dmInterp < 0 ? Math.min(1.0, -dmInterp / 250.0) : 0.0;
+      }
+    }
+
+    // 1-pass separable 3-tap box blur on mask for silky anti-aliased coastlines
+    const out = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; y++) {
+      const ym = Math.max(0, y - 1), yp = Math.min(H - 1, y + 1);
+      for (let x = 0; x < W; x++) {
+        const xm = Math.max(0, x - 1), xp = Math.min(W - 1, x + 1);
+        const mSmooth =
+          (mask[y * W + x] * 4 +
+            mask[y * W + xm] +
+            mask[y * W + xp] +
+            mask[ym * W + x] +
+            mask[yp * W + x]) /
+          8.0;
+        const dSmooth =
+          (depth[y * W + x] * 2 + depth[y * W + xm] + depth[y * W + xp]) / 4.0;
+        const o = (y * W + x) * 4;
+        // Flip Y for DataTexture UV convention (v=1 at North / y=0)
+        const dstO = ((H - 1 - y) * W + x) * 4;
+        out[dstO + 0] = Math.round(Math.max(0, Math.min(1, mSmooth)) * 255);
+        out[dstO + 1] = Math.round(Math.max(0, Math.min(1, dSmooth)) * 255);
+        out[dstO + 2] = 0;
+        out[dstO + 3] = 255;
+      }
+    }
+
+    const tex = new THREE.DataTexture(out, W, H, THREE.RGBAFormat);
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearFilter;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // ------------------------------------------------------------------------
+  // Shared Shader Uniforms (patched via onBeforeCompile)
   // ------------------------------------------------------------------------
   const SHARED_UNIFORMS = {
     uTime: { value: 0 },
     uStyle: { value: 0 }, // 0 = Real, 1 = Paper, 2 = Fantasy
     uHolo: { value: 0 },
+    uRegionId: { value: 0 }, // 0 = Seychelles, 1 = Cape, 2 = Dubai
     uSeaLevel: { value: 0 },
     uMaxElev: { value: 0.25 },
-    uSunDir: { value: new THREE.Vector3(0.55, 0.72, 0.42).normalize() },
+    uSunDir: { value: new THREE.Vector3(0.58, 0.68, 0.44).normalize() },
     uPalette: { value: Array.from({ length: 8 }, () => new THREE.Vector3(0.2, 0.7, 0.5)) },
     uWaterShallow: { value: hexToSrgbVec3("#14e5d0") },
-    uWaterMid: { value: hexToSrgbVec3("#0082ad") },
+    uWaterMid: { value: hexToSrgbVec3("#007ca8") },
     uWaterDeep: { value: hexToSrgbVec3("#031938") },
     uPaperWaterShallow: { value: hexToSrgbVec3("#32f2db") },
     uPaperWaterDeep: { value: hexToSrgbVec3("#0074a8") },
@@ -180,6 +277,8 @@
   };
 
   function applyGroupPaletteUniforms(groupId) {
+    const idx = groupId === "cape" ? 1 : groupId === "dubai" ? 2 : 0;
+    SHARED_UNIFORMS.uRegionId.value = idx;
     const grp = window.ATLAS_GROUPS.find((g) => g.id === groupId) || window.ATLAS_GROUPS[0];
     grp.paperPalette.forEach((hex, i) => SHARED_UNIFORMS.uPalette.value[i].copy(hexToSrgbVec3(hex)));
     grp.buildingPalette.walls.forEach((hex, i) => SHARED_UNIFORMS.uBldWall.value[i].copy(hexToSrgbVec3(hex)));
@@ -192,10 +291,10 @@
   }
 
   // ------------------------------------------------------------------------
-  // Cinematic Atmospheric Sky Dome + Pandora/LOTR Aurora & Starfield
+  // Atmospheric Studio & Cosmic Fantasy Aurora Sky Dome
   // ------------------------------------------------------------------------
   function buildSkyDome() {
-    const geo = new THREE.SphereGeometry(18, 36, 24);
+    const geo = new THREE.SphereGeometry(18, 40, 26);
     const mat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
@@ -211,72 +310,65 @@
         uniform float uTime;
         uniform float uStyle;
         uniform float uHolo;
+        uniform float uRegionId;
         uniform vec3 uSunDir;
         varying vec3 vDir;
 
         float hash21(vec2 p) {
-          p = fract(p * vec2(123.34, 456.21));
-          p += dot(p, p + 45.32);
+          p = fract(p * vec2(127.1, 311.7));
+          p += dot(p, p + 34.23);
           return fract(p.x * p.y);
         }
 
         void main() {
           vec3 d = normalize(vDir);
           float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
-          float horizon = pow(1.0 - abs(d.y), 4.5);
+          float horizon = pow(1.0 - abs(d.y), 5.0);
 
           float wReal = clamp(1.0 - uStyle, 0.0, 1.0);
           float wPaper = clamp(1.0 - abs(uStyle - 1.0), 0.0, 1.0);
           float wFan = clamp(uStyle - 1.0, 0.0, 1.0);
 
-          // Real mode: Apple Maps twilight-ocean deep studio atmosphere + subtle golden sun halo
-          vec3 realZenith = vec3(0.018, 0.048, 0.115);
-          vec3 realMid    = vec3(0.032, 0.105, 0.215);
-          vec3 realHoriz  = vec3(0.085, 0.205, 0.315);
-          vec3 realSky = mix(realHoriz, realMid, smoothstep(0.42, 0.65, h));
-          realSky = mix(realSky, realZenith, smoothstep(0.62, 0.92, h));
+          // Real mode: Deep Apple VisionOS spatial dark-slate studio atmosphere
+          vec3 realZenith = vec3(0.012, 0.028, 0.068);
+          vec3 realMid    = vec3(0.024, 0.068, 0.138);
+          vec3 realHoriz  = vec3(0.055, 0.135, 0.225);
+          vec3 realSky = mix(realHoriz, realMid, smoothstep(0.42, 0.66, h));
+          realSky = mix(realSky, realZenith, smoothstep(0.62, 0.94, h));
           float sunAmt = max(0.0, dot(d, normalize(uSunDir)));
-          realSky += vec3(0.55, 0.42, 0.25) * pow(sunAmt, 16.0) * 0.45;
-          realSky += vec3(0.18, 0.28, 0.36) * horizon * 0.25;
+          realSky += vec3(0.42, 0.32, 0.20) * pow(sunAmt, 18.0) * 0.35;
+          realSky += vec3(0.10, 0.18, 0.26) * horizon * 0.22;
 
-          // Paper mode: vivid editorial cerulean-indigo gallery backdrop
-          vec3 paperZenith = vec3(0.045, 0.095, 0.24);
-          vec3 paperHoriz  = vec3(0.12, 0.25, 0.45);
+          // Paper mode: Crisp rich museum navy-indigo gallery backdrop so vivid cardstock pops!
+          vec3 paperZenith = vec3(0.028, 0.052, 0.135);
+          vec3 paperHoriz  = vec3(0.075, 0.145, 0.285);
           vec3 paperSky = mix(paperHoriz, paperZenith, smoothstep(0.38, 0.88, h));
-          paperSky += vec3(0.28, 0.18, 0.38) * horizon * 0.3;
 
-          // Fantasy mode: Deep Pandora / Middle-earth Cosmos + Starfield + Animated Aurora Borealis!
-          vec3 fanZenith = vec3(0.014, 0.012, 0.048);
-          vec3 fanHoriz  = vec3(0.055, 0.035, 0.14);
-          vec3 fanSky = mix(fanHoriz, fanZenith, smoothstep(0.35, 0.85, h));
+          // Fantasy mode: Deep Cinematic Cosmos + Regional Aurora Curtains + Pinpoint Stars!
+          vec3 fanZenith = vec3(0.008, 0.009, 0.032);
+          vec3 fanHoriz  = uRegionId < 0.5 ? vec3(0.02, 0.08, 0.12) : (uRegionId < 1.5 ? vec3(0.03, 0.04, 0.11) : vec3(0.08, 0.03, 0.09));
+          vec3 fanSky = mix(fanHoriz, fanZenith, smoothstep(0.35, 0.84, h));
 
-          // Swirling cosmic nebula tint
-          float neb = 0.5 + 0.5 * sin(d.x * 4.5 + d.z * 3.5 + uTime * 0.08) * cos(d.y * 5.0 - d.x * 3.0);
-          fanSky += vec3(0.09, 0.03, 0.18) * neb * smoothstep(0.35, 0.78, h);
+          if (wFan > 0.01 && d.y > -0.1) {
+            float w1 = sin(d.x * 5.0 + uTime * 0.32 + sin(d.z * 3.8) * 1.4);
+            float w2 = cos(d.z * 6.0 - uTime * 0.24 + d.x * 2.4);
+            float curtain = smoothstep(0.58, 0.98, 0.5 + 0.5 * w1 * w2) * smoothstep(-0.04, 0.26, d.y) * smoothstep(0.84, 0.20, d.y);
+            vec3 aurA = uRegionId > 1.5 ? vec3(0.95, 0.52, 0.15) : vec3(0.06, 0.92, 0.76);
+            vec3 aurB = vec3(0.58, 0.20, 0.95);
+            vec3 aurCol = mix(aurA, aurB, 0.5 + 0.5 * sin(d.x * 2.8 + uTime * 0.2));
+            fanSky += aurCol * curtain * 0.48;
 
-          // Sweeping animated Aurora Borealis ribbons!
-          if (wFan > 0.01 && d.y > -0.15) {
-            float wave1 = sin(d.x * 5.2 + uTime * 0.38 + sin(d.z * 4.0) * 1.4);
-            float wave2 = cos(d.z * 6.4 - uTime * 0.29 + d.x * 2.5);
-            float curtain = smoothstep(0.55, 0.98, 0.5 + 0.5 * wave1 * wave2) * smoothstep(-0.05, 0.28, d.y) * smoothstep(0.88, 0.22, d.y);
-            vec3 aurCol = mix(vec3(0.05, 0.95, 0.78), vec3(0.68, 0.22, 0.98), 0.5 + 0.5 * sin(d.x * 3.0 + uTime * 0.25));
-            fanSky += aurCol * curtain * 0.65;
-          }
-
-          // Twinkling crisp starfield in Fantasy sky
-          if (wFan > 0.01 && d.y > 0.0) {
-            vec2 suv = floor(vec2(atan(d.z, d.x) * 42.0, asin(clamp(d.y, -1.0, 1.0)) * 42.0));
+            // Delicate pinpoint starfield
+            vec2 suv = floor(vec2(atan(d.z, d.x) * 64.0, asin(clamp(d.y, -1.0, 1.0)) * 64.0));
             float sr = hash21(suv);
-            if (sr > 0.968) {
-              float tw = 0.45 + 0.55 * sin(uTime * (2.5 + fract(sr * 80.0) * 4.0) + sr * 40.0);
-              fanSky += vec3(0.82, 0.92, 1.0) * tw * smoothstep(0.02, 0.35, d.y) * 0.85;
+            if (sr > 0.976 && d.y > 0.03) {
+              float tw = 0.4 + 0.6 * sin(uTime * (2.0 + fract(sr * 90.0) * 3.5) + sr * 50.0);
+              fanSky += vec3(0.85, 0.92, 1.0) * tw * smoothstep(0.03, 0.3, d.y) * 0.78;
             }
           }
 
           vec3 col = realSky * wReal + paperSky * wPaper + fanSky * wFan;
-          if (uHolo > 0.01) {
-            col = mix(col, vec3(0.01, 0.07, 0.12), uHolo * 0.75);
-          }
+          if (uHolo > 0.01) col = mix(col, vec3(0.008, 0.055, 0.095), uHolo * 0.78);
           gl_FragColor = vec4(col, 1.0);
         }
       `,
@@ -287,90 +379,87 @@
   // ------------------------------------------------------------------------
   // Volumetric Drifting Cloud Wisps Layer
   // ------------------------------------------------------------------------
-  function createCloudTexture() {
-    const c = document.createElement("canvas");
-    c.width = 128;
-    c.height = 128;
-    const ctx = c.getContext("2d");
-    const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 60);
-    g.addColorStop(0, "rgba(255,255,255,0.62)");
-    g.addColorStop(0.45, "rgba(235,246,255,0.28)");
-    g.addColorStop(1, "rgba(220,240,255,0.0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    return tex;
-  }
-
   let _sharedCloudTex = null;
 
   function buildCloudLayer(maxWorldY) {
-    if (!_sharedCloudTex) _sharedCloudTex = createCloudTexture();
+    if (!_sharedCloudTex) {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 60);
+      g.addColorStop(0, "rgba(255,255,255,0.48)");
+      g.addColorStop(0.45, "rgba(230,244,255,0.20)");
+      g.addColorStop(1, "rgba(220,240,255,0.0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      _sharedCloudTex = new THREE.CanvasTexture(c);
+      _sharedCloudTex.encoding = THREE.sRGBEncoding;
+    }
     const group = new THREE.Group();
     const puffs = [];
-    const altBase = Math.max(0.14, maxWorldY * 0.92);
+    const altBase = Math.max(0.15, maxWorldY * 0.94);
 
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 10; i++) {
       const mat = new THREE.MeshBasicMaterial({
         map: _sharedCloudTex,
         transparent: true,
-        opacity: 0.28,
+        opacity: 0.2,
         depthWrite: false,
         color: 0xf4f9ff,
       });
-      const size = 0.22 + (i % 4) * 0.075;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(size * 1.45, size), mat);
+      const size = 0.2 + (i % 4) * 0.065;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(size * 1.5, size), mat);
       m.rotation.x = -Math.PI / 2;
-      const x0 = ((i * 0.37) % 1.2) - 0.6;
-      const z0 = ((i * 0.53) % 1.2) - 0.6;
-      const y0 = altBase + (i % 3) * 0.028;
+      const x0 = ((i * 0.41) % 1.1) - 0.55;
+      const z0 = ((i * 0.59) % 1.1) - 0.55;
+      const y0 = altBase + (i % 3) * 0.025;
       m.position.set(x0, y0, z0);
       group.add(m);
-      puffs.push({ mesh: m, mat, x0, y0, z0, speed: 0.008 + (i % 3) * 0.004 });
+      puffs.push({ mesh: m, mat, x0, y0, z0, speed: 0.007 + (i % 3) * 0.003 });
     }
 
     return {
       group,
       update(t, styleVal) {
+        const isPaper = Math.abs(styleVal - 1.0) < 0.45;
         const isFan = styleVal > 1.3;
         puffs.forEach((p, idx) => {
-          const x = ((p.x0 + t * p.speed + 0.85) % 1.7) - 0.85;
-          p.mesh.position.set(x, p.y0 + Math.sin(t * 0.5 + idx) * 0.006, p.z0);
-          const edgeFade = Math.max(0, 1 - Math.abs(x) / 0.82);
-          p.mat.opacity = (isFan ? 0.2 : 0.25) * edgeFade;
-          p.mat.color.setHex(isFan ? 0xa5b4fc : 0xf4f9ff);
+          const x = ((p.x0 + t * p.speed + 0.8) % 1.6) - 0.8;
+          p.mesh.position.set(x, p.y0 + Math.sin(t * 0.45 + idx) * 0.005, p.z0);
+          const edgeFade = Math.max(0, 1 - Math.abs(x) / 0.76);
+          p.mat.opacity = (isPaper ? 0.0 : isFan ? 0.16 : 0.2) * edgeFade;
+          p.mat.color.setHex(isFan ? 0x93c5fd : 0xf4f9ff);
         });
       },
     };
   }
 
   // ------------------------------------------------------------------------
-  // Tier-1 PBR Terrain & Ocean Shader (onBeforeCompile + SHARED_UNIFORMS)
+  // Tier-1 Terrain & Beer-Lambert Isotropic Ocean Material (Per-Fragment Mask!)
   // ------------------------------------------------------------------------
-  function createTerrainMaterial(satTexture) {
+  function createTerrainMaterial(satTexture, waterTexture) {
     const mat = new THREE.MeshStandardMaterial({
       map: satTexture,
-      roughness: 0.82,
+      roughness: 0.8,
       metalness: 0.05,
     });
     mat.onBeforeCompile = function (shader) {
       Object.assign(shader.uniforms, SHARED_UNIFORMS);
+      shader.uniforms.uWaterTex = { value: waterTexture };
 
       shader.vertexShader = shader.vertexShader
         .replace(
           "#include <common>",
           `#include <common>
-          attribute float aWaterDepth;
-          varying float vWaterDepth;
           varying float vWorldY;
           varying vec3 vWorldPos;
-          varying vec3 vWorldNorm;`
+          varying vec3 vWorldNorm;
+          varying vec2 vMapUv;`
         )
         .replace(
           "#include <begin_vertex>",
           `#include <begin_vertex>
-          vWaterDepth = aWaterDepth;
+          vMapUv = uv;
           vec4 wp = modelMatrix * vec4(transformed, 1.0);
           vWorldPos = wp.xyz;
           vWorldY = transformed.y;
@@ -384,26 +473,39 @@
           uniform float uTime;
           uniform float uStyle;
           uniform float uHolo;
+          uniform float uRegionId;
           uniform float uSeaLevel;
           uniform float uMaxElev;
           uniform vec3 uSunDir;
+          uniform sampler2D uWaterTex;
           uniform vec3 uPalette[8];
           uniform vec3 uWaterShallow;
           uniform vec3 uWaterMid;
           uniform vec3 uWaterDeep;
           uniform vec3 uPaperWaterShallow;
           uniform vec3 uPaperWaterDeep;
-          varying float vWaterDepth;
           varying float vWorldY;
           varying vec3 vWorldPos;
           varying vec3 vWorldNorm;
+          varying vec2 vMapUv;
 
           vec3 toLin(vec3 srgb) {
             return pow(max(srgb, vec3(0.0)), vec3(2.2));
           }
-          // Multi-octave organic FBM noise for natural water ripples & Pandora veins
-          float waveVal(vec2 p) {
-            return sin(p.x) * cos(p.y);
+          float hash2(vec2 p) {
+            p = fract(p * vec2(234.34, 435.345));
+            p += dot(p, p + 34.23);
+            return fract(p.x * p.y);
+          }
+          float vnoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash2(i);
+            float b = hash2(i + vec2(1.0, 0.0));
+            float c = hash2(i + vec2(0.0, 1.0));
+            float d = hash2(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
           }`
         )
         .replace(
@@ -415,153 +517,186 @@
           float wPaper = clamp(1.0 - abs(uStyle - 1.0), 0.0, 1.0);
           float wFantasy = clamp(uStyle - 1.0, 0.0, 1.0);
 
+          // Per-fragment smooth shoreline & bathymetry (ZERO sawtooth mesh edges!)
+          vec4 wt = texture2D(uWaterTex, vMapUv);
+          float waterMask = smoothstep(0.38, 0.62, wt.r);
+          float depthVal = wt.g;
+
           float elevNorm = clamp((vWorldY - uSeaLevel) / max(0.015, uMaxElev), 0.0, 1.0);
           float slope = 1.0 - clamp(vWorldNorm.y, 0.0, 1.0);
           vec3 viewDirW = normalize(cameraPosition - vWorldPos);
+          vec2 wp = vWorldPos.xz;
 
-          if (vWaterDepth > 0.004) {
-            // === PHYSICALLY-BASED ANIMATED OCEAN SHADER ===
-            vec2 wp = vWorldPos.xz;
-            // Subtle organic warp breaks up geometric distance rings
-            float warp = 0.016 * sin(wp.x * 32.0 + wp.y * 23.0) + 0.011 * cos(wp.x * 57.0 - wp.y * 41.0);
-            float d = clamp(vWaterDepth + warp * smoothstep(0.0, 0.14, vWaterDepth), 0.0, 1.0);
+          // --- Compute Land Appearance ---
+          float r = satSrgb.r, g = satSrgb.g, b = satSrgb.b;
+          float lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          float maxC = max(r, max(g, b));
+          float minC = min(r, min(g, b));
+          float sat = (maxC - minC) / max(0.001, maxC);
 
-            // Multi-octave animated wave normal perturbation
-            float w1 = sin(wp.x * 78.0 + wp.y * 42.0 + uTime * 2.1);
-            float w2 = cos(wp.x * 54.0 - wp.y * 86.0 - uTime * 1.7);
-            float w3 = sin((wp.x - wp.y) * 124.0 + uTime * 2.9);
-            vec3 waveN = normalize(vec3((w1 + w3 * 0.45) * 0.065, 1.0, (w2 - w3 * 0.45) * 0.065));
+          // Procedural high-frequency micro-detail so close-up ground & cliffs are tack-sharp!
+          float microGrain = (vnoise(vMapUv * 380.0) - 0.5) * 0.09 + (vnoise(vMapUv * 920.0) - 0.5) * 0.05;
+          float strata = sin(vWorldY * 340.0 + vnoise(wp * 45.0) * 3.5) * 0.08 * smoothstep(0.22, 0.55, slope);
 
-            // Physically-based Fresnel sky reflection & sun specular glint
-            float fresnel = pow(1.0 - max(dot(waveN, viewDirW), 0.0), 4.0);
+          // 1. REAL LAND: Crisp Apple Maps Flyover grading + rock strata relief
+          float gray = dot(satLin, vec3(0.299, 0.587, 0.114));
+          vec3 realLand = mix(vec3(gray), satLin, 1.15) * (1.0 + microGrain + strata);
+          realLand *= (0.93 + 0.15 * clamp(dot(vWorldNorm, normalize(uSunDir)), 0.0, 1.0));
+
+          // 2. PAPER LAND: Discrete vivid die-cut stacked cardstock diorama (NO muddy pastel airbrush!)
+          float vegScore = smoothstep(0.02, 0.09, g - max(r * 0.95, b * 0.95));
+          float sandScore = smoothstep(0.42, 0.60, lum) * smoothstep(0.02, 0.12, r - b);
+          float townScore = smoothstep(0.26, 0.09, sat) * smoothstep(0.26, 0.55, lum);
+
+          // Quantized cardstock layer index (22 physical stacked sheets!)
+          float sheetCount = 22.0;
+          float sheetVal = elevNorm * sheetCount;
+          float sheetIdx = floor(sheetVal);
+          float sheetFrac = fract(sheetVal);
+          float quantElev = sheetIdx / sheetCount;
+
+          // Crisp biome classification from exact region hex palette (converted via pow 2.2)
+          vec3 paperCol = toLin(uPalette[0]); // 0: lowland
+          if (vegScore > 0.42) paperCol = toLin(uPalette[1]); // 1: park / jungle
+          if (townScore > 0.48 && elevNorm < 0.22) paperCol = toLin(uPalette[3]); // 3: town
+          if (sandScore > 0.45 && elevNorm < 0.16) paperCol = toLin(uPalette[2]); // 2: beach / golden sand
+          if (quantElev >= 0.15) paperCol = toLin(uPalette[4]); // 4: hills
+          if (quantElev >= 0.36) paperCol = toLin(uPalette[5]); // 5: highland
+          if (slope > 0.30 || quantElev >= 0.58) paperCol = toLin(uPalette[6]); // 6: rock cliffs
+          if (quantElev >= 0.78) paperCol = toLin(uPalette[7]); // 7: summit
+
+          // Physical die-cut paper edge thickness lip + contact drop-shadow under each stacked sheet!
+          float cutBevel = smoothstep(0.065, 0.0, sheetFrac) * smoothstep(0.01, 0.06, elevNorm);
+          float cutShadow = smoothstep(0.065, 0.11, sheetFrac) * (1.0 - smoothstep(0.11, 0.24, sheetFrac)) * smoothstep(0.01, 0.06, elevNorm);
+          float paperFiber = 1.0 + (hash2(vMapUv * 720.0) - 0.5) * 0.055;
+          paperCol *= paperFiber * (1.0 - 0.24 * cutShadow);
+          paperCol = mix(paperCol, min(vec3(1.0), paperCol * 1.42 + vec3(0.08)), cutBevel * 0.72);
+
+          // 3. FANTASY LAND: Cinematic Film-Grade Realm Biomes (Avatar / LOTR / GoT)
+          vec3 fanValley = uRegionId < 0.5
+            ? toLin(vec3(0.035, 0.13, 0.16))  // Seychelles: Pandora deep twilight rainforest floor
+            : (uRegionId < 1.5
+                ? toLin(vec3(0.055, 0.09, 0.14)) // Cape: Middle-earth moonlit granite & moss
+                : toLin(vec3(0.12, 0.075, 0.13))); // Dubai: Valyrian obsidian-amber dusk sand
+          vec3 fanVeg = uRegionId < 0.5
+            ? toLin(vec3(0.04, 0.36, 0.30))
+            : (uRegionId < 1.5 ? toLin(vec3(0.09, 0.28, 0.17)) : toLin(vec3(0.06, 0.32, 0.28)));
+          vec3 fanSand = uRegionId > 1.5 ? toLin(vec3(0.38, 0.24, 0.12)) : toLin(vec3(0.26, 0.24, 0.20));
+          vec3 fanCrag = toLin(vec3(0.09, 0.085, 0.15)) * (1.0 + strata * 2.2);
+          vec3 fanSummit = toLin(vec3(0.68, 0.76, 0.92));
+
+          // Micro sand-dune ripples on flat desert/beach terrain in Fantasy mode
+          float duneRipple = sin(wp.x * 165.0 + sin(wp.y * 90.0) * 1.6) * 0.06 * sandScore;
+          vec3 fanLand = mix(fanValley, fanVeg, vegScore * 0.92);
+          fanLand = mix(fanLand, fanSand * (1.0 + duneRipple), sandScore * 0.85);
+          fanLand = mix(fanLand, fanCrag, max(smoothstep(0.22, 0.55, slope), smoothstep(0.32, 0.68, elevNorm) * 0.75));
+          fanLand = mix(fanLand, fanSummit, smoothstep(0.75, 0.96, elevNorm));
+          fanLand *= (1.0 + microGrain * 1.1);
+
+          vec3 finalLand = realLand * wReal + paperCol * wPaper + fanLand * wFantasy;
+
+          // --- Compute Water Appearance (Isotropic 4-Directional Capillary Ripples + Beer-Lambert Depth!) ---
+          vec3 finalCol = finalLand;
+          if (waterMask > 0.005) {
+            float d = clamp(depthVal + (vnoise(wp * 24.0) - 0.5) * 0.035 * smoothstep(0.0, 0.15, depthVal), 0.0, 1.0);
+
+            // 4 non-collinear prime-angle capillary wave directions -> natural isotropic ocean chop (ZERO stripes!)
+            vec2 dir1 = vec2(0.94, 0.34);
+            vec2 dir2 = vec2(-0.42, 0.91);
+            vec2 dir3 = vec2(-0.86, -0.51);
+            vec2 dir4 = vec2(0.29, -0.96);
+            float h1 = sin(dot(wp, dir1) * 135.0 + uTime * 1.8);
+            float h2 = sin(dot(wp, dir2) * 172.0 - uTime * 1.5);
+            float h3 = sin(dot(wp, dir3) * 228.0 + uTime * 2.3);
+            float h4 = sin(dot(wp, dir4) * 295.0 - uTime * 2.7);
+            vec2 gradW = (dir1 * h1 + dir2 * h2 * 0.8 + dir3 * h3 * 0.55 + dir4 * h4 * 0.4) * 0.022;
+            vec3 waveN = normalize(vec3(gradW.x, 1.0, gradW.y));
+
+            float fresnel = pow(1.0 - max(dot(waveN, viewDirW), 0.0), 4.2);
             vec3 reflDir = reflect(-viewDirW, waveN);
-            float sunSpec = pow(max(dot(reflDir, normalize(uSunDir)), 0.0), 92.0);
-            float caustic = pow(0.5 + 0.5 * w1 * w2, 2.0) * smoothstep(0.24, 0.0, d);
+            float sunSpec = pow(max(dot(reflDir, normalize(uSunDir)), 0.0), 140.0);
 
-            // Real ocean: lush coral-reef turquoise hugging shore -> deep marine sapphire
-            vec3 cShallow = toLin(uWaterShallow) * 0.72;
-            vec3 cMid     = toLin(uWaterMid) * 0.65;
-            vec3 cDeep    = toLin(uWaterDeep) * 0.85;
-            vec3 realWater = mix(cShallow, cMid, smoothstep(0.008, 0.11, d));
-            realWater = mix(realWater, cDeep, smoothstep(0.09, 0.36, d));
-            // Keep natural reef color from Sentinel-2 right at shoreline
-            realWater = mix(realWater, satLin * vec3(0.85, 1.12, 1.16), 0.30 * smoothstep(0.18, 0.0, d));
-            realWater += vec3(0.12, 0.32, 0.36) * caustic * 0.35;
-            realWater = mix(realWater, vec3(0.14, 0.28, 0.48), fresnel * 0.52);
-            realWater += vec3(1.0, 0.92, 0.76) * sunSpec * 0.95;
+            // Beer-Lambert optical water absorption over natural seabed near coast -> rich deep ocean!
+            vec3 seabed = satLin * vec3(0.75, 1.05, 1.08);
+            vec3 cLagoon = toLin(uWaterShallow) * 0.52;
+            vec3 cMid    = toLin(uWaterMid) * 0.54;
+            vec3 cDeep   = toLin(uWaterDeep) * 0.78;
 
-            // Delicate animated lapping surf foam right at water's edge
-            float surfWave = sin(d * 95.0 - uTime * 3.4 + w1 * 2.0);
-            float foam = smoothstep(0.026, 0.003, d) * (0.65 + 0.35 * surfWave);
-            realWater = mix(realWater, vec3(0.86, 0.97, 1.0), foam * 0.58);
+            vec3 realWater = mix(mix(seabed, cLagoon, 0.55), cMid, smoothstep(0.005, 0.14, d));
+            realWater = mix(realWater, cDeep, smoothstep(0.10, 0.45, d));
+            realWater = mix(realWater, vec3(0.10, 0.21, 0.38), fresnel * 0.55);
+            realWater += vec3(1.0, 0.94, 0.82) * sunSpec * 0.85;
 
-            // Paper style water: clean tactile stepped papercraft ocean
-            float stepD = floor(clamp(d * 2.2, 0.0, 1.0) * 6.0) / 6.0;
-            vec3 paperWater = mix(toLin(uPaperWaterShallow) * 0.82, toLin(uPaperWaterDeep) * 0.76, smoothstep(0.0, 0.85, stepD));
-            float paperRing = smoothstep(0.055, 0.0, abs(fract(d * 14.0 - uTime * 0.12) - 0.5));
-            paperWater += vec3(0.12, 0.24, 0.28) * paperRing * smoothstep(0.36, 0.0, d);
-            paperWater = mix(paperWater, vec3(0.95, 0.99, 1.0), foam * 0.62);
+            // Delicate natural surf edge right at shoreline
+            float surf = smoothstep(0.022, 0.002, d) * (0.6 + 0.4 * sin(d * 140.0 - uTime * 2.8 + vnoise(wp * 60.0) * 4.0));
+            realWater = mix(realWater, vec3(0.82, 0.94, 0.98), surf * 0.42);
 
-            // Fantasy style water: Pandora bioluminescent midnight starry lagoon!
-            vec3 fanShallow = toLin(vec3(0.05, 0.88, 0.85));
-            vec3 fanMid     = toLin(vec3(0.03, 0.18, 0.42));
-            vec3 fanDeep    = toLin(vec3(0.015, 0.028, 0.11));
-            vec3 fanWater = mix(fanShallow, fanMid, smoothstep(0.01, 0.14, d));
-            fanWater = mix(fanWater, fanDeep, smoothstep(0.12, 0.42, d));
-            // Aurora reflection on dark starry water
-            vec3 auroraRefl = mix(vec3(0.06, 0.75, 0.68), vec3(0.45, 0.16, 0.85), 0.5 + 0.5 * sin(wp.x * 6.0 + uTime * 0.5));
-            fanWater = mix(fanWater, auroraRefl * 0.55, fresnel * 0.62);
-            float starGlint = pow(max(0.0, sin(wp.x * 110.0 + uTime * 1.5) * cos(wp.y * 105.0 - uTime * 1.9)), 10.0);
-            fanWater += vec3(0.22, 0.95, 0.95) * (caustic * 0.55 + starGlint * 1.1);
-            fanWater = mix(fanWater, vec3(0.35, 1.0, 0.96), foam * 0.72);
+            // Paper style water: crisp 5-step stacked blue-turquoise cardstock layers with drop-shadows!
+            float pStepVal = clamp(d * 2.1, 0.0, 0.999) * 5.0;
+            float pIdx = floor(pStepVal) / 5.0;
+            float pFrac = fract(pStepVal);
+            vec3 paperWater = mix(toLin(uPaperWaterShallow) * 0.82, toLin(uPaperWaterDeep) * 0.72, pIdx);
+            float pCutLip = smoothstep(0.07, 0.0, pFrac);
+            float pCutShad = smoothstep(0.07, 0.12, pFrac) * (1.0 - smoothstep(0.12, 0.26, pFrac));
+            paperWater *= (1.0 - 0.18 * pCutShad) * paperFiber;
+            paperWater = mix(paperWater, paperWater * 1.28 + vec3(0.06), pCutLip * 0.55);
 
-            diffuseColor.rgb = realWater * wReal + paperWater * wPaper + fanWater * wFantasy;
-          } else {
-            // === LAND SHADING ===
-            float r = satSrgb.r, g = satSrgb.g, b = satSrgb.b;
-            float lum = 0.299 * r + 0.587 * g + 0.114 * b;
-            float maxC = max(r, max(g, b));
-            float minC = min(r, min(g, b));
-            float sat = (maxC - minC) / max(0.001, maxC);
+            // Fantasy style water: Mirror-dark starry ocean with subtle bioluminescent reef plankton!
+            vec3 fanShallow = toLin(vec3(0.04, 0.68, 0.72));
+            vec3 fanDeep    = toLin(vec3(0.010, 0.020, 0.075));
+            vec3 fanWater = mix(fanShallow, fanDeep, smoothstep(0.006, 0.24, d));
+            vec3 aurRefl = uRegionId > 1.5 ? vec3(0.45, 0.24, 0.48) : vec3(0.06, 0.48, 0.58);
+            fanWater = mix(fanWater, aurRefl * 0.48, fresnel * 0.65);
+            fanWater += vec3(0.25, 0.95, 0.92) * sunSpec * 0.7;
+            fanWater = mix(fanWater, vec3(0.22, 0.95, 0.90), surf * 0.55);
 
-            // Real style: rich Apple Maps satellite grading + crisp micro-contrast & golden-hour slope depth
-            float gray = dot(satLin, vec3(0.299, 0.587, 0.114));
-            vec3 realLand = mix(vec3(gray), satLin, 1.18);
-            // Subtle cliff rock highlight & warm sunlit rim
-            realLand *= (0.94 + 0.14 * clamp(dot(vWorldNorm, normalize(uSunDir)), 0.0, 1.0));
-            realLand = mix(realLand, realLand * vec3(1.06, 1.02, 0.95), smoothstep(0.45, 0.92, elevNorm) * 0.35);
+            vec3 allWater = realWater * wReal + paperWater * wPaper + fanWater * wFantasy;
+            finalCol = mix(finalLand, allWater, waterMask);
+          }
 
-            // Paper style: vivid saturated papercraft diorama using exact per-region hex palettes (pow 2.2)
-            float veg = smoothstep(0.015, 0.11, g - max(r * 0.96, b * 0.96));
-            float sand = smoothstep(0.40, 0.64, lum) * smoothstep(0.01, 0.15, r - b) * smoothstep(0.24, 0.02, elevNorm);
-            float town = smoothstep(0.30, 0.08, sat) * smoothstep(0.25, 0.58, lum) * smoothstep(0.28, 0.04, elevNorm);
-
-            vec3 paperCol = toLin(uPalette[0]);
-            paperCol = mix(paperCol, toLin(uPalette[1]), veg * 0.88);
-            paperCol = mix(paperCol, toLin(uPalette[3]), town * 0.78);
-            paperCol = mix(paperCol, toLin(uPalette[2]), sand * 0.92);
-            paperCol = mix(paperCol, toLin(uPalette[4]), smoothstep(0.14, 0.34, elevNorm));
-            paperCol = mix(paperCol, toLin(uPalette[5]), smoothstep(0.36, 0.60, elevNorm));
-            paperCol = mix(paperCol, toLin(uPalette[6]), max(smoothstep(0.58, 0.78, elevNorm), smoothstep(0.26, 0.55, slope) * 0.85));
-            paperCol = mix(paperCol, toLin(uPalette[7]), smoothstep(0.76, 0.94, elevNorm));
-
-            // Crisp stepped topographic paper terraces
-            float contourPhase = fract(elevNorm * 16.0);
-            float contourLine = smoothstep(0.055, 0.0, contourPhase) + smoothstep(0.945, 1.0, contourPhase);
-            paperCol *= (0.86 + 0.14 * floor(elevNorm * 16.0) / 16.0);
-            paperCol = mix(paperCol, paperCol * 1.15 + vec3(0.015), contourLine * 0.32);
-
-            // === FANTASY WORLD: AVATAR PANDORA + LORD OF THE RINGS + GAME OF THRONES ===
-            // Deep twilight obsidian-sapphire valleys so bioluminescence EXPLODES!
-            vec3 fanObsidian = toLin(vec3(0.045, 0.075, 0.165)); // Westeros/Pandora deep dusk valley
-            vec3 fanForest   = toLin(vec3(0.035, 0.32, 0.28));   // Deep emerald Pandora jungle
-            vec3 fanSand     = toLin(vec3(0.42, 0.31, 0.16));    // Moonlit Valyrian golden dunes
-            vec3 fanRidge    = toLin(vec3(0.16, 0.10, 0.36));    // Amethyst mountain flanks
-            vec3 fanCliff    = toLin(vec3(0.09, 0.07, 0.14));    // Dragonstone volcanic basalt cliffs
-            vec3 fanPeak     = toLin(vec3(0.68, 0.78, 0.98));    // Starlit Misty Mountains summits
-
-            vec3 fanCol = mix(fanObsidian, fanForest, veg * 0.95);
-            fanCol = mix(fanCol, fanSand, sand * 0.85);
-            fanCol = mix(fanCol, fanRidge, smoothstep(0.16, 0.52, elevNorm));
-            fanCol = mix(fanCol, fanCliff, smoothstep(0.24, 0.58, slope) * 0.78);
-            fanCol = mix(fanCol, fanPeak, smoothstep(0.72, 0.95, elevNorm));
-
-            diffuseColor.rgb = realLand * wReal + paperCol * wPaper + fanCol * wFantasy;
-          }`
+          diffuseColor.rgb = finalCol;`
         )
         .replace(
           "#include <emissivemap_fragment>",
           `#include <emissivemap_fragment>
           float wFanEm = clamp(uStyle - 1.0, 0.0, 1.0);
           if (wFanEm > 0.01) {
+            vec4 wtE = texture2D(uWaterTex, vMapUv);
+            float isLand = 1.0 - smoothstep(0.38, 0.62, wtE.r);
             float en = clamp((vWorldY - uSeaLevel) / max(0.015, uMaxElev), 0.0, 1.0);
             float sl = 1.0 - clamp(vWorldNorm.y, 0.0, 1.0);
             vec2 wp = vWorldPos.xz;
-            if (vWaterDepth <= 0.004) {
-              // Bioluminescent Pandora Eywa neural forest veins & golden runic ley-lines!
-              float veinNoise = sin(wp.x * 42.0 + sin(wp.y * 28.0) * 2.2) * cos(wp.y * 38.0 - sin(wp.x * 24.0) * 2.0);
-              float bioVeins = smoothstep(0.86, 0.98, abs(veinNoise)) * smoothstep(0.65, 0.02, en);
-              float leyPulse = 0.55 + 0.45 * sin(uTime * 2.1 - en * 12.0 + wp.x * 8.0);
-              float leyLines = smoothstep(0.055, 0.0, abs(fract(en * 10.0 - uTime * 0.025) - 0.5));
-              // Molten amber/gold volcanic ridge fissures on steep cliffs (GoT Dragonstone / Mount Doom touch)
-              float magmaGlow = smoothstep(0.32, 0.65, sl) * smoothstep(0.35, 0.82, en) * (0.6 + 0.4 * sin(uTime * 2.6 + wp.x * 18.0));
 
-              vec3 eywaCyan = vec3(0.06, 0.95, 0.85) * (bioVeins * 0.85 + leyLines * 0.45) * leyPulse;
-              vec3 valyrianGold = vec3(1.0, 0.48, 0.12) * magmaGlow * 0.58;
-              vec3 summitAura = vec3(0.45, 0.68, 1.0) * smoothstep(0.74, 1.0, en) * 0.34;
-              totalEmissiveRadiance += (eywaCyan + valyrianGold + summitAura) * wFanEm;
+            if (isLand > 0.5) {
+              vec3 satS = pow(max(diffuseColor.rgb, vec3(0.0001)), vec3(1.0 / 2.2));
+              // Organic fine river/root bioluminescence (delicate filament network, NEVER fat stripes!)
+              float n1 = vnoise(wp * 34.0);
+              float n2 = vnoise(wp * 72.0 + vec2(4.2, 1.7));
+              float filament = smoothstep(0.022, 0.0, abs(n1 - 0.5)) * smoothstep(0.35, 0.75, n2);
+              float pulse = 0.65 + 0.35 * sin(uTime * 1.9 + n1 * 12.0);
+
+              vec3 realmGlow = uRegionId < 0.5
+                ? vec3(0.05, 0.92, 0.82) * filament * 0.65 * pulse // Pandora cyan-emerald forest filaments
+                : (uRegionId < 1.5
+                    ? vec3(1.0, 0.68, 0.24) * filament * smoothstep(0.35, 0.02, en) * 0.55 // Rivendell warm golden valley hearths
+                    : vec3(0.95, 0.45, 0.14) * filament * 0.62 * pulse); // Valyrian molten gold desert veins
+
+              // Subtle volcanic/astral ridge rim on high crags
+              float cragEmber = smoothstep(0.38, 0.72, sl) * smoothstep(0.45, 0.88, en) * vnoise(wp * 90.0);
+              vec3 cragCol = uRegionId < 1.5 ? vec3(0.32, 0.56, 1.0) * 0.22 : vec3(1.0, 0.38, 0.08) * 0.45;
+              totalEmissiveRadiance += (realmGlow + cragCol * cragEmber) * wFanEm * isLand;
             } else {
-              // Glowing bioluminescent shoreline tide
-              float bioShore = smoothstep(0.16, 0.0, vWaterDepth) * (0.65 + 0.35 * sin(uTime * 2.4 + wp.x * 20.0));
-              totalEmissiveRadiance += vec3(0.04, 0.52, 0.58) * bioShore * wFanEm;
+              // Subtle glowing bioluminescent plankton along beaches
+              float bioTide = smoothstep(0.06, 0.0, wtE.g) * (0.55 + 0.45 * sin(uTime * 2.2 + vnoise(wp * 50.0) * 6.0));
+              totalEmissiveRadiance += vec3(0.04, 0.52, 0.58) * bioTide * 0.65 * wFanEm;
             }
           }
           if (uHolo > 0.005) {
             float scan = 0.5 + 0.5 * sin(gl_FragCoord.y * 1.5 - uTime * 6.5);
-            float grid = smoothstep(0.955, 1.0, max(abs(sin(vWorldPos.x * 42.0)), abs(sin(vWorldPos.z * 42.0))));
+            float grid = smoothstep(0.96, 1.0, max(abs(sin(vWorldPos.x * 44.0)), abs(sin(vWorldPos.z * 44.0))));
             vec3 holoCyan = vec3(0.06, 0.90, 1.0);
             diffuseColor.rgb = mix(diffuseColor.rgb, holoCyan * (0.26 + 0.74 * dot(diffuseColor.rgb, vec3(0.35, 0.5, 0.25))), uHolo * 0.64);
-            totalEmissiveRadiance += holoCyan * (0.14 + 0.14 * scan + 0.26 * grid) * uHolo;
+            totalEmissiveRadiance += holoCyan * (0.14 + 0.12 * scan + 0.24 * grid) * uHolo;
           }`
         );
     };
@@ -569,13 +704,14 @@
   }
 
   // ------------------------------------------------------------------------
-  // Architectural Glass & Vivid Papercraft Building Material
+  // Sleek Architectural Glass & Vivid Papercraft Building Material
+  // (Supports BLD2 3D Stepped Skyscraper Tiers — Burj Khalifa, Atlantis, Frame!)
   // ------------------------------------------------------------------------
   function createBuildingMaterial() {
     const mat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      roughness: 0.36,
-      metalness: 0.26,
+      roughness: 0.32,
+      metalness: 0.34,
     });
     mat.onBeforeCompile = function (shader) {
       Object.assign(shader.uniforms, SHARED_UNIFORMS);
@@ -623,59 +759,51 @@
           "#include <color_fragment>",
           `#include <color_fragment>
           float wPaperB = clamp(1.0 - abs(uStyle - 1.0), 0.0, 1.0);
-          // Grounded contact ambient occlusion near base of every building
-          float baseAO = mix(0.62, 1.0, smoothstep(0.0, 0.35, vLocalY));
+          float baseAO = mix(0.58, 1.0, smoothstep(0.0, 0.30, vLocalY));
 
-          // Real style: Apple Maps 3D architectural limestone, glass curtain walls & sunlit windows
-          vec3 lowTone = mix(toLinB(vec3(0.84, 0.80, 0.74)), toLinB(vec3(0.76, 0.78, 0.82)), vSeed);
-          vec3 glassTone = mix(toLinB(vec3(0.32, 0.56, 0.76)), toLinB(vec3(0.55, 0.76, 0.90)), vLocalY);
-          vec3 realWall = mix(lowTone, glassTone, smoothstep(0.08, 0.45, vHeightNorm));
+          // Real style: refined architectural limestone, anodized silver-blue glass & floor spandrels (NO cartoon diagonal stripes!)
+          vec3 warmStone = mix(toLinB(vec3(0.85, 0.81, 0.75)), toLinB(vec3(0.74, 0.77, 0.81)), vSeed);
+          vec3 silverGlass = mix(toLinB(vec3(0.36, 0.48, 0.60)), toLinB(vec3(0.68, 0.80, 0.90)), smoothstep(0.0, 1.0, vLocalY));
+          vec3 realWall = mix(warmStone, silverGlass, smoothstep(0.07, 0.38, vHeightNorm));
 
-          // Crisp architectural floor bands & vertical mullion rhythm on skyscrapers
-          float floorBand = smoothstep(0.38, 0.52, fract(vWorldPos.y * 210.0));
-          float colBand = smoothstep(0.45, 0.6, fract((vWorldPos.x + vWorldPos.z) * 180.0));
-          float glassMask = smoothstep(0.06, 0.22, vHeightNorm) * (1.0 - vIsRoof);
-          realWall = mix(realWall, realWall * 0.72, floorBand * glassMask * 0.42);
-          realWall = mix(realWall, realWall * 1.15, colBand * (1.0 - floorBand) * glassMask * 0.22);
+          // Subtle crisp horizontal floor slab lines only (realistic scale)
+          float floorLine = smoothstep(0.78, 0.95, sin(vWorldPos.y * 520.0));
+          float isTower = smoothstep(0.06, 0.20, vHeightNorm) * (1.0 - abs(vIsRoof));
+          realWall *= (1.0 - 0.18 * floorLine * isTower);
 
-          vec3 realRoof = mix(toLinB(vec3(0.88, 0.86, 0.83)), toLinB(vec3(0.78, 0.86, 0.94)), smoothstep(0.25, 0.7, vHeightNorm));
-          vec3 realCol = mix(realWall, realRoof, vIsRoof) * baseAO;
+          vec3 realRoof = mix(toLinB(vec3(0.88, 0.86, 0.82)), toLinB(vec3(0.82, 0.88, 0.94)), smoothstep(0.2, 0.6, vHeightNorm));
+          vec3 realCol = mix(realWall, realRoof, clamp(vIsRoof, 0.0, 1.0)) * baseAO;
 
-          // Paper style: vivid saturated contrasting papercraft walls & roofs per region!
+          // Paper style: punchy saturated contrasting cardstock walls & roofs!
           vec3 pWall = vSeed < 0.33 ? toLinB(uBldWall[0]) : (vSeed < 0.66 ? toLinB(uBldWall[1]) : toLinB(uBldWall[2]));
           vec3 pRoof = vSeed < 0.33 ? toLinB(uBldRoof[0]) : (vSeed < 0.66 ? toLinB(uBldRoof[1]) : toLinB(uBldRoof[2]));
-          vec3 paperCol = mix(pWall, pRoof, vIsRoof) * mix(0.8, 1.0, baseAO);
+          vec3 paperCol = mix(pWall, pRoof, clamp(vIsRoof, 0.0, 1.0)) * mix(0.78, 1.0, baseAO);
 
           diffuseColor.rgb = mix(realCol, paperCol, wPaperB);`
         )
         .replace(
           "#include <emissivemap_fragment>",
           `#include <emissivemap_fragment>
-          // Subtle warm golden-hour window shimmer on tall Real skyscrapers
-          float tallGlass = smoothstep(0.14, 0.55, vHeightNorm) * (1.0 - vIsRoof) * clamp(1.0 - uStyle, 0.0, 1.0);
-          float winSpark = smoothstep(0.65, 0.95, sin(vWorldPos.y * 320.0 + vSeed * 40.0) * cos((vWorldPos.x - vWorldPos.z) * 260.0));
-          totalEmissiveRadiance += vec3(0.85, 0.72, 0.45) * winSpark * tallGlass * 0.14;
-
           if (uHolo > 0.005) {
             float scan = 0.5 + 0.5 * sin(gl_FragCoord.y * 1.5 - uTime * 6.5);
             vec3 holoCyan = vec3(0.1, 0.92, 1.0);
-            diffuseColor.rgb = mix(diffuseColor.rgb, holoCyan * (0.38 + 0.62 * vIsRoof), uHolo * 0.7);
-            totalEmissiveRadiance += holoCyan * (0.22 + 0.24 * vIsRoof + 0.14 * scan) * uHolo;
+            float rf = clamp(vIsRoof, 0.0, 1.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb, holoCyan * (0.38 + 0.62 * rf), uHolo * 0.7);
+            totalEmissiveRadiance += holoCyan * (0.20 + 0.24 * rf + 0.14 * scan) * uHolo;
           }`
         );
     };
     return mat;
   }
 
-  // ------------------------------------------------------------------------
-  // Build Extruded Buildings (Merged Single BufferGeometry + Real Shadows)
-  // ------------------------------------------------------------------------
   function buildBuildingsMesh(bldB64, demDm, demW, demH, worldW, worldD, yScale, vExag, seaLevel) {
     if (!bldB64 || bldB64.length < 12) return null;
     const bytes = b64ToUint8(bldB64);
     if (bytes.byteLength < 8) return null;
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const count = dv.getUint32(0, true);
+    const magic = dv.getUint32(4, true);
+    const isBld2 = magic === 0x424c4432; // 'BLD2' with minHeightDm support!
     if (count === 0) return null;
 
     function sampleDemY(nxNorm, nyNorm) {
@@ -688,12 +816,14 @@
     const pos = [], norm = [], isRoof = [], seeds = [], hNorms = [], localY = [];
     let off = 8;
     const bldVExag = Math.max(1.0, vExag * 0.9);
+    const hdrBytes = isBld2 ? 6 : 4;
 
     for (let i = 0; i < count; i++) {
-      if (off + 4 > dv.byteLength) break;
+      if (off + hdrBytes > dv.byteLength) break;
       const numPts = dv.getUint16(off, true);
       const heightDm = dv.getUint16(off + 2, true);
-      off += 4;
+      const minHeightDm = isBld2 ? dv.getUint16(off + 4, true) : 0;
+      off += hdrBytes;
       if (off + numPts * 4 > dv.byteLength) break;
 
       const pts = [];
@@ -702,31 +832,42 @@
         const nx = dv.getUint16(off, true) / 65535.0;
         const ny = dv.getUint16(off + 2, true) / 65535.0;
         off += 4;
-        cx += nx;
-        cy += ny;
+        cx += nx; cy += ny;
         pts.push([(nx - 0.5) * worldW, (ny - 0.5) * worldD]);
       }
       if (numPts < 3) continue;
-      cx /= numPts;
-      cy /= numPts;
+      cx /= numPts; cy /= numPts;
       if (polyArea2(pts) < 0) pts.reverse();
 
-      const baseY = sampleDemY(cx, cy) - 0.002;
+      const groundY = sampleDemY(cx, cy);
       const hMeters = heightDm * 0.1;
-      const hWorld = Math.max(0.0026, hMeters * yScale * bldVExag);
-      const topY = baseY + hWorld;
+      const mhMeters = minHeightDm * 0.1;
+      const botY = groundY + (mhMeters > 0.2 ? mhMeters * yScale * bldVExag : -0.002);
+      const topY = Math.max(botY + 0.0022, groundY + hMeters * yScale * bldVExag);
       const seed = ((i * 2654435761) >>> 0) / 4294967295.0;
       const hNorm = Math.min(1.0, hMeters / 240.0);
+      const lyBot = Math.min(0.95, mhMeters / Math.max(1.0, hMeters));
 
       const tris = triangulate2D(pts);
       for (let t = 0; t < tris.length; t += 3) {
         const a = pts[tris[t]], b = pts[tris[t + 1]], c = pts[tris[t + 2]];
+        // Top roof
         pos.push(a[0], topY, a[1], c[0], topY, c[1], b[0], topY, b[1]);
         norm.push(0, 1, 0, 0, 1, 0, 0, 1, 0);
         isRoof.push(1, 1, 1);
         seeds.push(seed, seed, seed);
         hNorms.push(hNorm, hNorm, hNorm);
         localY.push(1, 1, 1);
+
+        // Underside arch/skybridge soffit when minHeight > 2m (Dubai Frame, Atlantis Arch!)
+        if (mhMeters > 2.0) {
+          pos.push(a[0], botY, a[1], b[0], botY, b[1], c[0], botY, c[1]);
+          norm.push(0, -1, 0, 0, -1, 0, 0, -1, 0);
+          isRoof.push(0, 0, 0);
+          seeds.push(seed, seed, seed);
+          hNorms.push(hNorm, hNorm, hNorm);
+          localY.push(lyBot, lyBot, lyBot);
+        }
       }
 
       for (let p = 0; p < numPts; p++) {
@@ -735,19 +876,19 @@
         const len = Math.hypot(dx, dz) || 1;
         const nx = dz / len, nz = -dx / len;
 
-        pos.push(a[0], baseY, a[1], b[0], baseY, b[1], b[0], topY, b[1]);
+        pos.push(a[0], botY, a[1], b[0], botY, b[1], b[0], topY, b[1]);
         norm.push(nx, 0, nz, nx, 0, nz, nx, 0, nz);
         isRoof.push(0, 0, 0);
         seeds.push(seed, seed, seed);
         hNorms.push(hNorm, hNorm, hNorm);
-        localY.push(0, 0, 1);
+        localY.push(lyBot, lyBot, 1);
 
-        pos.push(a[0], baseY, a[1], b[0], topY, b[1], a[0], topY, a[1]);
+        pos.push(a[0], botY, a[1], b[0], topY, b[1], a[0], topY, a[1]);
         norm.push(nx, 0, nz, nx, 0, nz, nx, 0, nz);
         isRoof.push(0, 0, 0);
         seeds.push(seed, seed, seed);
         hNorms.push(hNorm, hNorm, hNorm);
-        localY.push(0, 1, 1);
+        localY.push(lyBot, 1, 1);
       }
     }
 
@@ -767,81 +908,122 @@
   }
 
   // ------------------------------------------------------------------------
-  // Precision Apple-Hardware Obsidian & Titanium Floating Diorama Plinth
+  // Museum Resin-and-Basalt Cutaway Diorama Block + Brushed Titanium Plinth
   // ------------------------------------------------------------------------
   function buildDioramaPlinth(demDm, demW, demH, worldW, worldD, yScale, vExag, seaLevel) {
     const group = new THREE.Group();
-    const baseDepth = -0.052;
-    const pos = [], norm = [];
+    const baseDepth = -0.056;
+    const landPos = [], landNorm = [];
+    const resinPos = [], resinNorm = [];
 
-    function getY(c, r) {
+    function getLandOrBedY(c, r) {
       const dm = demDm[r * demW + c];
-      return dm <= 0 ? seaLevel : dm * 0.1 * yScale * vExag;
+      if (dm > 0) return dm * 0.1 * yScale * vExag;
+      // Underwater seabed slopes down gently for a real epoxy-resin ocean cutaway!
+      return Math.max(baseDepth + 0.012, -Math.min(1.0, -dm / 250.0) * 0.036);
+    }
+    function isWaterEdge(c, r) {
+      return demDm[r * demW + c] <= 0;
     }
 
-    function addStrip(pts, nx, nz) {
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i], b = pts[i + 1];
-        pos.push(a[0], a[1], a[2], b[0], baseDepth, b[2], b[0], b[1], b[2]);
-        pos.push(a[0], a[1], a[2], a[0], baseDepth, a[2], b[0], baseDepth, b[2]);
-        for (let k = 0; k < 6; k++) norm.push(nx, 0, nz);
+    function addEdgeCutaway(coords, nx, nz) {
+      for (let i = 0; i < coords.length - 1; i++) {
+        const a = coords[i], b = coords[i + 1];
+        // Solid dark basalt bedrock cutaway from seabed/land down to baseDepth
+        landPos.push(a.x, a.yBed, a.z, b.x, baseDepth, b.z, b.x, b.yBed, b.z);
+        landPos.push(a.x, a.yBed, a.z, a.x, baseDepth, a.z, b.x, baseDepth, b.z);
+        for (let k = 0; k < 6; k++) landNorm.push(nx, 0, nz);
+
+        // Translucent sapphire epoxy-resin water block above underwater seabed up to seaLevel!
+        if (a.water || b.water) {
+          const ya = Math.min(seaLevel, a.yBed);
+          const yb = Math.min(seaLevel, b.yBed);
+          resinPos.push(a.x, seaLevel, a.z, b.x, yb, b.z, b.x, seaLevel, b.z);
+          resinPos.push(a.x, seaLevel, a.z, a.x, ya, a.z, b.x, yb, b.z);
+          for (let k = 0; k < 6; k++) resinNorm.push(nx, 0, nz);
+        }
       }
     }
 
     const north = [], south = [], west = [], east = [];
     for (let c = 0; c < demW; c++) {
       const x = (c / (demW - 1) - 0.5) * worldW;
-      north.push([x, getY(c, 0), -0.5 * worldD]);
-      south.push([x, getY(c, demH - 1), 0.5 * worldD]);
+      north.push({ x, yBed: getLandOrBedY(c, 0), z: -0.5 * worldD, water: isWaterEdge(c, 0) });
+      south.push({ x, yBed: getLandOrBedY(c, demH - 1), z: 0.5 * worldD, water: isWaterEdge(c, demH - 1) });
     }
     for (let r = 0; r < demH; r++) {
       const z = (r / (demH - 1) - 0.5) * worldD;
-      west.push([-0.5 * worldW, getY(0, r), z]);
-      east.push([0.5 * worldW, getY(demW - 1, r), z]);
+      west.push({ x: -0.5 * worldW, yBed: getLandOrBedY(0, r), z, water: isWaterEdge(0, r) });
+      east.push({ x: 0.5 * worldW, yBed: getLandOrBedY(demW - 1, r), z, water: isWaterEdge(demW - 1, r) });
     }
-    addStrip(south, 0, 1);
-    addStrip(north.reverse(), 0, -1);
-    addStrip(east, 1, 0);
-    addStrip(west.reverse(), -1, 0);
+    addEdgeCutaway(south, 0, 1);
+    addEdgeCutaway(north.reverse(), 0, -1);
+    addEdgeCutaway(east, 1, 0);
+    addEdgeCutaway(west.reverse(), -1, 0);
 
     const skirtGeo = new THREE.BufferGeometry();
-    skirtGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    skirtGeo.setAttribute("normal", new THREE.Float32BufferAttribute(norm, 3));
-    const skirtMat = new THREE.MeshStandardMaterial({
-      color: 0x091326,
-      roughness: 0.35,
-      metalness: 0.65,
-    });
-    group.add(new THREE.Mesh(skirtGeo, skirtMat));
+    skirtGeo.setAttribute("position", new THREE.Float32BufferAttribute(landPos, 3));
+    skirtGeo.setAttribute("normal", new THREE.Float32BufferAttribute(landNorm, 3));
+    group.add(
+      new THREE.Mesh(
+        skirtGeo,
+        new THREE.MeshStandardMaterial({ color: 0x0e1626, roughness: 0.55, metalness: 0.35 })
+      )
+    );
 
-    // Sleek brushed-titanium bottom bezel rim
-    const bezelGeo = new THREE.BoxGeometry(worldW + 0.018, 0.014, worldD + 0.018);
-    const bezelMat = new THREE.MeshStandardMaterial({
-      color: 0x1e2c44,
-      roughness: 0.28,
-      metalness: 0.85,
-      emissive: 0x0b2a48,
-      emissiveIntensity: 0.35,
-    });
-    const bezel = new THREE.Mesh(bezelGeo, bezelMat);
-    bezel.position.y = baseDepth - 0.006;
+    if (resinPos.length > 0) {
+      const resinGeo = new THREE.BufferGeometry();
+      resinGeo.setAttribute("position", new THREE.Float32BufferAttribute(resinPos, 3));
+      resinGeo.setAttribute("normal", new THREE.Float32BufferAttribute(resinNorm, 3));
+      group.add(
+        new THREE.Mesh(
+          resinGeo,
+          new THREE.MeshStandardMaterial({
+            color: 0x065a82,
+            emissive: 0x042f4e,
+            emissiveIntensity: 0.45,
+            roughness: 0.12,
+            metalness: 0.1,
+            transparent: true,
+            opacity: 0.78,
+          })
+        )
+      );
+    }
+
+    // Precision anodized titanium base plinth frame
+    const bezel = new THREE.Mesh(
+      new THREE.BoxGeometry(worldW + 0.016, 0.013, worldD + 0.016),
+      new THREE.MeshStandardMaterial({
+        color: 0x1a263b,
+        roughness: 0.28,
+        metalness: 0.88,
+        emissive: 0x091c34,
+        emissiveIntensity: 0.3,
+      })
+    );
+    bezel.position.y = baseDepth - 0.0065;
     group.add(bezel);
 
-    // Subtle floating holographic under-glow halo
-    const glowCanvas = document.createElement("canvas");
-    glowCanvas.width = 128;
-    glowCanvas.height = 128;
-    const gctx = glowCanvas.getContext("2d");
-    const grad = gctx.createRadialGradient(64, 64, 14, 64, 64, 62);
-    grad.addColorStop(0, "rgba(34, 245, 216, 0.42)");
-    grad.addColorStop(0.55, "rgba(56, 189, 248, 0.14)");
-    grad.addColorStop(1, "rgba(10, 20, 40, 0)");
-    gctx.fillStyle = grad;
+    // Soft holographic projection under-glow
+    const gc = document.createElement("canvas");
+    gc.width = 128; gc.height = 128;
+    const gctx = gc.getContext("2d");
+    const gr = gctx.createRadialGradient(64, 64, 12, 64, 64, 62);
+    gr.addColorStop(0, "rgba(34, 245, 216, 0.32)");
+    gr.addColorStop(0.55, "rgba(56, 189, 248, 0.10)");
+    gr.addColorStop(1, "rgba(10, 20, 40, 0)");
+    gctx.fillStyle = gr;
     gctx.fillRect(0, 0, 128, 128);
-    const glowTex = new THREE.CanvasTexture(glowCanvas);
     const halo = new THREE.Mesh(
-      new THREE.PlaneGeometry(worldW * 1.48, worldD * 1.48),
-      new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })
+      new THREE.PlaneGeometry(worldW * 1.45, worldD * 1.45),
+      new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(gc),
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
     );
     halo.rotation.x = -Math.PI / 2;
     halo.position.y = baseDepth - 0.018;
@@ -851,36 +1033,31 @@
   }
 
   // ------------------------------------------------------------------------
-  // Aerial 3D Render Fallback (when a landmark lacks a Wikimedia photo)
+  // Aerial 3D Render Fallback
   // ------------------------------------------------------------------------
   function generateAerialRenderDataUrl(viewBundle, mark) {
     const canvas = document.createElement("canvas");
-    canvas.width = 640;
-    canvas.height = 400;
+    canvas.width = 640; canvas.height = 400;
     const ctx = canvas.getContext("2d");
     const [lonMin, latMin, lonMax, latMax] = viewBundle.meta.bounds;
     const u = Math.max(0.05, Math.min(0.95, (mark.lon - lonMin) / (lonMax - lonMin)));
     const v = Math.max(0.05, Math.min(0.95, (latMax - mark.lat) / (latMax - latMin)));
 
     ctx.fillStyle = "#08203a";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+    ctx.fillRect(0, 0, 640, 400);
     if (viewBundle.satImg && viewBundle.satImg.naturalWidth > 0) {
-      const iw = viewBundle.satImg.naturalWidth;
-      const ih = viewBundle.satImg.naturalHeight;
-      const cropW = Math.round(iw * 0.26);
-      const cropH = Math.round(cropW * (400 / 640));
+      const iw = viewBundle.satImg.naturalWidth, ih = viewBundle.satImg.naturalHeight;
+      const cropW = Math.round(iw * 0.26), cropH = Math.round(cropW * (400 / 640));
       const sx = Math.max(0, Math.min(iw - cropW, Math.round(u * iw - cropW * 0.5)));
       const sy = Math.max(0, Math.min(ih - cropH, Math.round(v * ih - cropH * 0.5)));
-      ctx.drawImage(viewBundle.satImg, sx, sy, cropW, cropH, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(viewBundle.satImg, sx, sy, cropW, cropH, 0, 0, 640, 400);
     }
-
-    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, "rgba(6, 20, 42, 0.2)");
+    const grad = ctx.createLinearGradient(0, 0, 0, 400);
+    grad.addColorStop(0, "rgba(6, 20, 42, 0.18)");
     grad.addColorStop(0.55, "rgba(6, 20, 42, 0.0)");
-    grad.addColorStop(1, "rgba(4, 14, 30, 0.68)");
+    grad.addColorStop(1, "rgba(4, 14, 30, 0.7)");
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, 640, 400);
 
     ctx.strokeStyle = "rgba(34, 245, 216, 0.9)";
     ctx.lineWidth = 2;
@@ -891,7 +1068,6 @@
     ctx.beginPath();
     ctx.arc(320, 200, 4.5, 0, Math.PI * 2);
     ctx.fill();
-
     return canvas.toDataURL("image/jpeg", 0.88);
   }
 
@@ -908,7 +1084,7 @@
     hemiLight: null,
     rimLight: null,
 
-    viewCache: new Map(), // Strict LRU max 2 views
+    viewCache: new Map(), // Strict LRU max 2 views!
     activeBundle: null,
     currentViewId: "mahe",
     loadToken: 0,
@@ -916,14 +1092,14 @@
     targetStyle: 0,
     styleName: ["real", "paper", "fantasy"],
 
-    camTarget: new THREE.Vector3(0, 0.03, 0),
-    camTargetGoal: new THREE.Vector3(0, 0.03, 0),
-    camAz: -52 * Math.PI / 180,
+    camTarget: new THREE.Vector3(0, 0.02, 0),
+    camTargetGoal: new THREE.Vector3(0, 0.02, 0),
+    camAz: -48 * Math.PI / 180,
     camAzGoal: -32 * Math.PI / 180,
-    camEl: 48 * Math.PI / 180,
+    camEl: 46 * Math.PI / 180,
     camElGoal: 38 * Math.PI / 180,
-    camDist: 1.55,
-    camDistGoal: 1.24,
+    camDist: 1.72,
+    camDistGoal: 1.42,
 
     holoActive: false,
     holoStream: null,
@@ -989,22 +1165,20 @@
     App.renderer.setPixelRatio(App.dprCurrent);
     App.renderer.outputEncoding = THREE.sRGBEncoding;
     App.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    App.renderer.toneMappingExposure = 1.05;
+    App.renderer.toneMappingExposure = 1.04;
     App.renderer.shadowMap.enabled = true;
     App.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     App.scene = new THREE.Scene();
-    App.camera = new THREE.PerspectiveCamera(40, 1, 0.01, 45);
+    App.camera = new THREE.PerspectiveCamera(38, 1, 0.01, 45);
 
-    // Physical Sky Dome + Pandora Aurora Starfield
     App.scene.add(buildSkyDome());
 
-    // Cinematic 3-point lighting with real directional sun shadows
-    App.hemiLight = new THREE.HemisphereLight(0xdff5ff, 0x11223d, 0.78);
+    App.hemiLight = new THREE.HemisphereLight(0xdff5ff, 0x11223d, 0.76);
     App.scene.add(App.hemiLight);
 
-    App.sunLight = new THREE.DirectionalLight(0xfff2da, 1.48);
-    App.sunLight.position.set(1.9, 2.5, 1.5);
+    App.sunLight = new THREE.DirectionalLight(0xfff2da, 1.52);
+    App.sunLight.position.set(2.0, 2.4, 1.55);
     App.sunLight.castShadow = true;
     App.sunLight.shadow.mapSize.set(1024, 1024);
     App.sunLight.shadow.camera.near = 0.5;
@@ -1016,7 +1190,7 @@
     App.sunLight.shadow.bias = -0.0005;
     App.scene.add(App.sunLight);
 
-    App.rimLight = new THREE.DirectionalLight(0x38bdf8, 0.52);
+    App.rimLight = new THREE.DirectionalLight(0x38bdf8, 0.48);
     App.rimLight.position.set(-2.2, 1.3, -1.8);
     App.scene.add(App.rimLight);
 
@@ -1039,10 +1213,7 @@
     window.addEventListener("resize", handleResize);
     document.addEventListener("visibilitychange", () => {
       App.paused = document.hidden;
-      if (!App.paused) {
-        App.fpsLast = performance.now();
-        App.fpsFrames = 0;
-      }
+      if (!App.paused) { App.fpsLast = performance.now(); App.fpsFrames = 0; }
     });
     return true;
   }
@@ -1059,11 +1230,12 @@
   }
 
   // ------------------------------------------------------------------------
-  // LRU View Cache (Max 2 Views in GPU Memory)
+  // LRU View Cache (Strict Max 2 Views in GPU Memory)
   // ------------------------------------------------------------------------
   function disposeViewBundle(bundle) {
     if (!bundle) return;
     if (bundle.group3D && bundle.group3D.parent) bundle.group3D.parent.remove(bundle.group3D);
+    if (bundle.waterTex) bundle.waterTex.dispose();
     if (bundle.group3D) {
       bundle.group3D.traverse((obj) => {
         if (obj.geometry) obj.geometry.dispose();
@@ -1107,7 +1279,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // Build View Bundle (320x320 Terrain + Buildings + Plinth + Clouds + Fantasy)
+  // Build View Bundle
   // ------------------------------------------------------------------------
   async function buildViewBundle(viewDef) {
     const base = `data/${viewDef.id}`;
@@ -1120,24 +1292,22 @@
 
     const demBytes = b64ToUint8(demTxt);
     const demDm = new Int16Array(demBytes.buffer, demBytes.byteOffset, demBytes.byteLength / 2);
-    const demW = meta.demW;
-    const demH = meta.demH;
+    const demW = meta.demW, demH = meta.demH;
 
     const [lonMin, latMin, lonMax, latMax] = meta.bounds;
     const midLat = (latMin + latMax) * 0.5;
     const widthM = (lonMax - lonMin) * 111320 * Math.cos((midLat * Math.PI) / 180);
     const heightM = (latMax - latMin) * 111320;
     const maxSpanM = Math.max(widthM, heightM);
-    const worldW = (widthM / maxSpanM) * 1.42;
-    const worldD = (heightM / maxSpanM) * 1.42;
-    const yScale = 1.42 / maxSpanM;
+    const worldW = (widthM / maxSpanM) * 1.4;
+    const worldD = (heightM / maxSpanM) * 1.4;
+    const yScale = 1.4 / maxSpanM;
     const vExag = meta.vExag || 1.6;
     const seaLevel = 0.0;
 
     const geom = new THREE.PlaneGeometry(worldW, worldD, demW - 1, demH - 1);
     geom.rotateX(-Math.PI / 2);
     const posAttr = geom.attributes.position;
-    const waterDepth = new Float32Array(posAttr.count);
     let maxWorldY = 0.02;
 
     for (let r = 0; r < demH; r++) {
@@ -1146,16 +1316,13 @@
         const dm = demDm[idx];
         if (dm <= 0) {
           posAttr.setY(idx, seaLevel);
-          waterDepth[idx] = Math.min(1.0, Math.max(0.01, -dm / 260.0));
         } else {
           const wy = dm * 0.1 * yScale * vExag;
           posAttr.setY(idx, wy);
-          waterDepth[idx] = 0.0;
           if (wy > maxWorldY) maxWorldY = wy;
         }
       }
     }
-    geom.setAttribute("aWaterDepth", new THREE.BufferAttribute(waterDepth, 1));
     geom.computeVertexNormals();
 
     const satTex = new THREE.Texture(satImg);
@@ -1163,7 +1330,9 @@
     satTex.anisotropy = Math.min(8, App.renderer.capabilities.getMaxAnisotropy());
     satTex.needsUpdate = true;
 
-    const terrainMesh = new THREE.Mesh(geom, createTerrainMaterial(satTex));
+    const waterTex = buildSmoothWaterTexture(demDm, demW, demH, satImg, viewDef.group);
+
+    const terrainMesh = new THREE.Mesh(geom, createTerrainMaterial(satTex, waterTex));
     terrainMesh.receiveShadow = true;
 
     const group3D = new THREE.Group();
@@ -1186,16 +1355,24 @@
       return new THREE.Vector3((u - 0.5) * worldW, baseY + (extraY || 0), (v - 0.5) * worldD);
     }
 
-    // Subtle glowing 3D pin beacons on terrain surface
+    // Precision Apple Maps 3D Leader-Stem Pin Anchors
     const pinGroup = new THREE.Group();
     const pinPositions = new Map();
-    const pinDotGeo = new THREE.SphereGeometry(0.007, 10, 10);
+    const pinDotGeo = new THREE.SphereGeometry(0.0055, 10, 10);
     meta.marks.forEach((m) => {
-      const p = geoToWorld(m.lon, m.lat, 0.01);
-      pinPositions.set(m.id, p);
+      const surfaceP = geoToWorld(m.lon, m.lat, 0);
+      const topP = surfaceP.clone();
+      topP.y += 0.028;
+      pinPositions.set(m.id, topP);
+
       const col = m.type === "peak" ? 0xc084fc : m.type === "beach" ? 0xffd84d : m.go ? 0x22f5d8 : 0x38bdf8;
+      const stemMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.72 });
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0012, 0.028, 5), stemMat);
+      stem.position.set(surfaceP.x, surfaceP.y + 0.014, surfaceP.z);
+      pinGroup.add(stem);
+
       const dot = new THREE.Mesh(pinDotGeo, new THREE.MeshBasicMaterial({ color: col }));
-      dot.position.copy(p);
+      dot.position.copy(topP);
       pinGroup.add(dot);
     });
     group3D.add(pinGroup);
@@ -1205,6 +1382,7 @@
       viewDef,
       meta,
       satImg,
+      waterTex,
       demDm,
       group3D,
       terrainMesh,
@@ -1219,14 +1397,14 @@
       geoToWorld,
     };
 
-    // Build Fantasy World: Sculpted 3D Creatures + Floating Hallelujah Islands + Beacons + 600 Spores!
     const creaturesGroup = new THREE.Group();
     if (window.HOLO_FANTASY) {
       const list = window.HOLO_FANTASY.getCreaturesForView(viewDef.id);
       list.forEach((c) => {
         const basePos = geoToWorld(c.lon, c.lat, c.altOffset || 0.02);
         const mesh = window.HOLO_FANTASY.buildCreatureMesh(c);
-        mesh.scale.setScalar(0.062);
+        const mapScale = c.archetype === "tortoise" || c.archetype === "nautilus" ? 0.044 : 0.058;
+        mesh.scale.setScalar(mapScale);
         mesh.position.copy(basePos);
         creaturesGroup.add(mesh);
         bundle.creatureEntries.push({ creature: c, mesh, basePos });
@@ -1261,10 +1439,7 @@
       let bundle = App.viewCache.get(viewId);
       if (!bundle) {
         bundle = await buildViewBundle(viewDef);
-        if (myToken !== App.loadToken) {
-          disposeViewBundle(bundle);
-          return;
-        }
+        if (myToken !== App.loadToken) { disposeViewBundle(bundle); return; }
         putViewInLRU(viewId, bundle);
       } else {
         putViewInLRU(viewId, bundle);
@@ -1284,10 +1459,13 @@
 
       syncStyleVisibility();
 
-      App.camTargetGoal.set(0, bundle.maxWorldY * 0.22, 0);
+      // Jewel-like museum diorama framing so the sculpted 3D block & cutaway sit proudly in view!
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const baseDist = (viewDef.dist || 1.24) * (isPortrait ? 1.18 : 1.02);
+      App.camTargetGoal.set(0, bundle.maxWorldY * 0.18, 0);
       App.camAzGoal = (viewDef.az * Math.PI) / 180;
-      App.camElGoal = (viewDef.el * Math.PI) / 180;
-      App.camDistGoal = viewDef.dist || 1.24;
+      App.camElGoal = ((viewDef.el + 2) * Math.PI) / 180;
+      App.camDistGoal = baseDist;
 
       if (!silent) SFX.fly();
       rebuildPinLabels(bundle);
@@ -1309,51 +1487,42 @@
     if (App.activeBundle.bldMesh) App.activeBundle.bldMesh.visible = !isFantasy;
     if (App.activeBundle.creaturesGroup) App.activeBundle.creaturesGroup.visible = isFantasy;
 
-    // Tune scene lighting cinematically per style!
     if (App.sunLight && App.hemiLight && App.rimLight && App.renderer) {
       if (isFantasy) {
-        App.sunLight.color.setHex(0xb8d4ff);
-        App.sunLight.intensity = 1.15;
-        App.hemiLight.color.setHex(0x6888e8);
-        App.hemiLight.groundColor.setHex(0x090b24);
-        App.hemiLight.intensity = 0.72;
-        App.rimLight.color.setHex(0x22f5d8);
-        App.rimLight.intensity = 1.1;
-        App.renderer.toneMappingExposure = 1.14;
-      } else if (isPaper) {
-        App.sunLight.color.setHex(0xfffaf0);
+        App.sunLight.color.setHex(0xc4dcff);
         App.sunLight.intensity = 1.25;
-        App.hemiLight.color.setHex(0xebf7ff);
-        App.hemiLight.groundColor.setHex(0x1f2d48);
-        App.hemiLight.intensity = 0.74;
+        App.hemiLight.color.setHex(0x6c8ef2);
+        App.hemiLight.groundColor.setHex(0x0a0d22);
+        App.hemiLight.intensity = 0.75;
+        App.rimLight.color.setHex(0x22f5d8);
+        App.rimLight.intensity = 1.2;
+        App.renderer.toneMappingExposure = 1.12;
+      } else if (isPaper) {
+        App.sunLight.color.setHex(0xfffcf5);
+        App.sunLight.intensity = 1.32;
+        App.hemiLight.color.setHex(0xf0f8ff);
+        App.hemiLight.groundColor.setHex(0x243452);
+        App.hemiLight.intensity = 0.72;
         App.rimLight.color.setHex(0x7dd3fc);
-        App.rimLight.intensity = 0.45;
-        App.renderer.toneMappingExposure = 0.96;
+        App.rimLight.intensity = 0.42;
+        App.renderer.toneMappingExposure = 0.98;
       } else {
         App.sunLight.color.setHex(0xfff1d6);
-        App.sunLight.intensity = 1.48;
+        App.sunLight.intensity = 1.52;
         App.hemiLight.color.setHex(0xdff5ff);
         App.hemiLight.groundColor.setHex(0x11223d);
-        App.hemiLight.intensity = 0.78;
+        App.hemiLight.intensity = 0.76;
         App.rimLight.color.setHex(0x38bdf8);
-        App.rimLight.intensity = 0.52;
-        App.renderer.toneMappingExposure = 1.05;
+        App.rimLight.intensity = 0.48;
+        App.renderer.toneMappingExposure = 1.04;
       }
     }
 
     document.body.classList.toggle("mode-fantasy", isFantasy);
     document.body.classList.toggle("mode-paper", isPaper);
-
-    // Sync segmented style buttons + legacy toggle button
     document.querySelectorAll("[data-style-choice]").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.styleChoice) === App.targetStyle);
     });
-    const legacyBtn = document.getElementById("btn-style");
-    if (legacyBtn) {
-      const lbl = legacyBtn.querySelector(".hud-btn-label");
-      if (lbl) lbl.textContent = ["Real", "Paper", "Fantasy"][App.targetStyle];
-      legacyBtn.dataset.style = App.styleName[App.targetStyle];
-    }
   }
 
   function setStyle(idx) {
@@ -1364,9 +1533,9 @@
     if (App.targetStyle === 2 && App.activeBundle) {
       const here = App.activeBundle.creatureEntries.length;
       if (here > 0) {
-        showToast(`Fantasy Realm · ${here} mythic creature${here > 1 ? "s" : ""} spotted here`);
+        showToast(`Fantasy Realm · ${here} mythic creature${here > 1 ? "s" : ""} nearby`);
       } else {
-        showToast("Fantasy Realm · Explore other views to discover hidden creatures");
+        showToast("Fantasy Realm · Explore other views to find hidden creatures");
       }
     }
   }
@@ -1380,7 +1549,7 @@
       if (el.offsetParent === null) return;
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
-        rects.push({ left: r.left - 5, top: r.top - 5, right: r.right + 5, bottom: r.bottom + 5 });
+        rects.push({ left: r.left - 4, top: r.top - 4, right: r.right + 4, bottom: r.bottom + 4 });
       }
     });
     App.hudRects = rects;
@@ -1389,6 +1558,14 @@
   function rectsOverlap(a, b) {
     return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
   }
+
+  const PIN_GLYPHS = {
+    peak: "▲",
+    beach: "〰",
+    town: "◈",
+    landmark: "✦",
+    area: "•",
+  };
 
   function rebuildPinLabels(bundle) {
     const layer = document.getElementById("labels-layer");
@@ -1404,8 +1581,9 @@
       btn.type = "button";
       btn.className = `map-pin pin-${mark.type}${mark.go ? " pin-portal" : ""}`;
       btn.setAttribute("aria-label", mark.name);
+      const glyph = PIN_GLYPHS[mark.type] || "•";
       const badge = mark.type === "peak" && mark.elev ? ` <span class="pin-elev">${mark.elev}m</span>` : mark.go ? ` <span class="pin-go">↗</span>` : "";
-      btn.innerHTML = `<span class="pin-dot"></span><span class="pin-text">${mark.name}${badge}</span>`;
+      btn.innerHTML = `<span class="pin-glyph">${glyph}</span><span class="pin-text">${mark.name}${badge}</span>`;
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         onSelectMark(mark);
@@ -1460,10 +1638,8 @@
     const stage = document.getElementById("map-stage");
     if (!stage) return;
     const stageRect = stage.getBoundingClientRect();
-    const w = stageRect.width;
-    const h = stageRect.height;
+    const w = stageRect.width, h = stageRect.height;
 
-    // Measure HUD obstacles strictly every 0.5 s (500 ms)
     if (now - App.lastHudMeasure >= 500) {
       measureHudRects();
       App.lastHudMeasure = now;
@@ -1473,7 +1649,7 @@
     if (App.targetStyle === 2) {
       App.creatureLabelEls.forEach((item) => {
         const p = item.entry.mesh.position;
-        _projVec.set(p.x, p.y + 0.056, p.z).project(App.camera);
+        _projVec.set(p.x, p.y + 0.068, p.z).project(App.camera);
         if (_projVec.z > 1) { item.el.classList.add("occluded"); return; }
         items.push({
           item,
@@ -1487,7 +1663,7 @@
     App.labelEls.forEach((item) => {
       if (!item.worldPos) return;
       _projVec.copy(item.worldPos);
-      _projVec.y += 0.015;
+      _projVec.y += 0.005;
       _projVec.project(App.camera);
       if (_projVec.z > 1) { item.el.classList.add("occluded"); return; }
       items.push({
@@ -1504,8 +1680,8 @@
     for (let i = 0; i < items.length; i++) {
       const { item, sx, sy } = items[i];
       const el = item.el;
-      const bw = el.offsetWidth || 92;
-      const bh = el.offsetHeight || 28;
+      const bw = el.offsetWidth || 88;
+      const bh = el.offsetHeight || 26;
 
       if (sx < bw * 0.5 + 6 || sx > w - bw * 0.5 - 6 || sy < bh + 8 || sy > h - 10) {
         el.classList.add("occluded");
@@ -1513,10 +1689,10 @@
       }
 
       const screenBox = {
-        left: stageRect.left + sx - bw * 0.5 - 3,
-        top: stageRect.top + sy - bh - 5,
-        right: stageRect.left + sx + bw * 0.5 + 3,
-        bottom: stageRect.top + sy + 3,
+        left: stageRect.left + sx - bw * 0.5 - 2,
+        top: stageRect.top + sy - bh - 3,
+        right: stageRect.left + sx + bw * 0.5 + 2,
+        bottom: stageRect.top + sy + 2,
       };
 
       let blocked = false;
@@ -1540,7 +1716,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // Pin & Creature Selection + Landmark & Trading Card Sheets
+  // Selection, Landmark Cards & Trading Cards
   // ------------------------------------------------------------------------
   function flyToPoint(vec3, dist, elDeg) {
     App.camTargetGoal.copy(vec3);
@@ -1553,7 +1729,7 @@
     if (!App.activeBundle) return;
     App.selectedId = mark.id;
     const p = App.activeBundle.pinPositions.get(mark.id);
-    if (p) flyToPoint(p, 0.7, 33);
+    if (p) flyToPoint(p, 0.72, 33);
     openLandmarkCard(mark);
   }
 
@@ -1562,7 +1738,7 @@
     App.selectedId = c.id;
     const target = entry.mesh.position.clone();
     const isFlying = c.mode === "fly";
-    flyToPoint(target, isFlying ? 0.56 : 0.6, isFlying ? 21 : 29);
+    flyToPoint(target, isFlying ? 0.58 : 0.62, isFlying ? 21 : 29);
 
     const isNew = window.HOLO_FANTASY.markFound(c.id);
     updateHuntCounter();
@@ -1589,10 +1765,7 @@
     const credit = App.photoCredits[mark.id];
     const desc = info.desc || `${mark.name} is a notable landmark in ${App.activeBundle.viewDef.name}.`;
 
-    let photoSrc = "";
-    let creditHtml = "";
-    let isRender = false;
-
+    let photoSrc = "", creditHtml = "", isRender = false;
     if (credit && credit.file) {
       photoSrc = credit.file;
       creditHtml = `Photo: <strong>${escapeHtml(credit.author)}</strong> · <a href="${escapeHtml(credit.licenseUrl || credit.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(credit.license)}</a> (Wikimedia Commons)`;
@@ -1617,7 +1790,7 @@
           ${isRender ? `<span class="lc-render-pill">Aerial 3D Render</span>` : ""}
           <div class="lc-media-overlay">
             <div class="lc-chips">
-              <span class="lc-chip lc-type-${mark.type}">${typeLabel}</span>
+              <span class="lc-chip">${typeLabel}</span>
               ${elevBadge}
               <span class="lc-chip lc-coord">${coordStr}</span>
             </div>
@@ -1638,22 +1811,17 @@
         imgEl.onerror = null;
         imgEl.src = generateAerialRenderDataUrl(App.activeBundle, mark);
         const cred = content.querySelector(".lc-credit");
-        if (cred) {
-          cred.innerHTML = `<span class="render-badge">Aerial 3D Render</span> Generated in-app from Sentinel-2 imagery & Copernicus 30 m DEM`;
-        }
+        if (cred) cred.innerHTML = `<span class="render-badge">Aerial 3D Render</span> Generated in-app from Sentinel-2 imagery & Copernicus 30 m DEM`;
       };
     }
 
     document.getElementById("lc-fly-to").addEventListener("click", () => {
       const p = App.activeBundle && App.activeBundle.pinPositions.get(mark.id);
-      if (p) flyToPoint(p, 0.54, 29);
+      if (p) flyToPoint(p, 0.56, 29);
     });
     const goBtn = document.getElementById("lc-open-view");
     if (goBtn && mark.go) {
-      goBtn.addEventListener("click", () => {
-        SFX.tap();
-        loadView(mark.go);
-      });
+      goBtn.addEventListener("click", () => { SFX.tap(); loadView(mark.go); });
     }
     showCardPanel("landmark");
   }
@@ -1739,13 +1907,11 @@
     body.innerHTML = `<p class="hunt-status">${statusLine}</p><div class="hunt-list">${rows}</div>`;
     body.querySelectorAll(".hunt-row").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const cid = btn.dataset.cid;
-        const vid = btn.dataset.vid;
+        const cid = btn.dataset.cid, vid = btn.dataset.vid;
         modal.classList.add("hidden");
         const c = window.HOLO_FANTASY.getCreatureById(cid);
-        if (window.HOLO_FANTASY.isFound(cid)) {
-          openCreatureCard(c);
-        } else {
+        if (window.HOLO_FANTASY.isFound(cid)) openCreatureCard(c);
+        else {
           if (App.targetStyle !== 2) setStyle(2);
           if (App.currentViewId !== vid) loadView(vid);
           else showToast(`Search carefully around ${c.regionName}!`);
@@ -1756,7 +1922,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // Hologram Mode (On-Device Front Camera Head Tracking + Cyan Scanlines)
+  // Hologram Mode
   // ------------------------------------------------------------------------
   function requestHoloMode() {
     if (App.holoActive) { stopHoloMode(); return; }
@@ -1788,8 +1954,7 @@
         await App.holoVideo.play();
 
         App.holoCanvas = document.createElement("canvas");
-        App.holoCanvas.width = 64;
-        App.holoCanvas.height = 48;
+        App.holoCanvas.width = 64; App.holoCanvas.height = 48;
         App.holoCtx = App.holoCanvas.getContext("2d", { willReadFrequently: true });
         if ("FaceDetector" in window) {
           try { App.holoDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }); } catch (_) {}
@@ -1806,8 +1971,7 @@
   }
 
   function onHoloOrient(e) {
-    if (!App.holoActive || App.holoStream) return;
-    if (e.gamma == null || e.beta == null) return;
+    if (!App.holoActive || App.holoStream || e.gamma == null || e.beta == null) return;
     App.holoHeadXGoal = Math.max(-1, Math.min(1, e.gamma / 28));
     App.holoHeadYGoal = Math.max(-1, Math.min(1, (e.beta - 45) / 28));
   }
@@ -1819,8 +1983,7 @@
         const faces = await App.holoDetector.detect(App.holoVideo);
         if (faces && faces.length > 0) {
           const bb = faces[0].boundingBox;
-          const vw = App.holoVideo.videoWidth || 160;
-          const vh = App.holoVideo.videoHeight || 120;
+          const vw = App.holoVideo.videoWidth || 160, vh = App.holoVideo.videoHeight || 120;
           App.holoHeadXGoal = -(((bb.x + bb.width * 0.5) / vw) * 2 - 1);
           App.holoHeadYGoal = -(((bb.y + bb.height * 0.5) / vh) * 2 - 1);
           return;
@@ -1855,8 +2018,7 @@
     if (App.holoTimer) { clearInterval(App.holoTimer); App.holoTimer = 0; }
     if (App.holoStream) { App.holoStream.getTracks().forEach((t) => t.stop()); App.holoStream = null; }
     App.holoVideo = null;
-    App.holoHeadXGoal = 0;
-    App.holoHeadYGoal = 0;
+    App.holoHeadXGoal = 0; App.holoHeadYGoal = 0;
     window.removeEventListener("deviceorientation", onHoloOrient);
     if (App.camera) { App.camera.clearViewOffset(); App.camera.updateProjectionMatrix(); }
     SFX.holo(false);
@@ -1910,7 +2072,7 @@
         }
       } else if (pointers.size === 2) {
         const pair = getPair();
-        if (prevDist > 0) App.camDistGoal = Math.max(0.36, Math.min(2.35, App.camDistGoal * (prevDist / Math.max(10, pair.dist))));
+        if (prevDist > 0) App.camDistGoal = Math.max(0.34, Math.min(2.45, App.camDistGoal * (prevDist / Math.max(10, pair.dist))));
         if (prevMid) panBy(pair.mx - prevMid.x, pair.my - prevMid.y);
         prevDist = pair.dist;
         prevMid = { x: pair.mx, y: pair.my };
@@ -1926,7 +2088,7 @@
     el.addEventListener("contextmenu", (e) => e.preventDefault());
     el.addEventListener("wheel", (e) => {
       e.preventDefault();
-      App.camDistGoal = Math.max(0.36, Math.min(2.35, App.camDistGoal * (e.deltaY > 0 ? 1.08 : 0.92)));
+      App.camDistGoal = Math.max(0.34, Math.min(2.45, App.camDistGoal * (e.deltaY > 0 ? 1.08 : 0.92)));
     }, { passive: false });
   }
 
@@ -2035,7 +2197,7 @@
 
     const elapsed = (now - tStart) * 0.001;
     SHARED_UNIFORMS.uTime.value = elapsed;
-    SHARED_UNIFORMS.uStyle.value += (App.targetStyle - SHARED_UNIFORMS.uStyle.value) * 0.11;
+    SHARED_UNIFORMS.uStyle.value += (App.targetStyle - SHARED_UNIFORMS.uStyle.value) * 0.12;
     SHARED_UNIFORMS.uHolo.value += ((App.holoActive ? 1 : 0) - SHARED_UNIFORMS.uHolo.value) * 0.1;
 
     App.camTarget.lerp(App.camTargetGoal, 0.11);
@@ -2076,7 +2238,7 @@
       }
       if (App.targetStyle === 2 && window.HOLO_FANTASY) {
         App.activeBundle.creatureEntries.forEach((entry) => {
-          window.HOLO_FANTASY.animateCreature(entry.mesh, entry.creature, elapsed, entry.basePos);
+          window.HOLO_FANTASY.animateCreature(entry.mesh, entry.creature, elapsed, entry.basePos, false);
         });
         if (App.activeBundle.fantasyProps) {
           App.activeBundle.fantasyProps.update(elapsed);
@@ -2087,7 +2249,6 @@
     App.renderer.render(App.scene, App.camera);
     updateLabels(now);
 
-    // Adaptive Pixel Ratio for steady 60 fps on mobile
     App.fpsFrames++;
     if (now - App.fpsLast >= 1200) {
       const fps = (App.fpsFrames * 1000) / (now - App.fpsLast);
@@ -2105,7 +2266,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // Boot & Event Wiring
+  // Boot
   // ------------------------------------------------------------------------
   async function boot() {
     buildTopNav();
@@ -2116,7 +2277,6 @@
       if (resp.ok) App.photoCredits = await resp.json();
     } catch (_) {}
 
-    // Direct 3-way segmented style buttons + cycle button
     document.querySelectorAll("[data-style-choice]").forEach((btn) => {
       btn.addEventListener("click", () => setStyle(Number(btn.dataset.styleChoice)));
     });
@@ -2131,10 +2291,11 @@
       btnReset.addEventListener("click", () => {
         if (!App.activeBundle) return;
         const v = App.activeBundle.viewDef;
-        App.camTargetGoal.set(0, App.activeBundle.maxWorldY * 0.22, 0);
+        const isPortrait = window.innerHeight > window.innerWidth;
+        App.camTargetGoal.set(0, App.activeBundle.maxWorldY * 0.18, 0);
         App.camAzGoal = (v.az * Math.PI) / 180;
-        App.camElGoal = (v.el * Math.PI) / 180;
-        App.camDistGoal = v.dist || 1.24;
+        App.camElGoal = ((v.el + 2) * Math.PI) / 180;
+        App.camDistGoal = (v.dist || 1.24) * (isPortrait ? 1.18 : 1.02);
         SFX.fly();
       });
     }

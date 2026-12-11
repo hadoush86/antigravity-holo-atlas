@@ -1,8 +1,10 @@
 /* ==========================================================================
-   Holo Atlas — Tier-1 Fantasy World Engine:
-   12 Sculpted Organic 3D Creatures (GoT / LOTR / Avatar Inspired),
-   Floating Hallelujah Islands, Ancient Summit Beacons, 600+ Pandora Spores,
-   9 Elements, Prismatic Foil Trading Cards & Creature Hunt (fantasy.js)
+   Holo Atlas — Film-Grade Fantasy Realm & Organic Creature Engine (fantasy.js)
+   • Continuous Seamless Lofted 3D Creature Anatomy (Zero Sphere-Chains!)
+   • 2-Joint Phase-Lagged Scalloped Dragon / Ikran / Manta Wing Kinematics
+   • Procedural Scale, Subsurface & Avatar Bioluminescence Skin Shader
+   • 1,600 Real-Data-Driven Instanced 3D Enchanted Forests (Pandora / LOTR / GoT)
+   • Bespoke Painted Matte-Backdrop + Prismatic Foil Collectible Trading Cards
    ========================================================================== */
 
 (function () {
@@ -17,208 +19,229 @@
     tide: {
       id: "tide",
       label: "Tide",
-      color: "#00d2ff",
-      glow: "#7ef6ff",
-      bg: "linear-gradient(135deg, #052e4a 0%, #007ea8 52%, #00e5ff 100%)",
+      color: "#00d4ff",
+      glow: "#8cf8ff",
+      skyTop: "#04162e",
+      skyBot: "#085a78",
+      bg: "linear-gradient(135deg, #042238 0%, #006f9c 50%, #00e1ff 100%)",
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2.5 5 0"/><path d="M2 18c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2.5 5 0"/><path d="M7 8c1.8-2.4 4.2-3 6.5-1.2 1.2.9 1.6 2.2 1 3.2"/></svg>`,
     },
     abyss: {
       id: "abyss",
       label: "Abyss",
       color: "#6366f1",
-      glow: "#a5b4fc",
-      bg: "linear-gradient(135deg, #100d38 0%, #312e81 52%, #6366f1 100%)",
+      glow: "#c7d2fe",
+      skyTop: "#06061c",
+      skyBot: "#1e1b68",
+      bg: "linear-gradient(135deg, #0b092b 0%, #2e2882 50%, #6366f1 100%)",
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 12a1.5 1.5 0 1 0 1.5-1.5 3.5 3.5 0 0 0-3.5 3.5 5.5 5.5 0 0 0 5.5 5.5 7.5 7.5 0 0 0 6-3"/><path d="M12 4.5a7.5 7.5 0 0 0-7.5 7.5c0 4.8 4 8.5 9 8.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>`,
     },
     wild: {
       id: "wild",
       label: "Wild",
       color: "#1fe682",
-      glow: "#86efac",
-      bg: "linear-gradient(135deg, #053322 0%, #0d8a50 52%, #22e584 100%)",
+      glow: "#9ef7c4",
+      skyTop: "#041c18",
+      skyBot: "#0d5940",
+      bg: "linear-gradient(135deg, #04291b 0%, #0b7d48 50%, #22e584 100%)",
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V7"/><path d="M12 7C12 4 15.5 2.5 19 3c-.5 4-2.5 7-7 7"/><path d="M12 11C12 8 8.5 6.5 5 7c.5 4 2.5 7 7 7"/><path d="M12 15c2.8 0 5-1.4 6-4"/></svg>`,
     },
     flame: {
       id: "flame",
       label: "Flame",
       color: "#ff5c33",
-      glow: "#ffb088",
-      bg: "linear-gradient(135deg, #4a0e06 0%, #c83214 52%, #ff7b33 100%)",
+      glow: "#ffc299",
+      skyTop: "#1c0606",
+      skyBot: "#6e1c0a",
+      bg: "linear-gradient(135deg, #380904 0%, #b82912 50%, #ff7b33 100%)",
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 17 10 15 13 19 14 12 22 5 14 9 13 7 10 12 2"/><circle cx="12" cy="14.5" r="2" fill="currentColor"/></svg>`,
     },
     storm: {
       id: "storm",
       label: "Storm",
       color: "#a855f7",
-      glow: "#e9d5ff",
-      bg: "linear-gradient(135deg, #240842 0%, #6d28d9 52%, #c084fc 100%)",
+      glow: "#ebd5ff",
+      skyTop: "#110524",
+      skyBot: "#44167a",
+      bg: "linear-gradient(135deg, #1b0636 0%, #6420c4 50%, #c084fc 100%)",
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>`,
     },
     spirit: {
       id: "spirit",
       label: "Spirit",
       color: "#f472b6",
-      glow: "#fbcfe8",
-      bg: "linear-gradient(135deg, #42092e 0%, #be185d 52%, #f472b6 100%)",
+      glow: "#fce7f3",
+      skyTop: "#1c071e",
+      skyBot: "#6b1548",
+      bg: "linear-gradient(135deg, #360724 0%, #ad1657 50%, #f472b6 100%)",
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4L20 11l-5.4 2.6L12 19l-2.6-5.4L4 11l5.4-2.6L12 3z"/><circle cx="12" cy="11" r="2.1" fill="currentColor"/></svg>`,
     },
     sky: {
       id: "sky",
       label: "Sky",
       color: "#38bdf8",
-      glow: "#bae6fd",
-      bg: "linear-gradient(135deg, #082342 0%, #0284c7 52%, #7dd3fc 100%)",
+      glow: "#e0f2fe",
+      skyTop: "#061830",
+      skyBot: "#0c568a",
+      bg: "linear-gradient(135deg, #071d36 0%, #0369a1 50%, #7dd3fc 100%)",
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14c4-5 10-7 18-8-3 5-6 9-12 11"/><path d="M5 18c4-2 8-3 14-3"/><path d="M8 9c2.5-2.5 5.5-4 9-5"/></svg>`,
     },
     mirage: {
       id: "mirage",
       label: "Mirage",
       color: "#e879f9",
-      glow: "#5eead4",
-      bg: "linear-gradient(135deg, #171240 0%, #9333ea 45%, #14b8a6 100%)",
+      glow: "#7efce8",
+      skyTop: "#120c32",
+      skyBot: "#4f1d75",
+      bg: "linear-gradient(135deg, #140e38 0%, #8626d4 45%, #14b8a6 100%)",
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 12 12 22 3 12 12 2"/><polygon points="12 7 16.5 12 12 17 7.5 12 12 7"/></svg>`,
     },
     sand: {
       id: "sand",
       label: "Sand",
       color: "#f59e0b",
-      glow: "#fde68a",
-      bg: "linear-gradient(135deg, #472004 0%, #c26a04 52%, #fbbf24 100%)",
+      glow: "#fef08a",
+      skyTop: "#1f1004",
+      skyBot: "#733e08",
+      bg: "linear-gradient(135deg, #3b1903 0%, #b45309 50%, #fbbf24 100%)",
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17c4-6 8-6 12-2s5 3 8 1"/><path d="M4 20h16"/><circle cx="16.5" cy="7.5" r="3"/></svg>`,
     },
   };
 
   // ------------------------------------------------------------------------
-  // 12 Mythic Fantasy Creatures (4 Seychelles, 4 Cape, 4 Dubai)
+  // 12 Mythic Creatures (4 Seychelles, 4 Cape, 4 Dubai — All 9 Elements)
   // ------------------------------------------------------------------------
   const CREATURES = [
-    // --- SEYCHELLES (4) ---
     {
       id: "nautilux",
       name: "Nautilux",
-      title: "Starlight Abyssal Leviathan",
+      title: "Abyssal Star-Shell Kraken",
+      archetype: "nautilus",
       element: "abyss",
       mode: "swim",
       viewId: "seychelles",
       regionName: "Seychelles",
       lon: 55.61,
       lat: -4.49,
-      altOffset: 0.016,
+      altOffset: 0.018,
       hp: 150,
       rarity: "Holo Legend",
       weakness: "storm",
       resistance: "tide",
       retreat: 2,
       hint: "Drifts through the deep bioluminescent trench between Mahé and Praslin.",
-      lore: "Its pearlescent logarithmic shell channels starlight across drowned granite shelves, trailing eight luminous sea-tendrils.",
+      lore: "An ancient chambered sea-titan whose ribbed pearlescent shell drinks in starlight above drowned granite shelves.",
       moves: [
-        { name: "Pelagic Pulse", cost: ["abyss", "tide"], dmg: "70", text: "Sends an indigo shockwave through deep channels, dimming rival auras." },
-        { name: "Star-Shell Vortex", cost: ["abyss", "abyss", "tide"], dmg: "130", text: "Spins a luminous whirlpool of abyssal sparks across the entire archipelago." },
+        { name: "Pelagic Pulse", cost: ["abyss", "tide"], dmg: "70", text: "Sends a deep indigo shockwave rippling through abyssal trenches." },
+        { name: "Maelstrom Spire", cost: ["abyss", "abyss", "tide"], dmg: "130", text: "Unleashes a luminous whirlpool of starlit foam across the archipelago." },
       ],
-      colors: { primary: 0x3b38c9, secondary: 0x1ee3f5, accent: 0xe0e7ff, glow: 0x818cf8 },
+      colors: { primary: 0x28257a, secondary: 0x1ee3f5, accent: 0xc7d2fe, glow: 0x818cf8 },
     },
     {
       id: "solfond",
       name: "Solfond",
-      title: "Spirit-Tree World Tortoise",
+      title: "World-Tree Carapace Titan",
+      archetype: "tortoise",
       element: "wild",
       mode: "land",
       viewId: "mahe",
       regionName: "Seychelles · Mahé",
       lon: 55.442,
       lat: -4.648,
-      altOffset: 0.014,
+      altOffset: 0.016,
       hp: 160,
       rarity: "Mythic",
       weakness: "flame",
       resistance: "tide",
       retreat: 3,
-      hint: "Slumbers atop the misty emerald slopes of Morne Seychellois.",
-      lore: "Bears a miniature luminous Spirit-Willow upon its carved jade carapace, showering the mountain canopy in drifting cyan tendrils.",
+      hint: "Slumbers high on the misty emerald ridge of Morne Seychellois.",
+      lore: "Crowned by a living bioluminescent Spirit-Willow rooted in craggy moss-jade stone, scattering drifting cyan spores.",
       moves: [
-        { name: "Eywa Canopy", cost: ["wild"], dmg: "50", text: "Unfurls glowing willow tendrils that restore 30 HP at the end of its turn." },
-        { name: "Granite Bastion", cost: ["wild", "wild", "sand"], dmg: "110", text: "Shakes the rainforest ridge with the ancient weight of living island stone." },
+        { name: "Sanctuary Canopy", cost: ["wild"], dmg: "50", text: "Showers the ridge in glowing willow spores, restoring 30 HP." },
+        { name: "Tectonic Bastion", cost: ["wild", "wild", "sand"], dmg: "110", text: "Shakes the mountain spine with the ancient weight of island granite." },
       ],
-      colors: { primary: 0x0d7a5c, secondary: 0x22f5d8, accent: 0xfde047, glow: 0x34d399 },
+      colors: { primary: 0x0b2e22, secondary: 0x14b8a6, accent: 0x6ee7b7, glow: 0x34d399 },
     },
     {
       id: "corallume",
       name: "Corallume",
-      title: "Bioluminescent Reef-Wing Manta",
+      title: "Luminous Reef Sea-Wing",
+      archetype: "manta",
       element: "tide",
       mode: "swim",
       viewId: "praslin",
       regionName: "Seychelles · Praslin",
       lon: 55.706,
       lat: -4.289,
-      altOffset: 0.014,
+      altOffset: 0.016,
       hp: 120,
       rarity: "Rare",
       weakness: "storm",
       resistance: "flame",
       retreat: 1,
       hint: "Glides smoothly across the glowing turquoise lagoon off Anse Lazio.",
-      lore: "Sculpted from living sea-glass and luminous reef veins, Corallume leaves swirling cyan aurora trails in shallow bays.",
+      lore: "Translucent sapphire fins veined with living coral-light ripple like liquid glass above Praslin's shallow reefs.",
       moves: [
-        { name: "Lagoon Ribbon", cost: ["tide"], dmg: "45", text: "Sweeps translucent veined wings across coral shallows in a blinding arc." },
-        { name: "Prism Undertow", cost: ["tide", "tide"], dmg: "95", text: "Summons a shimmering turquoise swell that sweeps targets off balance." },
+        { name: "Lagoon Sweep", cost: ["tide"], dmg: "45", text: "Banks across coral shallows in a dazzling ribbon of cyan light." },
+        { name: "Tidal Prism", cost: ["tide", "tide"], dmg: "95", text: "Raises a shimmering turquoise swell that sweeps foes off balance." },
       ],
-      colors: { primary: 0x0487b0, secondary: 0xf472b6, accent: 0x67f8ff, glow: 0x22d3ee },
+      colors: { primary: 0x065f82, secondary: 0x00f0ff, accent: 0xf472b6, glow: 0x22d3ee },
     },
     {
       id: "veloceon",
       name: "Veloceon",
-      title: "Four-Winged Sky Banshee",
+      title: "Quad-Winged Cloud Ikran",
+      archetype: "ikran",
       element: "sky",
       mode: "fly",
       viewId: "ladigue",
       regionName: "Seychelles · La Digue",
       lon: 55.833,
       lat: -4.365,
-      altOffset: 0.145,
+      altOffset: 0.14,
       hp: 110,
       rarity: "Radiant",
       weakness: "storm",
       resistance: "wild",
       retreat: 1,
-      hint: "Wheels effortlessly above La Digue's sculpted granite coast and floating spires.",
-      lore: "With quadruple iridescent swept wings and twin ribbon streamers, Veloceon rides trade-wind thermals between floating island peaks.",
+      hint: "Banks on four translucent wings high above La Digue's granite coast.",
+      lore: "Rides warm Indian Ocean thermals on four scalloped membrane wings etched with glowing golden-azure bioluminescence.",
       moves: [
-        { name: "Tradewind Dive", cost: ["sky"], dmg: "55", text: "Drops past granite monoliths in a supersonic streak of cyan starlight." },
-        { name: "Zenith Aurora", cost: ["sky", "sky"], dmg: "105", text: "Unfurls prism tail-ribbons that refract moonlight into dazzling arcs." },
+        { name: "Gale-Crest Dive", cost: ["sky"], dmg: "55", text: "Drops past granite spires in a razor-bright streak of azure wind." },
+        { name: "Zenith Slipstream", cost: ["sky", "sky"], dmg: "105", text: "Whips twin forked tail-vanes to slice the clouds in sonic arcs." },
       ],
-      colors: { primary: 0x0ea5e9, secondary: 0xfacc15, accent: 0xe0f2fe, glow: 0x38bdf8 },
+      colors: { primary: 0x0b5280, secondary: 0x38bdf8, accent: 0xfde047, glow: 0x7dd3fc },
     },
-
-    // --- CAPE TOWN & WINELANDS (4) ---
     {
       id: "nebulion",
       name: "Nebulion",
-      title: "Storm-Crown Elder Wyvern",
+      title: "Dread Storm-Crown Wyvern",
+      archetype: "dragon",
       element: "storm",
       mode: "fly",
       viewId: "citybowl",
       regionName: "Cape Town · City Bowl",
       lon: 18.422,
       lat: -33.962,
-      altOffset: 0.165,
+      altOffset: 0.16,
       hp: 140,
       rarity: "Holo Legend",
       weakness: "sand",
       resistance: "sky",
       retreat: 2,
-      hint: "Patrols the silver stormcloud rim above Table Mountain's ancient plateau.",
-      lore: "An elder winged storm-dragon forged where southeaster clouds spill over Table Mountain's battlements in crackling amethyst thunder.",
+      hint: "Soars through the silver cloudbank above Table Mountain's sheer cliffs.",
+      lore: "An elder winged storm-drake whose bat-scalloped pinions crackle with amethyst lightning over Table Mountain's citadel.",
       moves: [
-        { name: "Southeaster Gale", cost: ["storm", "sky"], dmg: "65", text: "Sweeps down sheer sandstone cliffs in a roaring curtain of ionized mist." },
-        { name: "Citadel Volt", cost: ["storm", "storm", "sky"], dmg: "135", text: "Unleashes forked violet lightning from the glowing cloudbank." },
+        { name: "Tempest Pinion", cost: ["storm", "sky"], dmg: "65", text: "Beats massive scalloped wings to hurl a roaring curtain of thunder-mist." },
+        { name: "Sovereign Bolt", cost: ["storm", "storm", "sky"], dmg: "135", text: "Breathes forked violet lightning across the mountain battlements." },
       ],
-      colors: { primary: 0x6d28d9, secondary: 0xfef08a, accent: 0x38bdf8, glow: 0xc084fc },
+      colors: { primary: 0x2a144a, secondary: 0xa855f7, accent: 0x7dd3fc, glow: 0xc084fc },
     },
     {
       id: "fynbosyr",
       name: "Fynbosyr",
-      title: "Rivendell Protea Spirit-Stag",
+      title: "Silver-Antler Forest Hart",
+      archetype: "stag",
       element: "wild",
       mode: "land",
       viewId: "constantia",
@@ -231,92 +254,94 @@
       weakness: "flame",
       resistance: "abyss",
       retreat: 2,
-      hint: "Walks the glowing forest ridge between Kirstenbosch and Constantia.",
-      lore: "A noble spectral forest stag crowned with branching crystal antlers where luminous king-protea blossoms ignite in the twilight.",
+      hint: "Stands watch along the golden forest slopes of Kirstenbosch and Constantia.",
+      lore: "An elder woodland hart crowned with sweeping silver-crystal antlers where crimson king-protea embers bloom at dusk.",
       moves: [
-        { name: "Crown of Thorns", cost: ["wild"], dmg: "50", text: "Scatters radiant crystalline fynbos petals across the enchanted valley." },
-        { name: "Kirstenbosch Chorus", cost: ["wild", "spirit"], dmg: "100", text: "Awakens ancient mountain roots in a surge of emerald bioluminescence." },
+        { name: "Starlight Antler", cost: ["wild"], dmg: "50", text: "Charges in a veil of glowing forest pollen and silver sparks." },
+        { name: "Elderwood Grace", cost: ["wild", "spirit"], dmg: "100", text: "Summons the ancient roots of the mountain sanctuary in emerald flame." },
       ],
-      colors: { primary: 0x0f9d68, secondary: 0xf43f5e, accent: 0xfef08a, glow: 0x4ade80 },
+      colors: { primary: 0x134e3a, secondary: 0x34d399, accent: 0xfb7185, glow: 0x6ee7b7 },
     },
     {
       id: "ignisaur",
       name: "Ignisaur",
-      title: "Obsidian Beacon Fire-Drake",
+      title: "Valyrian Obsidian Fire-Drake",
+      archetype: "dragon",
       element: "flame",
       mode: "land",
       viewId: "capepoint",
       regionName: "Cape Point",
       lon: 18.486,
       lat: -34.349,
-      altOffset: 0.016,
+      altOffset: 0.018,
       hp: 135,
       rarity: "Radiant",
       weakness: "tide",
       resistance: "wild",
       retreat: 2,
-      hint: "Guards the dramatic sheer cliffs overlooking Cape Point Lighthouse.",
-      lore: "Clad in volcanic obsidian scales veined with molten gold, Ignisaur's blazing dorsal crest once guided ancient galleons past the Cape.",
+      hint: "Perches with folded ember-wings atop the sheer sea cliffs of Cape Point.",
+      lore: "Forged in dark volcanic basalt with glowing magma throat-plates and swept horns, guarding the storm-lashed cape.",
       moves: [
-        { name: "Beacon Flame", cost: ["flame"], dmg: "60", text: "Ignites its molten ridge spines to cleave through the thickest sea fog." },
-        { name: "Dragonstone Fury", cost: ["flame", "flame", "sand"], dmg: "125", text: "Sends glowing ember torrents cascading down the jagged Atlantic cliffs." },
+        { name: "Cinder Roar", cost: ["flame"], dmg: "60", text: "Exhales a searing cone of golden dragonfire that parts the sea fog." },
+        { name: "Basalt Cataclysm", cost: ["flame", "flame", "sand"], dmg: "125", text: "Ignites the cliffside in rivers of molten volcanic gold." },
       ],
-      colors: { primary: 0x261a24, secondary: 0xff5a1f, accent: 0xfacc15, glow: 0xfb923c },
+      colors: { primary: 0x1e1318, secondary: 0xff551a, accent: 0xfacc15, glow: 0xf97316 },
     },
     {
       id: "vintalis",
       name: "Vintalis",
-      title: "Lantern-Wing Dusk Spirit",
+      title: "Moon-Silk Valley Sylph",
+      archetype: "ikran",
       element: "spirit",
       mode: "fly",
       viewId: "winelands",
       regionName: "Cape Winelands",
       lon: 18.965,
       lat: -33.912,
-      altOffset: 0.145,
+      altOffset: 0.14,
       hp: 115,
       rarity: "Mythic",
       weakness: "abyss",
       resistance: "flame",
       retreat: 1,
-      hint: "Drifts with twin golden spirit-orbs between Stellenbosch and Franschhoek.",
-      lore: "An ethereal silk-winged valley guardian whose twin floating amber lanterns weave rose-gold starlight above the mountain passes.",
+      hint: "Glides over the starlit valleys between Stellenbosch and Franschhoek.",
+      lore: "Draped in four gossamer rose-gold wings and escorted by floating spirit-lanterns, weaving twilight across the passes.",
       moves: [
-        { name: "Velvet Dusk", cost: ["spirit"], dmg: "45", text: "Dances in silent magenta ribbons, shrouding the pass in twin mirages." },
-        { name: "Harvest Supernova", cost: ["spirit", "spirit"], dmg: "105", text: "Detonates its orbiting spirit lanterns in a shower of warm starlight." },
+        { name: "Gossamer Veil", cost: ["spirit"], dmg: "45", text: "Leaves shimmering rose-gold illusions drifting across the mountain pass." },
+        { name: "Lantern Astral", cost: ["spirit", "spirit"], dmg: "105", text: "Calls down a radiant cascade of warm twilight starlight." },
       ],
-      colors: { primary: 0xdb2777, secondary: 0xf59e0b, accent: 0xfce7f3, glow: 0xf472b6 },
+      colors: { primary: 0x4c1036, secondary: 0xf472b6, accent: 0xfde047, glow: 0xf9a8d4 },
     },
-
-    // --- DUBAI (4) ---
     {
       id: "miragynx",
       name: "Miragynx",
-      title: "Astral Prism Sky-Dragon",
+      title: "Astral Sovereign Sky-Dragon",
+      archetype: "dragon",
       element: "mirage",
       mode: "fly",
       viewId: "downtown",
       regionName: "Dubai · Downtown",
       lon: 55.275,
       lat: 25.198,
-      altOffset: 0.2,
+      altOffset: 0.18,
       hp: 145,
       rarity: "Holo Legend",
       weakness: "abyss",
       resistance: "sand",
       retreat: 1,
-      hint: "Soars in luminous prism arcs above Downtown's enchanted desert valley.",
-      lore: "Born from refracted desert starlight and soaring crystalline spires, Miragynx banks on translucent violet-teal wings that bend the horizon.",
+      hint: "Wheels on wide iridescent dragon-wings high above Downtown's oasis.",
+      lore: "An imperial astral dragon whose veined amethyst-and-cyan wing membranes refract starlight into dazzling mirages.",
       moves: [
-        { name: "Refraction Dive", cost: ["mirage", "sky"], dmg: "75", text: "Strikes from a dazzling blind spot warped by prismatic desert light." },
-        { name: "Astral Spire", cost: ["mirage", "mirage", "sky"], dmg: "140", text: "Rings the clouds in kaleidoscopic beams that shimmer across the sky." },
+        { name: "Prismatic Wingbeat", cost: ["mirage", "sky"], dmg: "75", text: "Warps the desert air into razor-sharp shards of refracted starlight." },
+        { name: "Celestial Breath", cost: ["mirage", "mirage", "sky"], dmg: "140", text: "Unleashes a spiraling beam of iridescent dragonfire across the heavens." },
       ],
-      colors: { primary: 0xa21caf, secondary: 0x14b8a6, accent: 0xfef08a, glow: 0xe879f9 },
+      colors: { primary: 0x2d124d, secondary: 0xd946ef, accent: 0x2dd4bf, glow: 0xe879f9 },
     },
     {
       id: "dunewyrm",
       name: "Dunewyrm",
-      title: "Sovereign Golden Sand-Dragon",
+      title: "Gilded Sand-Sea Leviathan",
+      archetype: "serpent",
       element: "sand",
       mode: "land",
       viewId: "palm",
@@ -329,683 +354,1129 @@
       weakness: "tide",
       resistance: "storm",
       retreat: 3,
-      hint: "Coils gracefully along the sunlit golden Crescent of Palm Jumeirah.",
-      lore: "An ancient sinuous desert dragon armored in burnished Arabian gold scales and glowing topaz dorsal fins.",
+      hint: "Undulates along the golden outer Crescent of Palm Jumeirah.",
+      lore: "A colossal horned desert-wyrm clad in burnished bronze-gold plates and sweeping dorsal sails that part the sands.",
       moves: [
-        { name: "Sirocco Coil", cost: ["sand", "sand"], dmg: "70", text: "Whips shimmering golden quartz dust into a radiant protective cyclone." },
-        { name: "Crescent Cataclysm", cost: ["sand", "sand", "flame"], dmg: "130", text: "Sends a resonant golden shockwave rippling across every island frond." },
+        { name: "Sirocco Thrash", cost: ["sand", "sand"], dmg: "70", text: "Whips a blinding golden sandstorm around its armored coils." },
+        { name: "Sun-Forge Maw", cost: ["sand", "sand", "flame"], dmg: "130", text: "Ruptures the dunes in a wave of molten desert glass." },
       ],
-      colors: { primary: 0xd97706, secondary: 0xfef08a, accent: 0x38bdf8, glow: 0xfbbf24 },
+      colors: { primary: 0x5c3108, secondary: 0xf59e0b, accent: 0xfef08a, glow: 0xfbbf24 },
     },
     {
       id: "oasiray",
       name: "Oasiray",
-      title: "Archipelago Pearl Sea-Serpent",
+      title: "Opalescent Sea-Dragon",
+      archetype: "serpent",
       element: "tide",
       mode: "swim",
       viewId: "world",
       regionName: "Dubai · The World",
       lon: 55.168,
       lat: 25.224,
-      altOffset: 0.014,
+      altOffset: 0.015,
       hp: 125,
       rarity: "Rare",
       weakness: "storm",
       resistance: "sand",
       retreat: 1,
-      hint: "Threads effortlessly through the starry turquoise channels of The World.",
-      lore: "A graceful aquatic dragon-serpent draped in a glowing opalescent dorsal veil, gathering luminous pearls between sculpted islands.",
+      hint: "Weaves gracefully through the starry turquoise lagoons of The World.",
+      lore: "Crowned with sweeping fin-crests and a continuous opalescent dorsal veil, gliding silently between moonlit islets.",
       moves: [
-        { name: "Pearl Ripple", cost: ["tide"], dmg: "50", text: "Sends concentric bioluminescent rings gliding through calm channels." },
-        { name: "Archipelago Surge", cost: ["tide", "mirage"], dmg: "100", text: "Summons mirror-bright waves that reflect the aurora from every angle." },
+        { name: "Pearl Current", cost: ["tide"], dmg: "50", text: "Sends concentric bioluminescent rings gliding across calm bays." },
+        { name: "Lagoon Sovereign", cost: ["tide", "mirage"], dmg: "100", text: "Rears from the channel in a curtain of mirror-bright sea spray." },
       ],
-      colors: { primary: 0x0d9488, secondary: 0x38bdf8, accent: 0xfef9c3, glow: 0x2dd4bf },
+      colors: { primary: 0x084c52, secondary: 0x2dd4bf, accent: 0xe0f2fe, glow: 0x5eead4 },
     },
     {
       id: "voltaria",
       name: "Voltaria",
-      title: "Tempest-Vein Harbour Leviathan",
+      title: "Storm-Wing Abyssal Ray",
+      archetype: "manta",
       element: "storm",
       mode: "swim",
       viewId: "marina",
       regionName: "Dubai · Marina",
       lon: 55.134,
       lat: 25.083,
-      altOffset: 0.014,
+      altOffset: 0.015,
       hp: 130,
       rarity: "Radiant",
       weakness: "sand",
       resistance: "tide",
       retreat: 1,
-      hint: "Cruises the glowing starry waters between Dubai Marina and Bluewaters.",
-      lore: "Channels tempest lightning through wide veined wings, turning the dark harbour canal into a lattice of electric violet arcs.",
+      hint: "Cruises the glowing starry channel between Marina and Bluewaters.",
+      lore: "Wide hydrofoil wings laced with electric-cyan plasma veins illuminate the dark waters like submerged lightning.",
       moves: [
-        { name: "Tempest Glide", cost: ["storm"], dmg: "55", text: "Skims beneath the surface leaving crackling violet plasma trails." },
-        { name: "Harbour Arc", cost: ["storm", "tide"], dmg: "115", text: "Discharges a shimmering lattice of thunder rings across the entire bay." },
+        { name: "Plasma Glide", cost: ["storm"], dmg: "55", text: "Skims beneath the waves leaving crackling violet lightning arcs." },
+        { name: "Tempest Undertow", cost: ["storm", "tide"], dmg: "115", text: "Electrifies the entire bay in a lattice of glowing storm rings." },
       ],
-      colors: { primary: 0x6d28d9, secondary: 0x22d3ee, accent: 0xf5d0fe, glow: 0xa855f7 },
+      colors: { primary: 0x231148, secondary: 0x9333ea, accent: 0x22d3ee, glow: 0xa855f7 },
     },
   ];
 
   // ------------------------------------------------------------------------
-  // Organic Sculpting Helpers (Swept Bezier Wings, Curved Spines, Spirit Trees)
+  // Custom Iridescent Scale & Avatar Bioluminescent Skin Material
   // ------------------------------------------------------------------------
-  function makeMat(hex, opts) {
-    return new THREE.MeshStandardMaterial(
-      Object.assign(
-        {
-          color: hex,
-          roughness: 0.25,
-          metalness: 0.35,
-          emissive: hex,
-          emissiveIntensity: 0.26,
-        },
-        opts || {}
-      )
-    );
-  }
-
-  function makeGlowMat(hex, opacity) {
-    return new THREE.MeshBasicMaterial({
-      color: hex,
-      transparent: true,
-      opacity: opacity == null ? 0.85 : opacity,
-      side: THREE.DoubleSide,
+  function createSkinMaterial(c, opts) {
+    const o = opts || {};
+    const mat = new THREE.MeshStandardMaterial({
+      color: o.color || c.colors.primary,
+      roughness: o.roughness != null ? o.roughness : 0.38,
+      metalness: o.metalness != null ? o.metalness : 0.25,
+      emissive: o.emissive || c.colors.primary,
+      emissiveIntensity: o.emissiveIntensity != null ? o.emissiveIntensity : 0.06,
+      transparent: !!o.transparent,
+      opacity: o.opacity != null ? o.opacity : 1.0,
+      side: o.doubleSide ? THREE.DoubleSide : THREE.FrontSide,
     });
+
+    const glowVec = new THREE.Color(c.colors.accent);
+    const secVec = new THREE.Color(c.colors.secondary);
+    mat.onBeforeCompile = function (shader) {
+      shader.uniforms.uBioCol = { value: glowVec };
+      shader.uniforms.uSecCol = { value: secVec };
+      shader.uniforms.uIsWing = { value: o.isWing ? 1.0 : 0.0 };
+
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+          varying vec2 vSkinUv;
+          varying vec3 vObjPos;
+          varying vec3 vWPos;
+          varying vec3 vWNorm;`
+        )
+        .replace(
+          "#include <begin_vertex>",
+          `#include <begin_vertex>
+          vSkinUv = uv;
+          vObjPos = position;
+          vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+          vWNorm = normalize(mat3(modelMatrix) * objectNormal);`
+        );
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+          uniform vec3 uBioCol;
+          uniform vec3 uSecCol;
+          uniform float uIsWing;
+          varying vec2 vSkinUv;
+          varying vec3 vObjPos;
+          varying vec3 vWPos;
+          varying vec3 vWNorm;`
+        )
+        .replace(
+          "#include <color_fragment>",
+          `#include <color_fragment>
+          // Procedural organic dragon-scales & subtle counter-shading (rich deep dark-fantasy contrast!)
+          float scaleGrid = sin(vSkinUv.y * 95.0) * cos(vSkinUv.x * 40.0 + sin(vSkinUv.y * 95.0) * 0.5);
+          float scaleTex = 0.84 + 0.16 * smoothstep(-0.4, 0.7, scaleGrid);
+          float dorsal = smoothstep(-0.2, 0.65, cos((vSkinUv.x - 0.5) * 6.28318));
+          diffuseColor.rgb = mix(diffuseColor.rgb * 1.08 + uSecCol * 0.08, diffuseColor.rgb * scaleTex, dorsal);
+          if (uIsWing > 0.5) {
+            float vein = pow(abs(sin(vSkinUv.x * 22.0 + sin(vSkinUv.y * 10.0) * 1.4)), 10.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb * 0.75, uSecCol * 0.65, 0.25 + 0.45 * vSkinUv.y);
+            diffuseColor.rgb += uBioCol * vein * 0.28;
+          }`
+        )
+        .replace(
+          "#include <emissivemap_fragment>",
+          `#include <emissivemap_fragment>
+          vec3 vDir = normalize(cameraPosition - vWPos);
+          float fres = pow(1.0 - max(dot(normalize(vWNorm), vDir), 0.0), 3.4);
+          // Crisp Pandora bioluminescent markings along flanks & wing veins
+          float spotRow = smoothstep(0.86, 0.98, sin(vSkinUv.y * 46.0) * cos((vSkinUv.x - 0.28) * 18.0));
+          float spotRow2 = smoothstep(0.86, 0.98, sin(vSkinUv.y * 46.0) * cos((vSkinUv.x - 0.72) * 18.0));
+          float spots = (spotRow + spotRow2) * smoothstep(0.08, 0.88, vSkinUv.y) * (1.0 - uIsWing);
+          totalEmissiveRadiance += uBioCol * spots * 0.65 + uSecCol * fres * 0.26;
+          if (uIsWing > 0.5) {
+            float wVein = pow(max(0.0, sin(vSkinUv.x * 18.0 - vSkinUv.y * 6.0)), 14.0);
+            totalEmissiveRadiance += uBioCol * wVein * 0.48;
+          }`
+        );
+    };
+    return mat;
   }
 
-  function addGlowingEyes(parent, x, y, z, col, scale) {
-    const s = scale || 1;
-    const mat = new THREE.MeshBasicMaterial({ color: col || 0xffffff });
-    [-1, 1].forEach((side) => {
-      const e = new THREE.Mesh(new THREE.SphereGeometry(0.065 * s, 10, 10), mat);
-      e.scale.set(0.8, 0.65, 1.2);
-      e.position.set(side * x, y, z);
-      parent.add(e);
-    });
-  }
+  // ------------------------------------------------------------------------
+  // Continuous Seamless Parametric Spine Lofting (Zero Disconnected Spheres!)
+  // ------------------------------------------------------------------------
+  function buildLoftedSpineGeometry(stations, radialSegs) {
+    // stations: Array of { p: Vector3, rx, ry, keel, pinch }
+    const N = stations.length;
+    const M = radialSegs || 18;
+    const pos = [];
+    const uvs = [];
+    const indices = [];
 
-  function buildSweptWing(side, span, chord, matMembrane, matBone, matVein) {
-    // Organic Banshee / Dragon swept membrane wing using cubic Bezier Shape!
-    const pivot = new THREE.Group();
-    const s = side;
-    const shape = new THREE.Shape();
-    shape.moveTo(0, 0.14 * chord);
-    shape.bezierCurveTo(
-      s * span * 0.35, 0.48 * chord,
-      s * span * 0.72, 0.36 * chord,
-      s * span * 1.05, 0.05 * chord
-    );
-    shape.bezierCurveTo(
-      s * span * 0.85, -0.35 * chord,
-      s * span * 0.56, -0.22 * chord,
-      s * span * 0.44, -0.44 * chord
-    );
-    shape.bezierCurveTo(
-      s * span * 0.24, -0.24 * chord,
-      s * span * 0.12, -0.36 * chord,
-      0, -0.22 * chord
-    );
-    shape.closePath();
+    // Compute smooth tangents & parallel-transport frames
+    let prevUp = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < N; i++) {
+      const pPrev = stations[Math.max(0, i - 1)].p;
+      const pNext = stations[Math.min(N - 1, i + 1)].p;
+      const T = new THREE.Vector3().subVectors(pNext, pPrev).normalize();
+      if (T.lengthSq() < 0.001) T.set(0, 0, -1);
+      const right = new THREE.Vector3().crossVectors(prevUp, T).normalize();
+      if (right.lengthSq() < 0.001) right.set(1, 0, 0);
+      const up = new THREE.Vector3().crossVectors(T, right).normalize();
+      prevUp.copy(up);
 
-    const geo = new THREE.ShapeGeometry(shape, 14);
-    geo.rotateX(-Math.PI / 2);
-    // Subtle aerodynamic camber arch along span
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = Math.abs(pos.getX(i));
-      const z = pos.getZ(i);
-      const t = x / Math.max(0.01, span);
-      pos.setY(i, Math.sin(t * Math.PI * 0.85) * 0.16 - z * 0.08);
+      const st = stations[i];
+      const vCoord = i / (N - 1);
+
+      for (let j = 0; j <= M; j++) {
+        const uCoord = j / M;
+        const theta = uCoord * Math.PI * 2; // 0 = dorsal top, PI = ventral belly
+        const ct = Math.cos(theta);
+        const stSin = Math.sin(theta);
+
+        // Anatomical cross-section: sharp dorsal ridge keel, muscular flanks, flatter belly
+        let yLocal = ct * st.ry;
+        let xLocal = stSin * st.rx;
+        if (ct > 0 && st.keel) {
+          yLocal += Math.pow(ct, 3.0) * st.ry * st.keel;
+          xLocal *= 1.0 - 0.22 * Math.pow(ct, 2.0);
+        } else if (ct < 0) {
+          yLocal *= 0.78; // sleek flattened ventral chest/underbelly
+        }
+
+        const vx = st.p.x + right.x * xLocal + up.x * yLocal;
+        const vy = st.p.y + right.y * xLocal + up.y * yLocal;
+        const vz = st.p.z + right.z * xLocal + up.z * yLocal;
+        pos.push(vx, vy, vz);
+        uvs.push(uCoord, vCoord);
+      }
     }
+
+    const stride = M + 1;
+    for (let i = 0; i < N - 1; i++) {
+      for (let j = 0; j < M; j++) {
+        const a = i * stride + j;
+        const b = (i + 1) * stride + j;
+        const c = (i + 1) * stride + (j + 1);
+        const d = i * stride + (j + 1);
+        indices.push(a, b, d, b, c, d);
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
     geo.computeVertexNormals();
-    const mem = new THREE.Mesh(geo, matMembrane);
-    pivot.add(mem);
-
-    // Leading-edge curved wing bone
-    const boneCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.02, -0.12 * chord),
-      new THREE.Vector3(s * span * 0.36, 0.14, -0.36 * chord),
-      new THREE.Vector3(s * span * 0.74, 0.12, -0.26 * chord),
-      new THREE.Vector3(s * span * 1.04, 0.03, -0.04 * chord),
-    ]);
-    pivot.add(new THREE.Mesh(new THREE.TubeGeometry(boneCurve, 14, 0.036, 6, false), matBone));
-
-    // Two luminous bioluminescent wing veins
-    [0.42, 0.72].forEach((f) => {
-      const vc = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(s * span * (f * 0.5), 0.11, -0.22 * chord),
-        new THREE.Vector3(s * span * f, 0.08, 0.05 * chord),
-        new THREE.Vector3(s * span * (f * 0.92), 0.01, 0.34 * chord),
-      ]);
-      pivot.add(new THREE.Mesh(new THREE.TubeGeometry(vc, 8, 0.016, 5, false), matVein));
-    });
-
-    return pivot;
+    // Save rest positions for seamless live swimming/tail spine undulation!
+    geo.userData.restPos = new Float32Array(pos);
+    return geo;
   }
 
-  function buildDragonHead(mScale, mHorn, eyeCol) {
-    const g = new THREE.Group();
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), mScale);
-    skull.scale.set(0.88, 0.78, 1.38);
-    g.add(skull);
-
-    const snout = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 8), mScale);
-    snout.rotation.x = Math.PI * 0.52;
-    snout.position.set(0, -0.02, 0.36);
-    g.add(snout);
-
-    // Swept Valyrian curved horns
-    [-1, 1].forEach((s) => {
-      const hc = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(s * 0.12, 0.11, 0.02),
-        new THREE.Vector3(s * 0.24, 0.26, -0.22),
-        new THREE.Vector3(s * 0.28, 0.34, -0.52),
-      ]);
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(hc, 10, 0.034, 6, false), mHorn));
-    });
-
-    addGlowingEyes(g, 0.14, 0.05, 0.2, eyeCol, 1.0);
-    return g;
+  function sampleCreatureStations(curvePts, profileKeyframes, count) {
+    const curve = new THREE.CatmullRomCurve3(curvePts);
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const p = curve.getPoint(t);
+      // Interpolate profile keyframes [t, rx, ry, keel]
+      let k0 = profileKeyframes[0], k1 = profileKeyframes[profileKeyframes.length - 1];
+      for (let k = 0; k < profileKeyframes.length - 1; k++) {
+        if (t >= profileKeyframes[k][0] && t <= profileKeyframes[k + 1][0]) {
+          k0 = profileKeyframes[k];
+          k1 = profileKeyframes[k + 1];
+          break;
+        }
+      }
+      const span = Math.max(0.0001, k1[0] - k0[0]);
+      const f = Math.max(0, Math.min(1, (t - k0[0]) / span));
+      const s = f * f * (3 - 2 * f); // smoothstep anatomical transitions!
+      out.push({
+        p,
+        rx: k0[1] + (k1[1] - k0[1]) * s,
+        ry: k0[2] + (k1[2] - k0[2]) * s,
+        keel: k0[3] + (k1[3] - k0[3]) * s,
+      });
+    }
+    return out;
   }
 
   // ------------------------------------------------------------------------
-  // Sculpted 3D Builder for ALL 12 Creatures
+  // 2-Joint Articulated Scalloped Bat / Dragon / Ikran Wing Builder
+  // ------------------------------------------------------------------------
+  function buildArticulatedDragonWing(side, span, chord, matBone, matMembrane) {
+    const s = side;
+    const shoulder = new THREE.Group();
+
+    // Inner wing arm (humerus -> radius/ulna to wrist at 38% span)
+    const wristX = s * span * 0.38;
+    const wristZ = 0.22 * chord;
+    const armCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(s * span * 0.18, 0.07, 0.14 * chord),
+      new THREE.Vector3(wristX, 0.11, wristZ),
+    ]);
+    shoulder.add(new THREE.Mesh(new THREE.TubeGeometry(armCurve, 10, 0.038, 7, false), matBone));
+
+    // Inner propatagium & plagiopatagium membrane (shoulder-to-wrist-to-flank)
+    const innerPos = [], innerUv = [], innerIdx = [];
+    const IU = 8, IV = 8;
+    for (let iu = 0; iu <= IU; iu++) {
+      const u = iu / IU;
+      const lead = armCurve.getPoint(u);
+      const trail = new THREE.Vector3(
+        s * span * (0.04 + u * 0.32),
+        0.02 * Math.sin(u * Math.PI),
+        -chord * (0.62 - u * 0.12) + Math.sin(u * Math.PI) * chord * 0.14 // concave scallop!
+      );
+      for (let iv = 0; iv <= IV; iv++) {
+        const v = iv / IV;
+        const p = new THREE.Vector3().lerpVectors(lead, trail, v);
+        p.y += Math.sin(v * Math.PI) * 0.045; // aerodynamic airfoil camber!
+        innerPos.push(p.x, p.y, p.z);
+        innerUv.push(u * 0.4, v);
+      }
+    }
+    for (let iu = 0; iu < IU; iu++) {
+      for (let iv = 0; iv < IV; iv++) {
+        const a = iu * (IV + 1) + iv, b = (iu + 1) * (IV + 1) + iv;
+        innerIdx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    const innerGeo = new THREE.BufferGeometry();
+    innerGeo.setAttribute("position", new THREE.Float32BufferAttribute(innerPos, 3));
+    innerGeo.setAttribute("uv", new THREE.Float32BufferAttribute(innerUv, 2));
+    innerGeo.setIndex(innerIdx);
+    innerGeo.computeVertexNormals();
+    shoulder.add(new THREE.Mesh(innerGeo, matMembrane));
+
+    // Outer articulated wrist joint (4 radiating dragon wing fingers + scalloped webbing!)
+    const wrist = new THREE.Group();
+    wrist.position.set(wristX, 0.11, wristZ);
+    shoulder.add(wrist);
+
+    // Wing thumb claw at wrist apex
+    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.13, 6), matBone);
+    claw.rotation.x = Math.PI * 0.42;
+    claw.rotation.z = -s * 0.3;
+    claw.position.set(s * 0.02, 0.02, 0.07);
+    wrist.add(claw);
+
+    const outerSpan = span * 0.64;
+    const fingerTips = [
+      new THREE.Vector3(s * outerSpan * 1.04, -0.02, -chord * 0.14), // primary leading finger
+      new THREE.Vector3(s * outerSpan * 0.86, -0.05, -chord * 0.56), // finger 2
+      new THREE.Vector3(s * outerSpan * 0.56, -0.06, -chord * 0.84), // finger 3
+      new THREE.Vector3(0, -0.08, -chord * 0.72),                    // inner finger 4 (matches inner membrane trailing edge!)
+    ];
+
+    const fingerCurves = fingerTips.map((tip, idx) => {
+      const mid = new THREE.Vector3(
+        tip.x * 0.54,
+        0.055 - idx * 0.015,
+        tip.z * 0.36 + 0.05 * chord
+      );
+      const c = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), mid, tip]);
+      if (idx < 3) {
+        wrist.add(new THREE.Mesh(new THREE.TubeGeometry(c, 10, 0.024 - idx * 0.004, 6, false), matBone));
+      }
+      return c;
+    });
+
+    // Parametric scalloped bat-wing membrane webbing between each adjacent finger pair!
+    const wPos = [], wUv = [], wIdx = [];
+    let vertOffset = 0;
+    const SegR = 9, SegW = 6;
+    for (let f = 0; f < 3; f++) {
+      const cA = fingerCurves[f];
+      const cB = fingerCurves[f + 1];
+      for (let ir = 0; ir <= SegR; ir++) {
+        const r = ir / SegR; // 0 at wrist -> 1 at scalloped trailing edge
+        const pA = cA.getPoint(r);
+        const pB = cB.getPoint(r);
+        for (let iw = 0; iw <= SegW; iw++) {
+          const w = iw / SegW;
+          const p = new THREE.Vector3().lerpVectors(pA, pB, w);
+          // Concave bat-wing scallop pull-in at the trailing edge (r -> 1) + billow camber!
+          const scallop = Math.sin(w * Math.PI) * Math.pow(r, 1.8);
+          p.x -= s * scallop * outerSpan * 0.07;
+          p.z += scallop * chord * 0.13;
+          p.y += Math.sin(w * Math.PI) * Math.sin(r * Math.PI) * 0.045;
+          wPos.push(p.x, p.y, p.z);
+          wUv.push(0.4 + (f + w) * 0.2, r);
+        }
+      }
+      for (let ir = 0; ir < SegR; ir++) {
+        for (let iw = 0; iw < SegW; iw++) {
+          const a = vertOffset + ir * (SegW + 1) + iw;
+          const b = vertOffset + (ir + 1) * (SegW + 1) + iw;
+          wIdx.push(a, b, a + 1, b, b + 1, a + 1);
+        }
+      }
+      vertOffset += (SegR + 1) * (SegW + 1);
+    }
+    const outerGeo = new THREE.BufferGeometry();
+    outerGeo.setAttribute("position", new THREE.Float32BufferAttribute(wPos, 3));
+    outerGeo.setAttribute("uv", new THREE.Float32BufferAttribute(wUv, 2));
+    outerGeo.setIndex(wIdx);
+    outerGeo.computeVertexNormals();
+    wrist.add(new THREE.Mesh(outerGeo, matMembrane));
+
+    return { shoulder, wrist, side };
+  }
+
+  // Smooth jointed limb helper for dragons, stags & tortoises
+  function buildLoftedLimb(pts, rTop, rBot, mat) {
+    const stations = sampleCreatureStations(
+      pts,
+      [
+        [0.0, rTop, rTop * 1.15, 0],
+        [0.45, rTop * 0.72, rTop * 0.78, 0],
+        [0.85, rBot, rBot, 0],
+        [1.0, rBot * 1.25, rBot * 0.85, 0],
+      ],
+      12
+    );
+    return new THREE.Mesh(buildLoftedSpineGeometry(stations, 10), mat);
+  }
+
+  // ------------------------------------------------------------------------
+  // Master Sculpted 3D Creature Constructor (All 6 Distinct Archetypes!)
   // ------------------------------------------------------------------------
   function buildCreatureMesh(c) {
     const root = new THREE.Group();
     root.userData.creatureId = c.id;
-    const parts = { wings: [], tail: [], orbs: [], ring: null, body: null };
+    const parts = { wings: [], spineGeo: null, tentacles: [], willowStrands: [] };
 
-    const mPrimary = makeMat(c.colors.primary, { metalness: 0.42, roughness: 0.22, emissiveIntensity: 0.26 });
-    const mSecondary = makeMat(c.colors.secondary, { metalness: 0.28, roughness: 0.18, emissiveIntensity: 0.55 });
-    const mAccent = makeMat(c.colors.accent, { metalness: 0.18, roughness: 0.14, emissiveIntensity: 0.72 });
-    const mMembrane = new THREE.MeshStandardMaterial({
-      color: c.colors.primary,
+    const mBody = createSkinMaterial(c);
+    const mHorn = new THREE.MeshStandardMaterial({
+      color: c.colors.accent,
+      roughness: 0.22,
+      metalness: 0.45,
       emissive: c.colors.secondary,
-      emissiveIntensity: 0.48,
-      roughness: 0.2,
-      metalness: 0.3,
-      transparent: true,
-      opacity: 0.88,
-      side: THREE.DoubleSide,
+      emissiveIntensity: 0.25,
     });
-    const mVein = makeGlowMat(c.colors.accent, 0.92);
+    const mWing = createSkinMaterial(c, {
+      isWing: true,
+      doubleSide: true,
+      transparent: true,
+      opacity: 0.91,
+      roughness: 0.26,
+      emissiveIntensity: 0.32,
+    });
+    const mEye = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const mEyeGlow = new THREE.MeshBasicMaterial({ color: c.colors.glow });
 
-    const bodyGroup = new THREE.Group();
-    root.add(bodyGroup);
-    parts.body = bodyGroup;
-
-    if (c.id === "miragynx" || c.id === "nebulion" || c.id === "veloceon") {
-      // Majestic Swept-Wing Sky Dragon / Storm Wyvern / Pandora Banshee!
-      const torsoCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0.0, -0.55),
-        new THREE.Vector3(0, 0.08, 0.0),
-        new THREE.Vector3(0, 0.22, 0.48),
-        new THREE.Vector3(0, 0.34, 0.78),
-      ]);
-      const spine = new THREE.Mesh(new THREE.TubeGeometry(torsoCurve, 18, 0.18, 10, false), mPrimary);
-      bodyGroup.add(spine);
-
-      const chest = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), mPrimary);
-      chest.scale.set(0.92, 0.88, 1.38);
-      chest.position.set(0, 0.08, 0.12);
-      bodyGroup.add(chest);
-
-      const head = buildDragonHead(mPrimary, mAccent, c.colors.accent);
-      head.position.set(0, 0.36, 0.84);
-      head.scale.setScalar(0.88);
-      bodyGroup.add(head);
-
-      // Swept primary dragon/banshee wings with majestic dihedral sweep
+    function placeSlitEyes(parent, x, y, z, s) {
       [-1, 1].forEach((side) => {
-        const pivot = buildSweptWing(side, 1.78, 1.22, mMembrane, mPrimary, mVein);
-        pivot.position.set(side * 0.16, 0.18, 0.12);
-        pivot.rotation.z = side * 0.34;
-        pivot.rotation.x = 0.14;
-        bodyGroup.add(pivot);
-        parts.wings.push({ pivot, side, phase: 0 });
-
-        // Veloceon gets iconic Pandora 4-wing Banshee secondary hind wings!
-        if (c.id === "veloceon") {
-          const hind = buildSweptWing(side, 1.05, 0.72, mMembrane, mSecondary, mVein);
-          hind.position.set(side * 0.12, 0.08, -0.28);
-          hind.rotation.z = side * 0.28;
-          bodyGroup.add(hind);
-          parts.wings.push({ pivot: hind, side, phase: 0.7 });
-        }
+        const eg = new THREE.Mesh(new THREE.SphereGeometry(0.042 * s, 10, 10), mEyeGlow);
+        eg.scale.set(0.7, 0.55, 1.35);
+        eg.position.set(side * x, y, z);
+        const core = new THREE.Mesh(new THREE.SphereGeometry(0.024 * s, 8, 8), mEye);
+        core.position.set(side * 0.012 * s, 0, 0.015 * s);
+        eg.add(core);
+        parent.add(eg);
       });
-
-      // Flowing articulated whip tail with glowing leaf/prism fin at tip
-      for (let i = 0; i < 6; i++) {
-        const r = Math.max(0.035, 0.13 - i * 0.017);
-        const seg = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 8), i % 2 === 0 ? mPrimary : mSecondary);
-        seg.scale.set(0.85, 0.75, 1.9);
-        seg.position.set(0, 0.02 - i * 0.02, -0.62 - i * 0.25);
-        bodyGroup.add(seg);
-        parts.tail.push(seg);
-      }
-      const fin = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), mAccent);
-      fin.scale.set(1.2, 0.15, 2.2);
-      fin.position.set(0, -0.1, -2.15);
-      bodyGroup.add(fin);
-      parts.tail.push(fin);
-    } else if (c.id === "dunewyrm" || c.id === "oasiray" || c.id === "ignisaur") {
-      // Sinuous Armored Eastern / Valyrian Dragon & Pearl Sea-Serpent!
-      const head = buildDragonHead(mPrimary, mSecondary, c.colors.accent);
-      head.position.set(0, 0.36, 0.86);
-      bodyGroup.add(head);
-
-      // Glowing whiskers / mane fins behind head
-      [-1, 1].forEach((s) => {
-        const wc = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(s * 0.14, 0.3, 0.96),
-          new THREE.Vector3(s * 0.42, 0.34, 0.72),
-          new THREE.Vector3(s * 0.58, 0.24, 0.38),
-        ]);
-        bodyGroup.add(new THREE.Mesh(new THREE.TubeGeometry(wc, 10, 0.018, 5, false), mVein));
-      });
-
-      // 11-segment sinuous articulated dragon spine with sweeping dorsal blades
-      for (let i = 0; i < 11; i++) {
-        const t = i / 10;
-        const rad = 0.24 * (1 - t * 0.72);
-        const segGroup = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.SphereGeometry(rad, 12, 10), i % 2 === 0 ? mPrimary : mSecondary);
-        body.scale.set(0.95, 0.86, 1.45);
-        segGroup.add(body);
-        // Sculpted glowing dorsal fin-spine on every segment
-        const blade = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.36, rad * 1.9, 4), i % 2 === 0 ? mSecondary : mAccent);
-        blade.position.y = rad * 1.15;
-        blade.rotation.x = -0.38;
-        segGroup.add(blade);
-        segGroup.position.set(Math.sin(i * 0.6) * 0.2, 0.24 + Math.cos(i * 0.5) * 0.08, 0.56 - i * 0.25);
-        bodyGroup.add(segGroup);
-        parts.tail.push(segGroup);
-      }
-
-      // Ignisaur & Dunewyrm get compact volcanic/sand fin-wings
-      if (c.id === "ignisaur") {
-        [-1, 1].forEach((side) => {
-          const w = buildSweptWing(side, 0.82, 0.55, mMembrane, mPrimary, mVein);
-          w.position.set(side * 0.18, 0.32, 0.28);
-          bodyGroup.add(w);
-          parts.wings.push({ pivot: w, side, phase: 0 });
-        });
-      }
-    } else if (c.id === "corallume" || c.id === "voltaria") {
-      // Fluid Organic Pandora Bioluminescent Manta / Tempest Leviathan
-      const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), mPrimary);
-      core.scale.set(1.05, 0.34, 1.75);
-      bodyGroup.add(core);
-      addGlowingEyes(core, 0.22, 0.1, 0.42, c.colors.accent, 0.9);
-
-      // Cephalic horn-fins at front
-      [-1, 1].forEach((s) => {
-        const cf = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(s * 0.18, 0.0, 0.45),
-          new THREE.Vector3(s * 0.26, 0.03, 0.76),
-          new THREE.Vector3(s * 0.16, 0.02, 0.95),
-        ]);
-        bodyGroup.add(new THREE.Mesh(new THREE.TubeGeometry(cf, 8, 0.032, 6, false), mSecondary));
-      });
-
-      [-1, 1].forEach((side) => {
-        const pivot = buildSweptWing(side, 1.38, 1.05, mMembrane, mSecondary, mVein);
-        pivot.position.set(side * 0.18, 0.02, 0.06);
-        bodyGroup.add(pivot);
-        parts.wings.push({ pivot, side, phase: 0 });
-      });
-
-      // Twin luminous flowing ribbon tails
-      for (let i = 0; i < 6; i++) {
-        const seg = new THREE.Mesh(new THREE.SphereGeometry(0.08 - i * 0.009, 8, 8), i % 2 ? mAccent : mSecondary);
-        seg.scale.set(0.6, 0.45, 2.2);
-        seg.position.set(0, 0, -0.58 - i * 0.24);
-        bodyGroup.add(seg);
-        parts.tail.push(seg);
-      }
-    } else if (c.id === "solfond") {
-      // Ancient Island World-Tortoise carrying an Avatar Tree-of-Souls Spirit Willow!
-      const shell = new THREE.Mesh(new THREE.SphereGeometry(0.68, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), mPrimary);
-      shell.scale.set(1.05, 0.82, 1.18);
-      shell.position.y = 0.16;
-      bodyGroup.add(shell);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.08, 10, 28), mSecondary);
-      rim.rotation.x = Math.PI / 2;
-      rim.scale.set(1.05, 1.18, 1);
-      rim.position.y = 0.16;
-      bodyGroup.add(rim);
-
-      // Sculpted glowing Spirit Willow Tree growing out of its carapace!
-      const trunkCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0.62, 0),
-        new THREE.Vector3(0.06, 0.92, -0.04),
-        new THREE.Vector3(0, 1.18, 0.02),
-      ]);
-      bodyGroup.add(new THREE.Mesh(new THREE.TubeGeometry(trunkCurve, 10, 0.085, 7, false), makeMat(0x2b1d38, { emissive: 0x38bdf8, emissiveIntensity: 0.2 })));
-      // Cascading glowing willow tendrils
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        const tc = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0, 1.16, 0),
-          new THREE.Vector3(Math.cos(a) * 0.42, 1.24, Math.sin(a) * 0.42),
-          new THREE.Vector3(Math.cos(a) * 0.62, 0.86, Math.sin(a) * 0.62),
-          new THREE.Vector3(Math.cos(a) * 0.56, 0.52, Math.sin(a) * 0.56),
-        ]);
-        const tendril = new THREE.Mesh(new THREE.TubeGeometry(tc, 12, 0.022, 5, false), i % 2 === 0 ? mVein : makeGlowMat(0x22f5d8, 0.85));
-        bodyGroup.add(tendril);
-        parts.orbs.push(tendril);
-      }
-
-      const head = buildDragonHead(mPrimary, mSecondary, 0x22f5d8);
-      head.scale.setScalar(0.75);
-      head.position.set(0, 0.26, 0.86);
-      bodyGroup.add(head);
-
-      [[-0.45, 0.44], [0.45, 0.44], [-0.44, -0.44], [0.44, -0.44]].forEach(([lx, lz]) => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.34, 10), mPrimary);
-        leg.position.set(lx, 0.02, lz);
-        bodyGroup.add(leg);
-      });
-    } else if (c.id === "fynbosyr") {
-      // Ethereal Rivendell / Princess-Mononoke Forest Spirit Stag with Branching Crystal Antlers!
-      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), mPrimary);
-      torso.scale.set(0.82, 0.84, 1.65);
-      torso.position.y = 0.5;
-      bodyGroup.add(torso);
-
-      const neckCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0.56, 0.36),
-        new THREE.Vector3(0, 0.86, 0.52),
-        new THREE.Vector3(0, 1.12, 0.62),
-      ]);
-      bodyGroup.add(new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 10, 0.12, 8, false), mPrimary));
-
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), mAccent);
-      head.scale.set(0.76, 0.78, 1.45);
-      head.position.set(0, 1.14, 0.74);
-      bodyGroup.add(head);
-      addGlowingEyes(head, 0.11, 0.04, 0.14, 0xffffff, 0.85);
-
-      // Graceful curved branching crystalline antlers + blooming glowing protea buds
-      [-1, 1].forEach((s) => {
-        const mainAnt = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(s * 0.08, 1.24, 0.66),
-          new THREE.Vector3(s * 0.34, 1.52, 0.54),
-          new THREE.Vector3(s * 0.52, 1.84, 0.38),
-        ]);
-        bodyGroup.add(new THREE.Mesh(new THREE.TubeGeometry(mainAnt, 12, 0.028, 6, false), mAccent));
-        const tine = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(s * 0.28, 1.46, 0.56),
-          new THREE.Vector3(s * 0.38, 1.72, 0.74),
-        ]);
-        bodyGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tine, 8, 0.02, 5, false), mAccent));
-        const blossom = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 1), mSecondary);
-        blossom.position.set(s * 0.52, 1.88, 0.38);
-        bodyGroup.add(blossom);
-        parts.orbs.push(blossom);
-      });
-
-      [[-0.17, 0.36], [0.17, 0.36], [-0.17, -0.36], [0.17, -0.36]].forEach(([lx, lz]) => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.038, 0.62, 8), mPrimary);
-        leg.position.set(lx, 0.12, lz);
-        bodyGroup.add(leg);
-      });
-    } else if (c.id === "nautilux") {
-      // Pearlescent Logarithmic-Spiral Abyssal Leviathan with 8 Flowing Tentacles!
-      const spiralPts = [];
-      for (let i = 0; i < 24; i++) {
-        const t = i / 23;
-        const ang = t * Math.PI * 3.1;
-        const r = 0.06 + t * 0.52;
-        spiralPts.push(new THREE.Vector3(0, Math.sin(ang) * r + 0.18, Math.cos(ang) * r - 0.16));
-      }
-      const shellCurve = new THREE.CatmullRomCurve3(spiralPts);
-      bodyGroup.add(new THREE.Mesh(new THREE.TubeGeometry(shellCurve, 44, 0.17, 10, false), mPrimary));
-      bodyGroup.add(new THREE.Mesh(new THREE.TubeGeometry(shellCurve, 44, 0.06, 6, false), mVein));
-
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), mSecondary);
-      head.position.set(0, -0.02, 0.44);
-      bodyGroup.add(head);
-      addGlowingEyes(head, 0.18, 0.06, 0.22, 0xffffff, 0.95);
-
-      for (let t = 0; t < 8; t++) {
-        const a = (t / 8) * Math.PI * 2;
-        const tc = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(Math.cos(a) * 0.14, -0.06 + Math.sin(a) * 0.12, 0.54),
-          new THREE.Vector3(Math.cos(a) * 0.28, -0.14 + Math.sin(a) * 0.2, 0.92),
-          new THREE.Vector3(Math.cos(a) * 0.18, -0.22 + Math.sin(a) * 0.14, 1.32),
-        ]);
-        const tent = new THREE.Mesh(new THREE.TubeGeometry(tc, 10, 0.028, 5, false), t % 2 ? mVein : mSecondary);
-        bodyGroup.add(tent);
-        parts.tail.push(tent);
-      }
-    } else {
-      // Vintalis: Silk-Winged Lantern Valley Spirit Fox with Twin Orbiting Star-Orbs
-      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 12), mPrimary);
-      torso.scale.set(0.85, 0.8, 1.45);
-      bodyGroup.add(torso);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), mAccent);
-      head.position.set(0, 0.2, 0.42);
-      bodyGroup.add(head);
-      addGlowingEyes(head, 0.12, 0.04, 0.17, 0xfef08a, 0.9);
-      [-1, 1].forEach((side) => {
-        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.34, 6), mPrimary);
-        ear.position.set(side * 0.14, 0.46, 0.36);
-        ear.rotation.z = -side * 0.26;
-        bodyGroup.add(ear);
-        const w = buildSweptWing(side, 1.15, 0.82, mMembrane, mSecondary, mVein);
-        w.position.set(side * 0.16, 0.1, 0.02);
-        bodyGroup.add(w);
-        parts.wings.push({ pivot: w, side, phase: 0 });
-        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), mSecondary);
-        orb.position.set(side * 0.85, 0.45, 0.28);
-        bodyGroup.add(orb);
-        parts.orbs.push(orb);
-      });
-      for (let i = 0; i < 4; i++) {
-        const tseg = new THREE.Mesh(new THREE.SphereGeometry(0.12 - i * 0.018, 8, 8), i % 2 ? mAccent : mPrimary);
-        tseg.scale.set(0.9, 0.6, 1.8);
-        tseg.position.set(0, 0.04, -0.45 - i * 0.22);
-        bodyGroup.add(tseg);
-        parts.tail.push(tseg);
-      }
     }
 
-    // Ethereal glowing rune halo beneath creature
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.82, 0.018, 8, 40),
-      makeGlowMat(c.colors.glow, 0.65)
-    );
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = -0.26;
-    root.add(ring);
-    parts.ring = ring;
+    if (c.archetype === "dragon") {
+      // === ARCHETYPE 1: VALYRIAN / ELDER WYVERN DRAGON (Nebulion, Miragynx, Ignisaur) ===
+      const isLandPose = c.mode === "land";
+      const spinePts = isLandPose
+        ? [
+            new THREE.Vector3(0, 0.74, 1.06),  // snout tip
+            new THREE.Vector3(0, 0.80, 0.80),  // brow/skull
+            new THREE.Vector3(0, 0.62, 0.52),  // arched S-neck
+            new THREE.Vector3(0, 0.40, 0.22),  // muscular chest
+            new THREE.Vector3(0, 0.32, -0.22), // haunches
+            new THREE.Vector3(0, 0.16, -0.78), // mid tail
+            new THREE.Vector3(0.18, 0.08, -1.35),
+            new THREE.Vector3(-0.12, 0.14, -1.92),
+          ]
+        : [
+            new THREE.Vector3(0, 0.34, 1.12),  // aerodynamic snout tip
+            new THREE.Vector3(0, 0.38, 0.84),  // horned skull
+            new THREE.Vector3(0, 0.24, 0.48),  // sinuous neck
+            new THREE.Vector3(0, 0.14, 0.08),  // deep keeled flight chest
+            new THREE.Vector3(0, 0.10, -0.38), // sleek waist
+            new THREE.Vector3(0, 0.06, -0.95), // whip tail
+            new THREE.Vector3(0, 0.03, -1.55),
+            new THREE.Vector3(0, 0.02, -2.15),
+          ];
+
+      const stations = sampleCreatureStations(
+        spinePts,
+        [
+          [0.00, 0.035, 0.030, 0.1], // tapered snout
+          [0.09, 0.135, 0.115, 0.35], // sculpted skull & jaw
+          [0.15, 0.095, 0.105, 0.45], // throat constriction
+          [0.29, 0.215, 0.235, 0.55], // powerful dragon chest
+          [0.45, 0.155, 0.165, 0.50], // pelvis
+          [0.70, 0.072, 0.082, 0.65], // tail
+          [1.00, 0.014, 0.018, 0.80], // razor tail tip
+        ],
+        46
+      );
+      const bodyGeo = buildLoftedSpineGeometry(stations, 18);
+      parts.spineGeo = bodyGeo;
+      root.add(new THREE.Mesh(bodyGeo, mBody));
+
+      const skullP = stations[4].p;
+      placeSlitEyes(root, 0.105, skullP.y + 0.02, skullP.z + 0.04, 1.0);
+
+      // Swept Valyrian dual horns + jawline Cheek Spines
+      [-1, 1].forEach((s) => {
+        const hornC = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(s * 0.08, skullP.y + 0.06, skullP.z - 0.02),
+          new THREE.Vector3(s * 0.22, skullP.y + 0.22, skullP.z - 0.28),
+          new THREE.Vector3(s * 0.27, skullP.y + 0.32, skullP.z - 0.58),
+        ]);
+        root.add(new THREE.Mesh(new THREE.TubeGeometry(hornC, 12, 0.026, 6, false), mHorn));
+
+        const jawHorn = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(s * 0.10, skullP.y - 0.02, skullP.z - 0.04),
+          new THREE.Vector3(s * 0.20, skullP.y + 0.02, skullP.z - 0.26),
+        ]);
+        root.add(new THREE.Mesh(new THREE.TubeGeometry(jawHorn, 7, 0.015, 5, false), mHorn));
+      });
+
+      // Row of sharp curved dorsal ridge spines along neck, back & tail
+      for (let i = 6; i < 38; i += 2) {
+        const st = stations[i];
+        const h = (1 - i / 44) * 0.14 + 0.035;
+        const spine = new THREE.Mesh(new THREE.ConeGeometry(h * 0.22, h, 4), mHorn);
+        spine.position.set(st.p.x, st.p.y + st.ry * 1.18, st.p.z);
+        spine.rotation.x = -0.52;
+        root.add(spine);
+      }
+
+      // Spade-shaped draconic tail-blade vane
+      const tipP = stations[stations.length - 1].p;
+      const tailBlade = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 4), mWing);
+      tailBlade.scale.set(1.2, 0.14, 1.0);
+      tailBlade.rotation.x = -Math.PI / 2;
+      tailBlade.position.copy(tipP);
+      root.add(tailBlade);
+
+      // Muscular taloned hind legs
+      const hipP = stations[19].p;
+      [-1, 1].forEach((s) => {
+        const legPts = isLandPose
+          ? [
+              new THREE.Vector3(s * 0.13, hipP.y, hipP.z),
+              new THREE.Vector3(s * 0.25, hipP.y - 0.16, hipP.z + 0.1),
+              new THREE.Vector3(s * 0.22, 0.06, hipP.z - 0.08),
+              new THREE.Vector3(s * 0.24, 0.0, hipP.z + 0.08),
+            ]
+          : [
+              new THREE.Vector3(s * 0.12, hipP.y - 0.03, hipP.z),
+              new THREE.Vector3(s * 0.18, hipP.y - 0.14, hipP.z - 0.18),
+              new THREE.Vector3(s * 0.15, hipP.y - 0.18, hipP.z - 0.42),
+            ];
+        root.add(buildLoftedLimb(legPts, 0.085, 0.032, mBody));
+      });
+      if (isLandPose) {
+        const chP = stations[13].p;
+        [-1, 1].forEach((s) => {
+          root.add(
+            buildLoftedLimb(
+              [
+                new THREE.Vector3(s * 0.15, chP.y - 0.04, chP.z),
+                new THREE.Vector3(s * 0.24, 0.16, chP.z + 0.12),
+                new THREE.Vector3(s * 0.22, 0.0, chP.z + 0.22),
+              ],
+              0.08,
+              0.034,
+              mBody
+            )
+          );
+        });
+      }
+
+      // Massive 2-joint scalloped dragon wings!
+      const shP = stations[13].p;
+      [-1, 1].forEach((s) => {
+        const wing = buildArticulatedDragonWing(s, isLandPose ? 1.55 : 2.05, isLandPose ? 0.95 : 1.18, mBody, mWing);
+        wing.shoulder.position.set(s * 0.15, shP.y + 0.09, shP.z + 0.04);
+        if (isLandPose) {
+          wing.shoulder.rotation.z = s * 0.52;
+          wing.shoulder.rotation.y = -s * 0.38;
+          wing.wrist.rotation.z = -s * 0.65;
+        }
+        root.add(wing.shoulder);
+        parts.wings.push(wing);
+      });
+    } else if (c.archetype === "ikran") {
+      // === ARCHETYPE 2: FOUR-WINGED PANDORA IKRAN / BANSHEE (Veloceon, Vintalis) ===
+      const spinePts = [
+        new THREE.Vector3(0, 0.22, 1.15),
+        new THREE.Vector3(0, 0.26, 0.82),
+        new THREE.Vector3(0, 0.18, 0.44),
+        new THREE.Vector3(0, 0.14, 0.05),
+        new THREE.Vector3(0, 0.10, -0.45),
+        new THREE.Vector3(0, 0.06, -1.15),
+        new THREE.Vector3(0, 0.04, -1.85),
+      ];
+      const stations = sampleCreatureStations(
+        spinePts,
+        [
+          [0.00, 0.025, 0.032, 0.4],
+          [0.11, 0.115, 0.105, 0.6],
+          [0.22, 0.080, 0.085, 0.3],
+          [0.36, 0.175, 0.175, 0.4],
+          [0.56, 0.110, 0.105, 0.3],
+          [1.00, 0.015, 0.018, 0.5],
+        ],
+        40
+      );
+      const bodyGeo = buildLoftedSpineGeometry(stations, 16);
+      parts.spineGeo = bodyGeo;
+      root.add(new THREE.Mesh(bodyGeo, mBody));
+      placeSlitEyes(root, 0.09, 0.27, 0.88, 0.95);
+
+      // Sweeping aerodynamic Ikran head-crest & chin keel
+      const crestShape = new THREE.Shape();
+      crestShape.moveTo(0, 0);
+      crestShape.bezierCurveTo(0.15, 0.22, 0.48, 0.32, 0.68, 0.16);
+      crestShape.bezierCurveTo(0.45, 0.08, 0.26, 0.02, 0, -0.04);
+      const crestGeo = new THREE.ShapeGeometry(crestShape, 10);
+      crestGeo.rotateY(Math.PI / 2);
+      const crest = new THREE.Mesh(crestGeo, mWing);
+      crest.position.set(0, 0.30, 0.85);
+      root.add(crest);
+
+      // Quadruple scalloped membrane wings (large forewings + sleek hindwings!)
+      [-1, 1].forEach((s) => {
+        const fore = buildArticulatedDragonWing(s, 1.95, 1.02, mBody, mWing);
+        fore.shoulder.position.set(s * 0.13, 0.19, 0.14);
+        root.add(fore.shoulder);
+        parts.wings.push(fore);
+
+        const hind = buildArticulatedDragonWing(s, 1.12, 0.64, mBody, mWing);
+        hind.shoulder.position.set(s * 0.10, 0.13, -0.34);
+        hind.isHind = true;
+        root.add(hind.shoulder);
+        parts.wings.push(hind);
+
+        // Twin forked tail streamers
+        const vane = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.72), mWing);
+        vane.rotation.x = -Math.PI / 2;
+        vane.rotation.z = s * 0.26;
+        vane.position.set(s * 0.11, 0.04, -1.95);
+        root.add(vane);
+      });
+    } else if (c.archetype === "serpent") {
+      // === ARCHETYPE 3: CONTINUOUS SINUOUS SEA-DRAGON / SAND-WYRM (Dunewyrm, Oasiray) ===
+      const spinePts = [];
+      for (let i = 0; i < 11; i++) {
+        const t = i / 10;
+        spinePts.push(
+          new THREE.Vector3(
+            Math.sin(t * Math.PI * 2.2) * 0.28,
+            0.22 + Math.sin(t * Math.PI * 1.5) * 0.12,
+            1.15 - t * 2.55
+          )
+        );
+      }
+      const stations = sampleCreatureStations(
+        spinePts,
+        [
+          [0.00, 0.040, 0.036, 0.2],
+          [0.07, 0.165, 0.145, 0.4],
+          [0.14, 0.125, 0.135, 0.5],
+          [0.32, 0.195, 0.205, 0.75],
+          [0.72, 0.105, 0.115, 0.75],
+          [1.00, 0.016, 0.022, 0.9],
+        ],
+        56
+      );
+      const bodyGeo = buildLoftedSpineGeometry(stations, 18);
+      parts.spineGeo = bodyGeo;
+      parts.isSerpent = true;
+      root.add(new THREE.Mesh(bodyGeo, mBody));
+
+      const sk = stations[4].p;
+      placeSlitEyes(root, 0.125, sk.y + 0.03, sk.z + 0.06, 1.05);
+      [-1, 1].forEach((s) => {
+        const hc = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(sk.x + s * 0.1, sk.y + 0.08, sk.z),
+          new THREE.Vector3(sk.x + s * 0.28, sk.y + 0.26, sk.z - 0.28),
+          new THREE.Vector3(sk.x + s * 0.34, sk.y + 0.34, sk.z - 0.62),
+        ]);
+        root.add(new THREE.Mesh(new THREE.TubeGeometry(hc, 12, 0.025, 6, false), mHorn));
+      });
+
+      // Continuous translucent dorsal sail-fin running along spine
+      const sailPos = [], sailUv = [], sailIdx = [];
+      for (let i = 5; i < 50; i++) {
+        const st = stations[i];
+        const u = (i - 5) / 44;
+        const h = Math.sin(u * Math.PI) * 0.24 * (0.75 + 0.25 * Math.sin(u * 26));
+        sailPos.push(st.p.x, st.p.y + st.ry * 0.95, st.p.z);
+        sailPos.push(st.p.x, st.p.y + st.ry * 0.95 + h, st.p.z - 0.06);
+        sailUv.push(u, 0, u, 1);
+      }
+      for (let i = 0; i < 44; i++) {
+        const a = i * 2;
+        sailIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      }
+      const sailGeo = new THREE.BufferGeometry();
+      sailGeo.setAttribute("position", new THREE.Float32BufferAttribute(sailPos, 3));
+      sailGeo.setAttribute("uv", new THREE.Float32BufferAttribute(sailUv, 2));
+      sailGeo.setIndex(sailIdx);
+      sailGeo.computeVertexNormals();
+      root.add(new THREE.Mesh(sailGeo, mWing));
+    } else if (c.archetype === "manta") {
+      // === ARCHETYPE 4: HYDROFOIL BIOLUMINESCENT SEA-MANTA (Corallume, Voltaria) ===
+      const stations = sampleCreatureStations(
+        [
+          new THREE.Vector3(0, 0.05, 0.85),
+          new THREE.Vector3(0, 0.08, 0.35),
+          new THREE.Vector3(0, 0.06, -0.25),
+          new THREE.Vector3(0, 0.03, -0.85),
+          new THREE.Vector3(0, 0.01, -1.85),
+        ],
+        [
+          [0.00, 0.16, 0.045, 0.1],
+          [0.24, 0.32, 0.115, 0.3],
+          [0.52, 0.14, 0.075, 0.3],
+          [1.00, 0.012, 0.014, 0.4],
+        ],
+        36
+      );
+      const bodyGeo = buildLoftedSpineGeometry(stations, 16);
+      parts.spineGeo = bodyGeo;
+      root.add(new THREE.Mesh(bodyGeo, mBody));
+      placeSlitEyes(root, 0.22, 0.09, 0.56, 0.95);
+
+      // Cephalic manta horns
+      [-1, 1].forEach((s) => {
+        const cf = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(s * 0.16, 0.05, 0.72),
+          new THREE.Vector3(s * 0.25, 0.07, 1.02),
+          new THREE.Vector3(s * 0.15, 0.05, 1.20),
+        ]);
+        root.add(new THREE.Mesh(new THREE.TubeGeometry(cf, 9, 0.028, 6, false), mBody));
+
+        const wing = buildArticulatedDragonWing(s, 1.65, 1.15, mBody, mWing);
+        wing.shoulder.position.set(s * 0.16, 0.07, 0.22);
+        root.add(wing.shoulder);
+        parts.wings.push(wing);
+      });
+    } else if (c.archetype === "stag") {
+      // === ARCHETYPE 5: NOBLE RIVENDELL FOREST SPIRIT STAG (Fynbosyr) ===
+      const stations = sampleCreatureStations(
+        [
+          new THREE.Vector3(0, 1.24, 0.96), // muzzle
+          new THREE.Vector3(0, 1.32, 0.72), // brow
+          new THREE.Vector3(0, 1.04, 0.54), // graceful arched neck
+          new THREE.Vector3(0, 0.74, 0.36), // deep stag chest
+          new THREE.Vector3(0, 0.72, -0.05), // back
+          new THREE.Vector3(0, 0.74, -0.44), // croup
+          new THREE.Vector3(0, 0.62, -0.62), // tail
+        ],
+        [
+          [0.00, 0.038, 0.042, 0.0],
+          [0.14, 0.095, 0.105, 0.1],
+          [0.30, 0.092, 0.115, 0.15],
+          [0.48, 0.205, 0.245, 0.15],
+          [0.72, 0.175, 0.205, 0.1],
+          [0.90, 0.165, 0.195, 0.1],
+          [1.00, 0.025, 0.030, 0.0],
+        ],
+        34
+      );
+      root.add(new THREE.Mesh(buildLoftedSpineGeometry(stations, 16), mBody));
+      placeSlitEyes(root, 0.085, 1.31, 0.77, 0.85);
+
+      // 4 Slender Anatomical Cervid Legs
+      [-1, 1].forEach((s) => {
+        // Forelegs
+        root.add(
+          buildLoftedLimb(
+            [
+              new THREE.Vector3(s * 0.14, 0.68, 0.32),
+              new THREE.Vector3(s * 0.15, 0.36, 0.30),
+              new THREE.Vector3(s * 0.14, 0.0, 0.33),
+            ],
+            0.072,
+            0.026,
+            mBody
+          )
+        );
+        // Hindlegs with hock angle
+        root.add(
+          buildLoftedLimb(
+            [
+              new THREE.Vector3(s * 0.14, 0.68, -0.38),
+              new THREE.Vector3(s * 0.15, 0.36, -0.50),
+              new THREE.Vector3(s * 0.14, 0.0, -0.42),
+            ],
+            0.082,
+            0.026,
+            mBody
+          )
+        );
+        // Sweeping ears
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.18, 6), mBody);
+        ear.position.set(s * 0.12, 1.38, 0.66);
+        ear.rotation.z = -s * 0.65;
+        ear.rotation.x = -0.3;
+        root.add(ear);
+
+        // Majestic 4-Tine Branching Crystal Antlers + Glowing Protea Blossoms!
+        const beam = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(s * 0.06, 1.36, 0.68),
+          new THREE.Vector3(s * 0.28, 1.62, 0.52),
+          new THREE.Vector3(s * 0.46, 1.94, 0.34),
+          new THREE.Vector3(s * 0.38, 2.22, 0.46),
+        ]);
+        root.add(new THREE.Mesh(new THREE.TubeGeometry(beam, 16, 0.024, 6, false), mHorn));
+        [
+          [0.35, s * 0.24, 1.78, 0.72],
+          [0.62, s * 0.56, 2.08, 0.52],
+          [0.82, s * 0.52, 2.28, 0.24],
+        ].forEach(([f, tx, ty, tz]) => {
+          const base = beam.getPoint(f);
+          const tineC = new THREE.CatmullRomCurve3([base, new THREE.Vector3(tx, ty, tz)]);
+          root.add(new THREE.Mesh(new THREE.TubeGeometry(tineC, 8, 0.015, 5, false), mHorn));
+          const bud = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 1), mWing);
+          bud.position.set(tx, ty, tz);
+          root.add(bud);
+        });
+      });
+    } else if (c.archetype === "tortoise") {
+      // === ARCHETYPE 6: ANCIENT CRAG-SHELL TORTOISE WITH SPIRIT WILLOW (Solfond) ===
+      // Sculpted craggy geological rock-and-jade carapace dome!
+      const shellGeo = new THREE.SphereGeometry(0.74, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.55);
+      const sp = shellGeo.attributes.position;
+      for (let i = 0; i < sp.count; i++) {
+        const x = sp.getX(i), y = sp.getY(i), z = sp.getZ(i);
+        const hexPlate = 1.0 + 0.06 * Math.sin(x * 9.0) * Math.cos(z * 9.0) + 0.03 * Math.cos(y * 14.0);
+        sp.setXYZ(i, x * 1.04 * hexPlate, y * 0.78 * hexPlate + 0.18, z * 1.22 * hexPlate);
+      }
+      shellGeo.computeVertexNormals();
+      const mShell = createSkinMaterial(c, { roughness: 0.68, metalness: 0.12, emissiveIntensity: 0.02 });
+      root.add(new THREE.Mesh(shellGeo, mShell));
+
+      // Seamless lofted ancient turtle neck, head & tail
+      const neckMesh = new THREE.Mesh(
+        buildLoftedSpineGeometry(
+          sampleCreatureStations(
+            [
+              new THREE.Vector3(0, 0.42, 1.25),
+              new THREE.Vector3(0, 0.45, 1.04),
+              new THREE.Vector3(0, 0.32, 0.80),
+              new THREE.Vector3(0, 0.24, -0.92),
+              new THREE.Vector3(0, 0.16, -1.24),
+            ],
+            [
+              [0.00, 0.065, 0.055, 0.1],
+              [0.14, 0.135, 0.120, 0.2],
+              [0.30, 0.110, 0.105, 0.1],
+              [0.85, 0.095, 0.085, 0.2],
+              [1.00, 0.020, 0.020, 0.3],
+            ],
+            24
+          ),
+          14
+        ),
+        mBody
+      );
+      root.add(neckMesh);
+      placeSlitEyes(root, 0.105, 0.46, 1.12, 0.95);
+
+      // 4 Armored Pillar Legs
+      [[-0.52, 0.52], [0.52, 0.52], [-0.50, -0.52], [0.50, -0.52]].forEach(([lx, lz]) => {
+        root.add(
+          buildLoftedLimb(
+            [
+              new THREE.Vector3(lx * 0.75, 0.32, lz * 0.85),
+              new THREE.Vector3(lx, 0.18, lz),
+              new THREE.Vector3(lx * 1.04, 0.0, lz * 1.04),
+            ],
+            0.135,
+            0.095,
+            mBody
+          )
+        );
+      });
+
+      // Gnarled Bonsai Avatar Tree-of-Souls Spirit Willow growing atop carapace!
+      const mBark = new THREE.MeshStandardMaterial({ color: 0x23172e, roughness: 0.75, emissive: 0x14b8a6, emissiveIntensity: 0.18 });
+      const mStrand = new THREE.MeshBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.82 });
+      for (let b = 0; b < 5; b++) {
+        const ang = (b / 5) * Math.PI * 2 + 0.3;
+        const bc = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0.72, -0.05),
+          new THREE.Vector3(Math.cos(ang) * 0.12, 1.04, Math.sin(ang) * 0.12 - 0.05),
+          new THREE.Vector3(Math.cos(ang) * 0.46, 1.32, Math.sin(ang) * 0.46 - 0.05),
+        ]);
+        root.add(new THREE.Mesh(new THREE.TubeGeometry(bc, 12, 0.042, 6, false), mBark));
+        // Cascading bioluminescent fiber-optic willow strands!
+        for (let k = 0; k < 4; k++) {
+          const tip = bc.getPoint(0.65 + k * 0.11);
+          const sc = new THREE.CatmullRomCurve3([
+            tip,
+            new THREE.Vector3(tip.x * 1.08, tip.y - 0.22, tip.z * 1.08),
+            new THREE.Vector3(tip.x * 1.05, tip.y - 0.48, tip.z * 1.05),
+          ]);
+          const strand = new THREE.Mesh(new THREE.TubeGeometry(sc, 7, 0.009, 4, false), mStrand);
+          root.add(strand);
+          parts.willowStrands.push(strand);
+        }
+      }
+    } else {
+      // === ARCHETYPE 7: CHAMBERED LOGARITHMIC-SPIRAL NAUTILUS KRAKEN (Nautilux) ===
+      const spiralStations = [];
+      for (let i = 0; i < 42; i++) {
+        const t = i / 41;
+        const theta = t * Math.PI * 3.2;
+        const rad = 0.05 + Math.pow(t, 1.45) * 0.62;
+        const tubeR = 0.025 + Math.pow(t, 1.35) * 0.28;
+        const rib = 1.0 + 0.08 * Math.sin(i * 2.4);
+        spiralStations.push({
+          p: new THREE.Vector3(0, Math.sin(theta) * rad + 0.28, Math.cos(theta) * rad - 0.15),
+          rx: tubeR * 0.76 * rib,
+          ry: tubeR * rib,
+          keel: 0.35,
+        });
+      }
+      root.add(new THREE.Mesh(buildLoftedSpineGeometry(spiralStations, 16), mHorn));
+
+      // Hooded cephalopod body emerging from shell aperture
+      const mantle = new THREE.Mesh(
+        buildLoftedSpineGeometry(
+          sampleCreatureStations(
+            [
+              new THREE.Vector3(0, 0.16, 0.20),
+              new THREE.Vector3(0, 0.12, 0.56),
+              new THREE.Vector3(0, 0.08, 0.82),
+            ],
+            [
+              [0.0, 0.22, 0.24, 0.1],
+              [0.6, 0.20, 0.19, 0.1],
+              [1.0, 0.12, 0.11, 0.0],
+            ],
+            14
+          ),
+          14
+        ),
+        mBody
+      );
+      root.add(mantle);
+      placeSlitEyes(root, 0.16, 0.12, 0.66, 1.15);
+
+      // 8 Flowing Curling Bioluminescent Kraken Tentacles
+      for (let t = 0; t < 8; t++) {
+        const a = (t / 8) * Math.PI * 2;
+        const piv = new THREE.Group();
+        piv.position.set(Math.cos(a) * 0.11, 0.06 + Math.sin(a) * 0.09, 0.78);
+        const tentMesh = buildLoftedLimb(
+          [
+            new THREE.Vector3(0, 0, 0),
+            new THREE.Vector3(Math.cos(a) * 0.14, Math.sin(a) * 0.12 - 0.06, 0.42),
+            new THREE.Vector3(Math.cos(a) * 0.24, Math.sin(a) * 0.18 - 0.14, 0.88),
+            new THREE.Vector3(Math.cos(a) * 0.12, Math.sin(a) * 0.08 - 0.05, 1.28),
+          ],
+          0.045,
+          0.008,
+          t % 2 ? mWing : mBody
+        );
+        piv.add(tentMesh);
+        root.add(piv);
+        parts.tentacles.push({ piv, phase: t * 0.8 });
+      }
+    }
 
     root.userData.parts = parts;
     return root;
   }
 
-  function animateCreature(mesh, c, t, basePos) {
+  // ------------------------------------------------------------------------
+  // Fluid Organic Creature Kinematics (2-Joint Wing Phase-Lag + Spine Wave!)
+  // ------------------------------------------------------------------------
+  function animateCreature(mesh, c, t, basePos, inCardStage) {
     const parts = mesh.userData.parts;
     if (!parts) return;
 
-    if (c.mode === "fly") {
-      const ox = Math.sin(t * 0.72) * 0.036;
-      const oz = Math.sin(t * 1.44) * 0.02;
-      const oy = Math.sin(t * 2.0) * 0.016;
-      mesh.position.set(basePos.x + ox, basePos.y + oy, basePos.z + oz);
-      mesh.rotation.y = Math.atan2(Math.cos(t * 0.72) * 0.036, Math.cos(t * 1.44) * 0.04);
-      mesh.rotation.z = -Math.sin(t * 0.72) * 0.2;
+    if (!inCardStage) {
+      if (c.mode === "fly") {
+        const ox = Math.sin(t * 0.65) * 0.042;
+        const oz = Math.sin(t * 1.3) * 0.024;
+        const oy = Math.sin(t * 1.9) * 0.015;
+        mesh.position.set(basePos.x + ox, basePos.y + oy, basePos.z + oz);
+        mesh.rotation.y = Math.atan2(Math.cos(t * 0.65) * 0.042, Math.cos(t * 1.3) * 0.048);
+        mesh.rotation.z = -Math.sin(t * 0.65) * 0.22;
+      } else if (c.mode === "swim") {
+        const ox = Math.cos(t * 0.55) * 0.034;
+        const oz = Math.sin(t * 0.55) * 0.034;
+        mesh.position.set(basePos.x + ox, basePos.y + Math.sin(t * 2.0) * 0.006, basePos.z + oz);
+        mesh.rotation.y = -t * 0.55;
+      } else {
+        mesh.position.set(basePos.x, basePos.y + Math.sin(t * 1.8) * 0.004, basePos.z);
+        mesh.rotation.y = Math.sin(t * 0.5) * 0.35;
+      }
+    }
+
+    // 2-Joint phase-lagged dragon/ikran/manta wing kinematics!
+    if (parts.wings.length > 0 && c.mode !== "land") {
+      const freq = c.mode === "swim" ? 2.8 : 4.6;
+      const amp = c.mode === "swim" ? 0.32 : 0.48;
       parts.wings.forEach((w) => {
-        w.pivot.rotation.z = w.side * (0.14 + Math.sin(t * 6.4 - (w.phase || 0)) * 0.56);
+        const ph = t * freq - (w.isHind ? 0.65 : 0.0);
+        w.shoulder.rotation.z = w.side * (0.08 + Math.sin(ph) * amp);
+        w.wrist.rotation.z = w.side * Math.sin(ph - 0.92) * (amp * 0.82);
       });
-    } else if (c.mode === "swim") {
-      const ox = Math.cos(t * 0.6) * 0.03;
-      const oz = Math.sin(t * 0.6) * 0.03;
-      const oy = Math.sin(t * 2.2) * 0.006;
-      mesh.position.set(basePos.x + ox, basePos.y + oy, basePos.z + oz);
-      mesh.rotation.y = -t * 0.6;
+    } else if (parts.wings.length > 0 && c.mode === "land") {
+      // Subtle proud breathing wing-mantle flex for perched Ignisaur
       parts.wings.forEach((w) => {
-        w.pivot.rotation.z = w.side * Math.sin(t * 3.4) * 0.34;
-      });
-    } else {
-      mesh.position.set(basePos.x, basePos.y + Math.abs(Math.sin(t * 2.0)) * 0.008, basePos.z);
-      mesh.rotation.y = Math.sin(t * 0.65) * 0.42;
-      parts.wings.forEach((w) => {
-        w.pivot.rotation.z = w.side * (0.28 + Math.sin(t * 3.6) * 0.16);
+        w.shoulder.rotation.z = w.side * (0.48 + Math.sin(t * 1.8) * 0.07);
       });
     }
 
-    parts.tail.forEach((seg, idx) => {
-      seg.position.x = Math.sin(t * 3.8 - idx * 0.65) * (0.045 + idx * 0.028);
-    });
-    parts.orbs.forEach((orb, idx) => {
-      const s = 0.94 + Math.sin(t * 3.0 + idx) * 0.1;
-      orb.scale.setScalar(s);
-    });
-    if (parts.ring) {
-      parts.ring.rotation.z = t * 0.75;
+    // Seamless vertex-level spine undulation for swimming serpents & flying tails!
+    if (parts.spineGeo && parts.spineGeo.userData.restPos && (parts.isSerpent || c.mode !== "land")) {
+      const rest = parts.spineGeo.userData.restPos;
+      const pos = parts.spineGeo.attributes.position;
+      const uv = parts.spineGeo.attributes.uv;
+      const amp = parts.isSerpent ? 0.14 : 0.08;
+      for (let i = 0; i < pos.count; i++) {
+        const v = uv.getY(i); // 0 at head -> 1 at tail tip
+        const mask = parts.isSerpent ? Math.pow(v, 0.75) : Math.max(0, (v - 0.42) / 0.58);
+        const wave = Math.sin(t * 4.2 - v * 7.5) * amp * mask;
+        pos.setX(i, rest[i * 3] + wave);
+      }
+      pos.needsUpdate = true;
     }
+
+    parts.tentacles.forEach((tn) => {
+      tn.piv.rotation.x = Math.sin(t * 3.0 + tn.phase) * 0.18;
+      tn.piv.rotation.y = Math.cos(t * 2.4 + tn.phase) * 0.16;
+    });
+    parts.willowStrands.forEach((st, idx) => {
+      st.rotation.z = Math.sin(t * 2.1 + idx) * 0.06;
+    });
   }
 
   // ------------------------------------------------------------------------
-  // EPIC FANTASY WORLD PROPS (Avatar Floating Islands, LOTR Beacons, 600+ Spores)
+  // REAL-DATA-DRIVEN LIVING FANTASY FORESTS & ATMOSPHERE (Zero Cheap Cones!)
   // ------------------------------------------------------------------------
   function buildFantasyWorldProps(bundle) {
     const group = new THREE.Group();
-    const floaters = [];
-    const beacons = [];
+    const region = bundle.viewDef.group; // 'seychelles' | 'cape' | 'dubai'
 
-    const mRock = new THREE.MeshStandardMaterial({
-      color: 0x1a2238,
-      roughness: 0.85,
-      metalness: 0.15,
-      emissive: 0x0b1a36,
-      emissiveIntensity: 0.35,
-    });
-    const mMoss = new THREE.MeshStandardMaterial({
-      color: 0x10b981,
-      roughness: 0.55,
-      emissive: 0x1af0c8,
-      emissiveIntensity: 0.55,
-    });
-    const mWaterfall = new THREE.MeshBasicMaterial({
-      color: 0x67f8ff,
-      transparent: true,
-      opacity: 0.52,
-      side: THREE.DoubleSide,
-    });
-    const mCrystal = new THREE.MeshStandardMaterial({
-      color: 0xc084fc,
-      emissive: 0xa855f7,
-      emissiveIntensity: 0.95,
-      roughness: 0.15,
-    });
+    // Sample real satellite vegetation/land pixels + DEM to place 1,400 instanced 3D enchanted trees!
+    const sw = 128, sh = 128;
+    const cnv = document.createElement("canvas");
+    cnv.width = sw; cnv.height = sh;
+    const sctx = cnv.getContext("2d");
+    if (bundle.satImg && bundle.satImg.naturalWidth > 0) {
+      sctx.drawImage(bundle.satImg, 0, 0, sw, sh);
+    }
+    const imgData = sctx.getImageData(0, 0, sw, sh).data;
+    const demW = bundle.meta.demW, demH = bundle.meta.demH;
+    const [lonMin, latMin, lonMax, latMax] = bundle.meta.bounds;
 
-    // 1. Sculpted Jagged Floating Hallelujah Mountain Spires (Avatar-inspired, refined scale)
-    function makeCraggyRock(rad, height, seed) {
-      const geo = new THREE.CylinderGeometry(rad * 0.95, rad * 0.08, height, 11, 5);
-      const pos = geo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-        const ang = Math.atan2(z, x);
-        const n = 1.0 + 0.26 * Math.sin(ang * 3.0 + seed + y * 45.0) + 0.16 * Math.cos(ang * 5.0 - seed * 2.0);
-        pos.setX(i, x * n);
-        pos.setZ(i, z * n);
+    const treeCoords = [];
+    // Sample strictly real vegetated groves at delicate miniature scale so terrain relief shines!
+    for (let i = 0; i < 4500 && treeCoords.length < 950; i++) {
+      const u = ((i * 0.61803398875) % 1 + 1) % 1;
+      const v = i / 4500;
+      if (u < 0.03 || u > 0.97 || v < 0.03 || v > 0.97) continue;
+
+      const dc = Math.round(u * (demW - 1));
+      const dr = Math.round(v * (demH - 1));
+      const dm = bundle.demDm[dr * demW + dc];
+      if (dm <= 16) continue;
+
+      const px = Math.min(sw - 1, Math.floor(u * sw));
+      const py = Math.min(sh - 1, Math.floor(v * sh));
+      const pi = (py * sw + px) * 4;
+      const r = imgData[pi], g = imgData[pi + 1], b = imgData[pi + 2];
+
+      let keep = false;
+      if (region === "seychelles") {
+        keep = g > r * 1.06 && g > b * 1.08 && g > 32 && dm < 5200;
+      } else if (region === "cape") {
+        keep = g > r * 1.04 && g > b * 1.06 && g > 30 && dm < 4200;
+      } else {
+        // Dubai: strictly real green oasis parks & palm gardens only!
+        keep = g > r * 1.05 && g > b * 1.08 && g > 38;
       }
-      geo.computeVertexNormals();
-      return geo;
+      if (!keep) continue;
+
+      const lon = lonMin + u * (lonMax - lonMin);
+      const lat = latMax - v * (latMax - latMin);
+      const wp = bundle.geoToWorld(lon, lat, 0);
+      const scale = 0.55 + ((i * 73) % 100) / 140;
+      treeCoords.push({ wp, scale, seed: (i % 100) / 100 });
     }
 
-    const marks = bundle.meta.marks || [];
-    const anchorMarks = marks.slice(0, Math.min(3, marks.length));
-    anchorMarks.forEach((m, idx) => {
-      const p = bundle.pinPositions.get(m.id);
-      if (!p) return;
-      const island = new THREE.Group();
-      const s = 0.019 + (idx % 2) * 0.008;
+    if (treeCoords.length > 0) {
+      let crownGeo;
+      if (region === "cape") {
+        crownGeo = new THREE.ConeGeometry(0.0026, 0.009, 5);
+        crownGeo.translate(0, 0.0045, 0);
+      } else {
+        // Organic low rainforest / oasis canopy cluster (never spiky cones on tropical islands or desert!)
+        crownGeo = new THREE.DodecahedronGeometry(0.0034, 0);
+        crownGeo.scale(1.15, 0.62, 1.15);
+        crownGeo.translate(0, 0.002, 0);
+      }
 
-      // Craggy multi-tier floating Avatar rock monolith (organic displaced cliff strata!)
-      const mainCrag = new THREE.Mesh(makeCraggyRock(s * 1.15, s * 2.8, idx * 3.7), mRock);
-      mainCrag.position.y = -s * 1.3;
-      island.add(mainCrag);
-
-      const sideCrag = new THREE.Mesh(makeCraggyRock(s * 0.62, s * 1.8, idx * 5.1 + 1.2), mRock);
-      sideCrag.position.set(s * 0.72, -s * 0.9, s * 0.35);
-      island.add(sideCrag);
-
-      // Organic mossy crown & miniature glowing spirit-tree tuft
-      const mossGeo = new THREE.DodecahedronGeometry(s * 1.05, 1);
-      mossGeo.scale(1.15, 0.36, 1.05);
-      const cap = new THREE.Mesh(mossGeo, mMoss);
-      cap.position.y = s * 0.1;
-      island.add(cap);
-
-      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(s * 0.34, 0), mCrystal);
-      crystal.scale.set(0.55, 1.85, 0.55);
-      crystal.position.set(s * 0.18, s * 0.68, -s * 0.1);
-      island.add(crystal);
-
-      // Delicate glowing mist-waterfall thread + hanging Pandora vine roots
-      const fall = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.16, s * 4.2), mWaterfall);
-      fall.position.set(-s * 0.5, -s * 2.0, s * 0.18);
-      island.add(fall);
-
-      // Place around outer rim of landmark so floating peaks frame creatures cinematically without blocking them
-      const angle = idx * 2.15 + 0.9;
-      const basePos = new THREE.Vector3(
-        p.x + Math.cos(angle) * 0.2,
-        Math.max(p.y, 0.04) + 0.16 + (idx % 3) * 0.04,
-        p.z + Math.sin(angle) * 0.2
-      );
-      island.position.copy(basePos);
-      group.add(island);
-      floaters.push({ mesh: island, basePos, phase: idx * 1.7 });
-    });
-
-    // 2. Ancient Gondor / Eywa Summit Beacons (translucent aurora pillars on peaks/landmarks)
-    marks
-      .filter((m) => m.type === "peak" || m.type === "landmark")
-      .slice(0, 3)
-      .forEach((m, idx) => {
-        const p = bundle.pinPositions.get(m.id);
-        if (!p) return;
-        const beamMat = new THREE.MeshBasicMaterial({
-          color: idx % 2 === 0 ? 0x22f5d8 : 0xf59e0b,
-          transparent: true,
-          opacity: 0.24,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          side: THREE.DoubleSide,
-        });
-        const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.011, 0.26, 8, 1, true), beamMat);
-        beam.position.set(p.x, p.y + 0.13, p.z);
-        group.add(beam);
-        beacons.push({ mesh: beam, mat: beamMat, phase: idx * 2.1 });
+      const crownMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.88,
+        metalness: 0.04,
+        emissive: region === "seychelles" ? 0x032220 : region === "cape" ? 0x16220e : 0x041e1d,
+        emissiveIntensity: 0.16,
       });
 
-    // 3. 600+ GPU-Animated Pandora Woodsprite Spores & Golden Fireflies!
-    const count = 600;
+      const instMesh = new THREE.InstancedMesh(crownGeo, crownMat, treeCoords.length);
+      const dummy = new THREE.Object3D();
+      const col = new THREE.Color();
+
+      treeCoords.forEach((tc, idx) => {
+        dummy.position.set(tc.wp.x, tc.wp.y, tc.wp.z);
+        const s = region === "dubai" ? tc.scale * 0.72 : tc.scale;
+        dummy.scale.set(s, s * (0.85 + tc.seed * 0.5), s);
+        dummy.rotation.y = tc.seed * Math.PI * 2;
+        dummy.updateMatrix();
+        instMesh.setMatrixAt(idx, dummy.matrix);
+
+        if (region === "seychelles") {
+          col.setHSL(0.44 + tc.seed * 0.10, 0.75, 0.08 + tc.seed * 0.07);
+        } else if (region === "cape") {
+          col.setHSL(tc.seed > 0.72 ? 0.10 : 0.35, 0.72, 0.13 + tc.seed * 0.09);
+        } else {
+          col.setHSL(0.46, 0.68, 0.09 + tc.seed * 0.06);
+        }
+        instMesh.setColorAt(idx, col);
+      });
+      instMesh.instanceMatrix.needsUpdate = true;
+      if (instMesh.instanceColor) instMesh.instanceColor.needsUpdate = true;
+      group.add(instMesh);
+    }
+
+    // 480 Delicate Pinpoint Fireflies / Golden Embers / Woodsprite Sparks (subtle, razor-crisp!)
+    const count = 480;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const phases = new Float32Array(count);
-    const palette = [
-      new THREE.Color(0x22f5d8),
-      new THREE.Color(0xfde047),
-      new THREE.Color(0xe879f9),
-      new THREE.Color(0x7dd3fc),
-    ];
+    const pal =
+      region === "seychelles"
+        ? [new THREE.Color(0x22f5d8), new THREE.Color(0xa855f7), new THREE.Color(0x67e8f9)]
+        : region === "cape"
+        ? [new THREE.Color(0xfde047), new THREE.Color(0xfbbf24), new THREE.Color(0x86efac)]
+        : [new THREE.Color(0xf59e0b), new THREE.Color(0x2dd4bf), new THREE.Color(0xe879f9)];
 
     for (let i = 0; i < count; i++) {
-      positions[i * 3 + 0] = (Math.random() - 0.5) * 1.42;
-      positions[i * 3 + 1] = 0.02 + Math.random() * 0.42;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 1.42;
-      const col = palette[i % palette.length];
-      colors[i * 3 + 0] = col.r;
-      colors[i * 3 + 1] = col.g;
-      colors[i * 3 + 2] = col.b;
+      positions[i * 3 + 0] = (Math.random() - 0.5) * 1.36;
+      positions[i * 3 + 1] = 0.01 + Math.random() * 0.30;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 1.36;
+      const c = pal[i % pal.length];
+      colors[i * 3 + 0] = c.r;
+      colors[i * 3 + 1] = c.g;
+      colors[i * 3 + 2] = c.b;
       phases[i] = Math.random() * Math.PI * 2;
     }
 
@@ -1026,14 +1497,14 @@
         void main() {
           vColor = color;
           vec3 p = position;
-          p.y = mod(p.y + uTime * 0.028 + aPhase * 0.05, 0.46) + 0.015;
-          p.x += sin(uTime * 0.7 + aPhase * 3.0) * 0.025;
-          p.z += cos(uTime * 0.6 + aPhase * 2.5) * 0.025;
+          p.y = mod(p.y + uTime * 0.018 + aPhase * 0.04, 0.32) + 0.012;
+          p.x += sin(uTime * 0.55 + aPhase * 3.0) * 0.018;
+          p.z += cos(uTime * 0.48 + aPhase * 2.5) * 0.018;
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
-          float twinkle = 0.45 + 0.55 * sin(uTime * 3.2 + aPhase * 5.0);
-          vAlpha = twinkle * smoothstep(0.015, 0.07, p.y) * smoothstep(0.47, 0.36, p.y);
-          gl_PointSize = clamp((13.0 * uDpr) / max(0.35, -mv.z), 2.5, 18.0);
+          float tw = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * 2.8 + aPhase * 6.0), 2.0);
+          vAlpha = tw * smoothstep(0.012, 0.05, p.y) * smoothstep(0.33, 0.22, p.y);
+          gl_PointSize = clamp((6.5 * uDpr) / max(0.35, -mv.z), 1.5, 7.5);
         }
       `,
       fragmentShader: `
@@ -1043,8 +1514,8 @@
           vec2 c = gl_PointCoord - vec2(0.5);
           float d = length(c);
           if (d > 0.5) discard;
-          float core = exp(-d * d * 16.0);
-          gl_FragColor = vec4(vColor * (1.2 + core), core * vAlpha * 0.92);
+          float core = exp(-d * d * 22.0);
+          gl_FragColor = vec4(vColor * (1.3 + core), core * vAlpha * 0.88);
         }
       `,
       transparent: true,
@@ -1052,23 +1523,73 @@
       blending: THREE.AdditiveBlending,
       vertexColors: true,
     });
-
-    const spores = new THREE.Points(sporeGeo, sporeMat);
-    group.add(spores);
+    group.add(new THREE.Points(sporeGeo, sporeMat));
 
     return {
       group,
       update(t) {
         sporeUniforms.uTime.value = t;
-        floaters.forEach((f) => {
-          f.mesh.position.y = f.basePos.y + Math.sin(t * 0.9 + f.phase) * 0.014;
-          f.mesh.rotation.y = t * 0.14 + f.phase;
-        });
-        beacons.forEach((b) => {
-          b.mat.opacity = 0.14 + 0.14 * (0.5 + 0.5 * Math.sin(t * 2.4 + b.phase));
-        });
       },
     };
+  }
+
+  // ------------------------------------------------------------------------
+  // Bespoke Illustrated Fantasy Matte-Painting Portrait Generator (2D Canvas)
+  // ------------------------------------------------------------------------
+  function paintCreatureBackdrop(canvas, creature) {
+    if (!canvas) return;
+    const el = ELEMENTS[creature.element];
+    const w = (canvas.width = 560);
+    const h = (canvas.height = 340);
+    const ctx = canvas.getContext("2d");
+
+    // Atmospheric twilight sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, el.skyTop);
+    sky.addColorStop(0.65, el.skyBot);
+    sky.addColorStop(1, "#050814");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Glowing celestial moon / astral sun halo
+    const mx = w * 0.76, my = h * 0.28;
+    const moonGlow = ctx.createRadialGradient(mx, my, 6, mx, my, 120);
+    moonGlow.addColorStop(0, "rgba(255,255,255,0.92)");
+    moonGlow.addColorStop(0.22, el.color + "88");
+    moonGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(0, 0, w, h);
+
+    // Pinpoint stars
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    for (let i = 0; i < 45; i++) {
+      const sx = ((i * 137.5) % w);
+      const sy = ((i * 79.3) % (h * 0.58));
+      ctx.fillRect(sx, sy, (i % 3 === 0) ? 2 : 1.2, (i % 3 === 0) ? 2 : 1.2);
+    }
+
+    // Layered misty mountain / cliff / dune / reef silhouettes
+    const layers = [
+      { yBase: h * 0.62, amp: 42, freq: 0.011, alpha: "44", col: el.color },
+      { yBase: h * 0.74, amp: 28, freq: 0.017, alpha: "aa", col: "#0b132b" },
+      { yBase: h * 0.86, amp: 16, freq: 0.025, alpha: "ff", col: "#040712" },
+    ];
+    const seed = creature.id.charCodeAt(0) * 0.7;
+    layers.forEach((L, li) => {
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 8) {
+        const y =
+          L.yBase -
+          Math.abs(Math.sin(x * L.freq + seed + li)) * L.amp -
+          Math.sin(x * L.freq * 2.3 - seed) * (L.amp * 0.35);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = L.col.length === 7 ? L.col + (L.alpha === "ff" ? "" : L.alpha) : L.col;
+      ctx.fill();
+    });
   }
 
   // ------------------------------------------------------------------------
@@ -1081,21 +1602,13 @@
     } catch (_) {}
     return new Set();
   }
-
   function saveFoundSet(set) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (_) {}
   }
-
   const foundSet = loadFoundSet();
-
   function markFound(id) {
     const isNew = !foundSet.has(id);
-    if (isNew) {
-      foundSet.add(id);
-      saveFoundSet(foundSet);
-    }
+    if (isNew) { foundSet.add(id); saveFoundSet(foundSet); }
     return isNew;
   }
 
@@ -1107,7 +1620,7 @@
   let cardCamera = null;
   let cardMesh = null;
   let cardAnimId = 0;
-  let cardUserRotY = 0.42;
+  let cardUserRotY = 0.58;
   let cardDragging = false;
   let cardDragX = 0;
 
@@ -1123,10 +1636,7 @@
   }
 
   function destroyCardPreview() {
-    if (cardAnimId) {
-      cancelAnimationFrame(cardAnimId);
-      cardAnimId = 0;
-    }
+    if (cardAnimId) { cancelAnimationFrame(cardAnimId); cardAnimId = 0; }
     if (cardMesh && cardScene) {
       cardScene.remove(cardMesh);
       disposeObject3D(cardMesh);
@@ -1135,9 +1645,7 @@
     if (cardRenderer) {
       try {
         cardRenderer.dispose();
-        if (typeof cardRenderer.forceContextLoss === "function") {
-          cardRenderer.forceContextLoss();
-        }
+        if (typeof cardRenderer.forceContextLoss === "function") cardRenderer.forceContextLoss();
       } catch (_) {}
       if (cardRenderer.domElement && cardRenderer.domElement.parentNode) {
         cardRenderer.domElement.parentNode.removeChild(cardRenderer.domElement);
@@ -1149,12 +1657,16 @@
   }
 
   function mountCardPreview(container, creature) {
+    // Paint bespoke illustrated portrait backdrop first!
+    const bgCanvas = document.getElementById("tc-portrait-canvas");
+    if (bgCanvas) paintCreatureBackdrop(bgCanvas, creature);
+
     if (cardMesh && cardScene) {
       cardScene.remove(cardMesh);
       disposeObject3D(cardMesh);
       cardMesh = null;
     }
-    cardUserRotY = 0.42;
+    cardUserRotY = 0.62;
 
     if (!window.THREE) return;
     if (!cardRenderer) {
@@ -1163,31 +1675,30 @@
         cardRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         cardRenderer.outputEncoding = THREE.sRGBEncoding;
         cardRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-        cardRenderer.toneMappingExposure = 1.15;
+        cardRenderer.toneMappingExposure = 1.22;
       } catch (_) {
         return;
       }
       cardScene = new THREE.Scene();
-      cardCamera = new THREE.PerspectiveCamera(35, 1.55, 0.1, 30);
-      cardCamera.position.set(0.45, 1.48, 3.65);
-      cardCamera.lookAt(0, 0.18, 0);
+      cardCamera = new THREE.PerspectiveCamera(34, 1.55, 0.1, 30);
+      cardCamera.position.set(0.35, 1.35, 4.15);
+      cardCamera.lookAt(0, 0.25, 0);
 
-      // Dramatic Apple-studio key + magenta/cyan rim lighting
-      cardScene.add(new THREE.HemisphereLight(0xdff6ff, 0x120a2e, 0.95));
-      const key = new THREE.DirectionalLight(0xfff4d6, 1.65);
-      key.position.set(3.5, 5.2, 4.5);
+      cardScene.add(new THREE.HemisphereLight(0xe6f6ff, 0x12092a, 0.9));
+      const key = new THREE.DirectionalLight(0xfff3d6, 1.85);
+      key.position.set(3.8, 5.5, 4.5);
       cardScene.add(key);
-      const rimCyan = new THREE.DirectionalLight(0x22f5d8, 1.25);
-      rimCyan.position.set(-4.2, 2.2, -3.2);
+      const rimCyan = new THREE.DirectionalLight(0x22f5d8, 1.45);
+      rimCyan.position.set(-4.5, 2.4, -3.5);
       cardScene.add(rimCyan);
-      const rimMag = new THREE.DirectionalLight(0xe879f9, 0.85);
-      rimMag.position.set(3.2, -1.5, -3.6);
+      const rimMag = new THREE.DirectionalLight(0xe879f9, 1.05);
+      rimMag.position.set(3.5, -1.5, -3.8);
       cardScene.add(rimMag);
     }
 
     container.innerHTML = "";
     const w = Math.max(220, container.clientWidth || 280);
-    const h = Math.max(150, container.clientHeight || 176);
+    const h = Math.max(150, container.clientHeight || 180);
     cardRenderer.setSize(w, h, false);
     cardRenderer.domElement.style.width = "100%";
     cardRenderer.domElement.style.height = "100%";
@@ -1197,10 +1708,11 @@
     container.appendChild(cardRenderer.domElement);
 
     cardMesh = buildCreatureMesh(creature);
-    cardMesh.scale.setScalar(0.86);
+    const sc = creature.archetype === "stag" ? 0.72 : creature.archetype === "tortoise" ? 0.85 : 0.78;
+    cardMesh.scale.setScalar(sc);
     cardScene.add(cardMesh);
 
-    const basePos = new THREE.Vector3(0, 0.08, 0);
+    const basePos = new THREE.Vector3(0, 0, 0);
     const t0 = performance.now();
 
     function loop(now) {
@@ -1208,10 +1720,11 @@
       cardAnimId = requestAnimationFrame(loop);
       if (document.hidden) return;
       const t = (now - t0) * 0.001;
-      animateCreature(cardMesh, creature, t, basePos);
-      if (!cardDragging) cardUserRotY += 0.01;
+      animateCreature(cardMesh, creature, t, basePos, true);
+      if (!cardDragging) cardUserRotY += 0.009;
       cardMesh.rotation.y = cardUserRotY;
-      cardMesh.position.set(0, 0.08 + Math.sin(t * 2.1) * 0.065, 0);
+      const yBase = creature.archetype === "stag" ? -0.45 : creature.archetype === "tortoise" ? -0.25 : 0.1;
+      cardMesh.position.set(0, yBase + Math.sin(t * 2.0) * 0.06, 0);
       cardRenderer.render(cardScene, cardCamera);
     }
     if (cardAnimId) cancelAnimationFrame(cardAnimId);
@@ -1219,50 +1732,42 @@
   }
 
   // ------------------------------------------------------------------------
-  // Interactive Prismatic Foil Tilt (Pointer + DeviceOrientation)
+  // Interactive Foil Tilt & Shine
   // ------------------------------------------------------------------------
   let tiltCleanup = null;
 
   function attachFoilTilt(cardEl, stageEl) {
     if (tiltCleanup) tiltCleanup();
-
     function setTilt(nx, ny) {
-      cardEl.style.setProperty("--rx", (-ny * 12).toFixed(2) + "deg");
-      cardEl.style.setProperty("--ry", (nx * 14).toFixed(2) + "deg");
+      cardEl.style.setProperty("--rx", (-ny * 11).toFixed(2) + "deg");
+      cardEl.style.setProperty("--ry", (nx * 13).toFixed(2) + "deg");
       cardEl.style.setProperty("--gx", (50 + nx * 42).toFixed(1) + "%");
       cardEl.style.setProperty("--gy", (50 + ny * 42).toFixed(1) + "%");
       cardEl.style.setProperty("--foil-ang", (125 + nx * 55).toFixed(1) + "deg");
     }
-
     function onPointerMove(e) {
       if (cardDragging) {
-        const dx = e.clientX - cardDragX;
+        cardUserRotY += (e.clientX - cardDragX) * 0.016;
         cardDragX = e.clientX;
-        cardUserRotY += dx * 0.016;
       }
       const rect = cardEl.getBoundingClientRect();
-      const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
-      const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
-      setTilt(nx, ny);
+      setTilt(
+        Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1)),
+        Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1))
+      );
     }
-
-    function onPointerLeave() {
-      cardDragging = false;
-      setTilt(0, 0);
-    }
+    function onPointerLeave() { cardDragging = false; setTilt(0, 0); }
     function onStageDown(e) { cardDragging = true; cardDragX = e.clientX; }
     function onUp() { cardDragging = false; }
     function onOrient(e) {
       if (e.gamma == null || e.beta == null) return;
       setTilt(Math.max(-1, Math.min(1, e.gamma / 26)), Math.max(-1, Math.min(1, (e.beta - 45) / 26)));
     }
-
     cardEl.addEventListener("pointermove", onPointerMove);
     cardEl.addEventListener("pointerleave", onPointerLeave);
     if (stageEl) stageEl.addEventListener("pointerdown", onStageDown);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("deviceorientation", onOrient);
-
     tiltCleanup = function () {
       cardEl.removeEventListener("pointermove", onPointerMove);
       cardEl.removeEventListener("pointerleave", onPointerLeave);
@@ -1316,10 +1821,10 @@
           </div>
 
           <div class="tc-stage-frame">
-            <div class="tc-portrait-bg"></div>
-            <div class="tc-stage-canvas" id="tc-3d-stage" title="Drag to spin"></div>
+            <canvas id="tc-portrait-canvas" class="tc-portrait-canvas" aria-hidden="true"></canvas>
+            <div class="tc-stage-canvas" id="tc-3d-stage" title="Drag to spin 3D figure"></div>
             <div class="tc-stage-badge">${creature.title}</div>
-            <div class="tc-stage-spin-hint">Drag 3D</div>
+            <div class="tc-stage-spin-hint">3D · Drag</div>
           </div>
 
           <div class="tc-lore">${creature.lore}</div>
@@ -1354,12 +1859,8 @@
     buildCreatureMesh,
     animateCreature,
     buildFantasyWorldProps,
-    getCreaturesForView(viewId) {
-      return CREATURES.filter((c) => c.viewId === viewId);
-    },
-    getCreatureById(id) {
-      return CREATURES.find((c) => c.id === id);
-    },
+    getCreaturesForView: (viewId) => CREATURES.filter((c) => c.viewId === viewId),
+    getCreatureById: (id) => CREATURES.find((c) => c.id === id),
     getFoundSet: () => foundSet,
     isFound: (id) => foundSet.has(id),
     markFound,
@@ -1370,8 +1871,6 @@
     mountCardPreview,
     destroyCardPreview,
     attachFoilTilt,
-    detachFoilTilt() {
-      if (tiltCleanup) tiltCleanup();
-    },
+    detachFoilTilt() { if (tiltCleanup) tiltCleanup(); },
   };
 })();

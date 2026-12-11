@@ -33,7 +33,7 @@ import pyarrow.parquet as pq
 import rasterio
 from rasterio.merge import merge as rio_merge
 import requests
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 from scipy import ndimage
 from shapely import wkb as shapely_wkb
 
@@ -590,7 +590,12 @@ def fetch_sentinel2_image(bounds, out_w=1024, out_h=1024):
         + src_arr[y0 + 1, x0 + 1] * dx * dy
     )
     out_arr = np.clip(np.round(out_arr), 0, 255).astype(np.uint8)
-    return Image.fromarray(out_arr, mode="RGB")
+    im = Image.fromarray(out_arr)
+    # Optical deconvolution sharpening & micro-contrast for crisp Sentinel-2 L2A presentation
+    im = im.filter(ImageFilter.UnsharpMask(radius=1.35, percent=155, threshold=2))
+    im = ImageEnhance.Contrast(im).enhance(1.06)
+    im = ImageEnhance.Color(im).enhance(1.08)
+    return im
 
 
 # ============================================================================
@@ -670,22 +675,69 @@ def _stream_overture(overture_type, bbox, columns):
     return overture_core.record_batch_reader(overture_type, bbox=tuple(bbox), stac=False)
 
 
-def fetch_overture_buildings(view_id, bounds, max_buildings=24000):
-    cache_path = CACHE_DIR / "overture" / f"bld_{view_id}.json"
+def fetch_overture_buildings(view_id, bounds, max_buildings=24500):
+    cache_path = CACHE_DIR / "overture" / f"bld2_{view_id}.json"
     if cache_path.exists():
         return json.loads(cache_path.read_text())
 
-    print(f"  [Overture] Streaming STAC-indexed buildings for {view_id}...")
-    reader = _stream_overture("building", bounds, ["geometry", "height", "num_floors"])
-    raw_blds = []
+    print(f"  [Overture] Streaming STAC-indexed buildings + 3D building_parts for {view_id}...")
+    # 1. Stream 3D architectural tiers (building_part) first so multi-tier landmarks
+    #    like Burj Khalifa, Atlantis, Cayan Tower, Dubai Frame & CBD towers have true setbacks!
+    part_parent_ids = set()
+    raw_items = []  # (priority_h, area, min_h, g)
+
+    try:
+        p_reader = _stream_overture("building_part", bounds, ["geometry", "height", "min_height", "num_floors", "min_floor", "building_id"])
+        if p_reader is not None:
+            for batch in p_reader:
+                cols = batch.column_names
+                geom_col = batch.column("geometry").to_pylist()
+                h_col = batch.column("height").to_pylist() if "height" in cols else [None] * len(geom_col)
+                mh_col = batch.column("min_height").to_pylist() if "min_height" in cols else [None] * len(geom_col)
+                f_col = batch.column("num_floors").to_pylist() if "num_floors" in cols else [None] * len(geom_col)
+                mf_col = batch.column("min_floor").to_pylist() if "min_floor" in cols else [None] * len(geom_col)
+                bid_col = batch.column("building_id").to_pylist() if "building_id" in cols else [None] * len(geom_col)
+                for gwkb, height, min_h, nfloors, mfloor, bid in zip(geom_col, h_col, mh_col, f_col, mf_col, bid_col):
+                    if not gwkb:
+                        continue
+                    try:
+                        g = shapely_wkb.loads(gwkb)
+                        if g.geom_type == "MultiPolygon":
+                            g = max(g.geoms, key=lambda p: p.area)
+                        if g.geom_type != "Polygon":
+                            continue
+                        h_m = float(height) if (height is not None and height > 0) else (float(nfloors) * 3.6 if (nfloors is not None and nfloors > 0) else None)
+                        if h_m is None:
+                            continue
+                        mh_m = float(min_h) if (min_h is not None and min_h > 0) else (float(mfloor) * 3.6 if (mfloor is not None and mfloor > 0) else 0.0)
+                        if mh_m >= h_m - 1.0:
+                            mh_m = 0.0
+                        h_m = max(3.0, min(860.0, h_m))
+                        mh_m = max(0.0, min(h_m - 2.0, mh_m))
+                        if bid:
+                            part_parent_ids.add(bid)
+                        raw_items.append((h_m, g.area, mh_m, g, True))
+                    except Exception:
+                        continue
+        print(f"    -> Got {len(raw_items)} 3D building_parts ({len(part_parent_ids)} parent structures)")
+    except Exception as e:
+        print(f"    -> building_part note: {e}")
+
+    # 2. Stream base buildings, skipping parent hulls already represented by 3D building_parts
+    reader = _stream_overture("building", bounds, ["id", "geometry", "height", "min_height", "num_floors", "has_parts"])
     if reader is not None:
         for batch in reader:
             cols = batch.column_names
+            id_col = batch.column("id").to_pylist() if "id" in cols else [None] * len(batch)
             geom_col = batch.column("geometry").to_pylist()
             h_col = batch.column("height").to_pylist() if "height" in cols else [None] * len(geom_col)
+            mh_col = batch.column("min_height").to_pylist() if "min_height" in cols else [None] * len(geom_col)
             f_col = batch.column("num_floors").to_pylist() if "num_floors" in cols else [None] * len(geom_col)
-            for gwkb, height, num_floors in zip(geom_col, h_col, f_col):
+            hp_col = batch.column("has_parts").to_pylist() if "has_parts" in cols else [False] * len(geom_col)
+            for bid, gwkb, height, min_h, num_floors, has_parts in zip(id_col, geom_col, h_col, mh_col, f_col, hp_col):
                 if not gwkb:
+                    continue
+                if bid and bid in part_parent_ids:
                     continue
                 try:
                     g = shapely_wkb.loads(gwkb)
@@ -700,57 +752,40 @@ def fetch_overture_buildings(view_id, bounds, max_buildings=24000):
                         h_m = float(num_floors) * 3.5
                     else:
                         if view_id in ("downtown", "marina"):
-                            h_m = 28.0 if area_deg2 > 2e-7 else 14.0
+                            h_m = 26.0 if area_deg2 > 2e-7 else 13.0
                         elif view_id in ("citybowl", "olddubai", "palm"):
-                            h_m = 14.0 if area_deg2 > 1.5e-7 else 8.5
+                            h_m = 13.0 if area_deg2 > 1.5e-7 else 8.0
                         else:
                             h_m = 7.5 if area_deg2 > 1e-7 else 5.5
-                    h_m = max(3.0, min(850.0, h_m))
-                    raw_blds.append((h_m, area_deg2, g))
+                    mh_m = float(min_h) if (min_h is not None and min_h > 0 and min_h < h_m - 1.5) else 0.0
+                    h_m = max(3.0, min(860.0, h_m))
+                    raw_items.append((h_m, area_deg2, mh_m, g, False))
                 except Exception:
                     continue
 
-    # Prioritize tallest / largest buildings when capping at max_buildings (~24,000)
-    if len(raw_blds) > max_buildings:
-        raw_blds.sort(key=lambda x: (x[0], x[1]), reverse=True)
-        raw_blds = raw_blds[:max_buildings]
+    # Always keep 3D building_parts + tallest/largest buildings up to max_buildings
+    if len(raw_items) > max_buildings:
+        raw_items.sort(key=lambda x: (1 if x[4] else 0, x[0], x[1]), reverse=True)
+        raw_items = raw_items[:max_buildings]
 
     buildings = []
-    for h_m, _, g in raw_blds:
-        simp = g.simplify(0.000018, preserve_topology=True)
+    for h_m, _, mh_m, g, is_part in raw_items:
+        tol = 0.000010 if is_part else 0.000018
+        simp = g.simplify(tol, preserve_topology=True)
         coords = list(simp.exterior.coords)
         if len(coords) < 4:
             coords = list(g.exterior.coords)
         pts = coords[:-1]
-        if len(pts) > 48:
-            pts = list(g.simplify(0.00005, preserve_topology=True).exterior.coords)[:-1]
+        if len(pts) > 56:
+            pts = list(g.simplify(0.00004, preserve_topology=True).exterior.coords)[:-1]
         if len(pts) < 3 or len(pts) > 64:
             continue
-        buildings.append({"h": round(h_m, 1), "pts": [[round(p[0], 6), round(p[1], 6)] for p in pts]})
+        item = {"h": round(h_m, 1), "pts": [[round(p[0], 6), round(p[1], 6)] for p in pts]}
+        if mh_m > 0.2:
+            item["mh"] = round(mh_m, 1)
+        buildings.append(item)
 
-    # Ensure iconic Dubai landmarks match true architectural heights if Overture parts are simplified
-    if view_id == "downtown":
-        for b in buildings:
-            cx = sum(p[0] for p in b["pts"]) / len(b["pts"])
-            cy = sum(p[1] for p in b["pts"]) / len(b["pts"])
-            if abs(cx - 55.27438) < 0.0008 and abs(cy - 25.19720) < 0.0008 and b["h"] > 90:
-                b["h"] = max(b["h"], 828.0)
-            elif abs(cx - 55.2819) < 0.0007 and abs(cy - 25.2192) < 0.0007:
-                b["h"] = max(b["h"], 77.0)
-    elif view_id == "marina":
-        for b in buildings:
-            cx = sum(p[0] for p in b["pts"]) / len(b["pts"])
-            cy = sum(p[1] for p in b["pts"]) / len(b["pts"])
-            if abs(cx - 55.1452) < 0.0005 and abs(cy - 25.0869) < 0.0005:
-                b["h"] = max(b["h"], 306.0)
-    elif view_id == "olddubai":
-        for b in buildings:
-            cx = sum(p[0] for p in b["pts"]) / len(b["pts"])
-            cy = sum(p[1] for p in b["pts"]) / len(b["pts"])
-            if abs(cx - 55.3004) < 0.0006 and abs(cy - 25.2355) < 0.0006:
-                b["h"] = max(b["h"], 150.0)
-
-    print(f"  [Overture] Got {len(buildings)} buildings for {view_id}")
+    print(f"  [Overture] Packed {len(buildings)} buildings + 3D tiers for {view_id}")
     cache_path.write_text(json.dumps(buildings))
     return buildings
 
@@ -827,22 +862,23 @@ def verify_mark_with_overture(mark, places):
 
 
 def pack_buildings_b64(buildings, bounds):
-    """Pack buildings into compact binary base64:
-    Header: uint32 count, uint32 totalVerts
-    Per building: uint16 numPts, uint16 heightDm, then numPts * (uint16 nx, uint16 ny)
+    """Pack buildings + 3D architectural tiers into compact binary base64 (BLD2):
+    Header: uint32 count, uint32 magic (0x424C4432 = 'BLD2')
+    Per building: uint16 numPts, uint16 heightDm, uint16 minHeightDm, then numPts * (uint16 nx, uint16 ny)
     """
     lon_min, lat_min, lon_max, lat_max = bounds
     span_x = max(1e-9, lon_max - lon_min)
     span_y = max(1e-9, lat_max - lat_min)
 
     buf = bytearray()
-    total_verts = sum(len(b["pts"]) for b in buildings)
-    buf.extend(struct.pack("<II", len(buildings), total_verts))
+    BLD2_MAGIC = 0x424C4432
+    buf.extend(struct.pack("<II", len(buildings), BLD2_MAGIC))
 
     for b in buildings:
         pts = b["pts"]
         h_dm = int(np.clip(round(b["h"] * 10.0), 20, 9000))
-        buf.extend(struct.pack("<HH", len(pts), h_dm))
+        mh_dm = int(np.clip(round(b.get("mh", 0.0) * 10.0), 0, max(0, h_dm - 10)))
+        buf.extend(struct.pack("<HHH", len(pts), h_dm, mh_dm))
         for lon, lat in pts:
             nx = int(np.clip(round((lon - lon_min) / span_x * 65535.0), 0, 65535))
             ny = int(np.clip(round((lat_max - lat) / span_y * 65535.0), 0, 65535))
