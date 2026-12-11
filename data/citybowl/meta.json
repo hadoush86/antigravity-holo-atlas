@@ -7,11 +7,11 @@
     18.485,
     -33.89
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 1.7,
   "seaLevel": 0.0,
-  "maxElev": 1081.7,
+  "maxElev": 1081.1,
   "buildingCount": 24000,
   "marks": [
     {
@@ -57,7 +57,7 @@
       "lon": 18.42005,
       "lat": -33.9038,
       "verified": "Overture Places (23 m)",
-      "elev": 16
+      "elev": 17
     },
     {
       "id": "bo_kaap",
@@ -66,7 +66,7 @@
       "lon": 18.41504,
       "lat": -33.92148,
       "verified": "Overture Places (38 m)",
-      "elev": 42
+      "elev": 40
     },
     {
       "id": "camps_bay",
@@ -75,7 +75,7 @@
       "lon": 18.37839,
       "lat": -33.95099,
       "verified": "Overture Places (82 m)",
-      "elev": 5
+      "elev": 7
     }
   ]
 }

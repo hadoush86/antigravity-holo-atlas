@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Holo Atlas" />
-  <meta name="theme-color" content="#071428" />
+  <meta name="theme-color" content="#050b18" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
@@ -19,12 +19,13 @@
     :root {
       --accent: #16d690;
       --cover: #0b4a3e;
-      --bg-deep: #050b18;
-      --glass: rgba(8, 17, 34, 0.76);
-      --glass-strong: rgba(8, 17, 34, 0.9);
-      --border: rgba(255, 255, 255, 0.14);
-      --text: #f3f7ff;
-      --muted: #9eb3cc;
+      --bg-deep: #040914;
+      --glass: rgba(12, 20, 36, 0.58);
+      --glass-strong: rgba(10, 16, 30, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-spec: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 12px 32px rgba(0, 0, 0, 0.42);
+      --text: #f5f9ff;
+      --muted: #9db2cc;
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
       --sal: env(safe-area-inset-left, 0px);
@@ -39,22 +40,14 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 24%, var(--cover) 0%, #071328 52%, var(--bg-deep) 100%);
+      background: var(--bg-deep);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      transition: background 0.6s ease;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
       overscroll-behavior: none;
       user-select: none;
     }
 
-    body.mode-paper {
-      background: radial-gradient(circle at 50% 22%, #1a3860 0%, #0d1d3b 58%, #071024 100%);
-    }
-    body.mode-fantasy {
-      background: radial-gradient(circle at 50% 18%, #241152 0%, #0d1238 52%, #050716 100%);
-    }
-
-    /* Main responsive app shell: side-by-side when unfolded! */
     .app-shell {
       position: relative;
       display: flex;
@@ -80,13 +73,13 @@
     }
     #atlas-canvas:active { cursor: grabbing; }
 
-    /* Hologram Scanlines Overlay */
+    /* Hologram Scanlines + Luminous Edge Vignette */
     #holo-overlay {
       position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       background:
         repeating-linear-gradient(
           0deg,
@@ -95,13 +88,13 @@
           transparent 1px,
           transparent 4px
         ),
-        radial-gradient(circle at center, transparent 48%, rgba(6, 182, 212, 0.28) 100%);
-      box-shadow: inset 0 0 40px rgba(34, 245, 216, 0.35);
+        radial-gradient(circle at center, transparent 46%, rgba(6, 182, 212, 0.3) 100%);
+      box-shadow: inset 0 0 48px rgba(34, 245, 216, 0.35);
       z-index: 6;
     }
     body.mode-holo #holo-overlay { opacity: 1; }
 
-    /* 3D Projected Labels Layer */
+    /* 3D Projected Pins & Creature Mini-Cards */
     #labels-layer {
       position: absolute;
       inset: 0;
@@ -116,36 +109,31 @@
       left: 0;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 30px;
-      padding: 4px 10px 4px 8px;
+      gap: 5px;
+      min-height: 27px;
+      padding: 3px 9px 3px 7px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(8, 18, 36, 0.82);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #f4f8ff;
-      font-size: 12px;
+      background: rgba(9, 17, 32, 0.72);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.42);
+      color: #f6faff;
+      font-size: 11.5px;
       font-weight: 600;
-      letter-spacing: 0.01em;
+      letter-spacing: -0.005em;
       white-space: nowrap;
       cursor: pointer;
       pointer-events: auto;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
-      transition: opacity 0.18s ease, border-color 0.2s ease;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
       will-change: transform;
     }
-    .map-pin:hover, .map-pin:focus-visible {
-      border-color: var(--accent);
-      outline: none;
-    }
-    .map-pin.occluded {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .map-pin:hover, .map-pin:focus-visible { border-color: var(--accent); outline: none; }
+    .map-pin.occluded { opacity: 0; pointer-events: none; }
+
     .pin-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #38bdf8;
       box-shadow: 0 0 8px #38bdf8;
@@ -153,21 +141,12 @@
     }
     .pin-peak .pin-dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
     .pin-beach .pin-dot { background: #ffd84d; box-shadow: 0 0 8px #ffd84d; }
-    .pin-portal { border-color: rgba(34, 245, 216, 0.55); }
+    .pin-portal { border-color: rgba(34, 245, 216, 0.62); }
     .pin-portal .pin-dot { background: #22f5d8; box-shadow: 0 0 10px #22f5d8; }
-    .pin-elev {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #d8b4fe;
-      margin-left: 2px;
-    }
-    .pin-go {
-      font-size: 11px;
-      color: #22f5d8;
-      font-weight: 800;
-    }
+    .pin-elev { font-size: 10px; font-weight: 700; color: #d8b4fe; margin-left: 2px; }
+    .pin-go { font-size: 11px; color: #22f5d8; font-weight: 800; }
 
-    /* Fantasy Creature Mini-Card on Map */
+    /* Mythic Creature Mini-Card on Map */
     .creature-minicard {
       position: absolute;
       top: 0;
@@ -176,11 +155,13 @@
       align-items: center;
       gap: 7px;
       min-height: 40px;
-      padding: 5px 10px 5px 6px;
-      border-radius: 13px;
-      border: 1.5px solid var(--el-color);
-      background: linear-gradient(135deg, rgba(10, 14, 34, 0.92), rgba(20, 22, 52, 0.88));
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--el-color) 48%, transparent);
+      padding: 4px 10px 4px 5px;
+      border-radius: 14px;
+      border: 1.5px solid color-mix(in srgb, var(--el-color) 82%, white);
+      background: linear-gradient(135deg, rgba(10, 14, 34, 0.88), rgba(22, 18, 54, 0.84));
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px color-mix(in srgb, var(--el-color) 52%, transparent);
       color: #fff;
       cursor: pointer;
       pointer-events: auto;
@@ -190,23 +171,24 @@
     }
     .creature-minicard.occluded { opacity: 0; pointer-events: none; }
     .cmc-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
       background: var(--el-color);
-      color: #06101f;
+      color: #05101f;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: 0 0 12px color-mix(in srgb, var(--el-color) 65%, transparent);
     }
     .cmc-icon svg { width: 17px; height: 17px; }
     .cmc-body { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
-    .cmc-name { font-size: 12.5px; font-weight: 800; letter-spacing: 0.01em; }
+    .cmc-name { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; }
     .cmc-hp { font-size: 10px; font-weight: 700; color: var(--el-color); }
 
     /* ======================================================================
-       TOP NAVIGATION & HEADER HUD
+       APPLE LIQUID GLASS TOP HUD
        ====================================================================== */
     .top-hud {
       position: absolute;
@@ -215,7 +197,7 @@
       right: calc(var(--sar) + 10px);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       pointer-events: none;
       z-index: 20;
     }
@@ -224,20 +206,23 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: nowrap;
+      gap: 7px;
+    }
+
+    .glass-pill {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: var(--glass-spec);
     }
 
     .group-tabs {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       padding: 3px;
-      border-radius: 14px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      border-radius: 16px;
       pointer-events: auto;
       overflow-x: auto;
       scrollbar-width: none;
@@ -249,18 +234,21 @@
       min-height: 44px;
       padding: 0 12px;
       border: 0;
-      border-radius: 11px;
+      border-radius: 13px;
       background: transparent;
       color: var(--muted);
       font-size: 12.5px;
       font-weight: 700;
+      letter-spacing: -0.01em;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: background 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, transform 0.14s ease;
     }
+    .group-tab:active { transform: scale(0.96); }
     .group-tab.active {
       background: var(--accent);
-      color: #04131c;
+      color: #03121b;
+      box-shadow: 0 2px 12px color-mix(in srgb, var(--accent) 48%, transparent);
     }
 
     .top-right-tools {
@@ -276,41 +264,34 @@
       align-items: center;
       gap: 5px;
       min-height: 44px;
-      padding: 0 11px;
-      border-radius: 14px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      padding: 0 12px;
+      border-radius: 16px;
       font-size: 12px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      color: #e2f1ff;
+      color: #e6f3ff;
       white-space: nowrap;
     }
 
     .icon-btn {
       min-width: 44px;
       min-height: 44px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      border-radius: 16px;
       color: var(--text);
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease;
     }
-    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:active { transform: scale(0.93); }
 
     .view-pills {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
       pointer-events: auto;
@@ -320,51 +301,51 @@
 
     .view-pill {
       min-height: 44px;
-      padding: 0 13px;
+      padding: 0 14px;
       border-radius: 999px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--glass-border);
       background: var(--glass);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px rgba(0, 0, 0, 0.3);
       color: #dce9fa;
       font-size: 12.5px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       flex-shrink: 0;
-      transition: all 0.2s ease;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .view-pill:active { transform: scale(0.96); }
     .view-pill.active {
-      background: rgba(255, 255, 255, 0.94);
-      color: #061326;
+      background: rgba(255, 255, 255, 0.95);
+      color: #061224;
       border-color: #fff;
       font-weight: 800;
     }
-    .view-pill.view-back {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .view-pill.view-back { border-color: var(--accent); color: var(--accent); }
 
     .title-banner {
       display: inline-flex;
       flex-direction: column;
       align-self: flex-start;
-      padding: 6px 12px;
-      border-radius: 12px;
-      background: rgba(6, 14, 28, 0.56);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      max-width: min(320px, 82vw);
+      padding: 7px 13px;
+      border-radius: 14px;
+      background: rgba(7, 14, 28, 0.46);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      max-width: min(330px, 84vw);
     }
     #view-title {
       margin: 0;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
     }
     #view-subtitle {
       font-size: 11.5px;
@@ -375,151 +356,177 @@
     }
 
     /* ======================================================================
-       BOTTOM ACTION HUD & HINT PILL
+       BOTTOM LIQUID GLASS DOCK + 3-WAY STYLE SEGMENTED CONTROL
        ====================================================================== */
     .bottom-hud {
       position: absolute;
-      left: calc(var(--sal) + 10px);
-      right: calc(var(--sar) + 10px);
+      left: calc(var(--sal) + 8px);
+      right: calc(var(--sar) + 8px);
       bottom: calc(var(--sab) + 12px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       pointer-events: none;
       z-index: 20;
     }
 
     #hint-pill {
-      padding: 6px 13px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: rgba(7, 15, 30, 0.68);
+      background: rgba(7, 14, 28, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #c7daef;
+      color: #c8dbf0;
       font-size: 11.5px;
       font-weight: 500;
       transition: opacity 0.25s ease;
     }
-    /* Hide hint text whenever a card is open! */
-    body.card-open #hint-pill {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+    body.card-open #hint-pill { opacity: 0; visibility: hidden; pointer-events: none; }
 
     .hud-dock {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px;
-      border-radius: 18px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      gap: 5px;
+      padding: 4px;
+      border-radius: 20px;
       pointer-events: auto;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       max-width: 100%;
+    }
+
+    .style-segment {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: #b7cae0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .seg-btn:active { transform: scale(0.95); }
+    .seg-btn.active[data-style-choice="0"] {
+      background: rgba(255, 255, 255, 0.94);
+      color: #061224;
+      box-shadow: 0 2px 10px rgba(255, 255, 255, 0.25);
+    }
+    .seg-btn.active[data-style-choice="1"] {
+      background: linear-gradient(135deg, #ff8a73, #ffd84d);
+      color: #1f1106;
+      box-shadow: 0 2px 12px rgba(255, 174, 92, 0.45);
+    }
+    .seg-btn.active[data-style-choice="2"] {
+      background: linear-gradient(135deg, #7c3aed, #ec4899, #14b8a6);
+      color: #fff;
+      box-shadow: 0 2px 16px rgba(168, 85, 247, 0.55);
     }
 
     .hud-btn {
       min-height: 44px;
       min-width: 44px;
-      padding: 0 13px;
-      border: 1px solid transparent;
-      border-radius: 13px;
+      padding: 0 11px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
       background: rgba(255, 255, 255, 0.07);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .hud-btn:active { transform: scale(0.95); }
+    .hud-btn:active { transform: scale(0.94); }
     .hud-btn.active {
-      background: rgba(34, 245, 216, 0.22);
+      background: rgba(34, 245, 216, 0.24);
       border-color: #22f5d8;
-      color: #9ffef0;
-    }
-    .hud-btn[data-style="paper"] {
-      background: linear-gradient(135deg, #ff8a73, #ffd84d);
-      color: #1c1008;
-    }
-    .hud-btn[data-style="fantasy"] {
-      background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      color: #fff;
+      color: #a6fff2;
+      box-shadow: 0 0 14px rgba(34, 245, 216, 0.35);
     }
     .hud-btn-hunt {
-      background: rgba(168, 85, 247, 0.2);
+      background: rgba(168, 85, 247, 0.22);
       border-color: rgba(192, 132, 252, 0.45);
     }
 
-    /* Loading pill & Toast */
     #loading-pill {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      padding: 10px 18px;
+      padding: 10px 20px;
       border-radius: 999px;
       background: var(--glass-strong);
       border: 1px solid var(--accent);
+      backdrop-filter: blur(20px);
       font-size: 13px;
       font-weight: 700;
       z-index: 30;
       pointer-events: none;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
     #loading-pill.hidden { display: none; }
 
     #toast {
       position: absolute;
       left: 50%;
-      bottom: calc(var(--sab) + 84px);
+      bottom: calc(var(--sab) + 108px);
       transform: translate(-50%, 16px);
       padding: 10px 16px;
-      border-radius: 14px;
-      background: rgba(8, 22, 42, 0.94);
+      border-radius: 15px;
+      background: rgba(8, 18, 36, 0.92);
       border: 1px solid var(--accent);
+      backdrop-filter: blur(18px);
       color: #fff;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       max-width: min(90vw, 380px);
       text-align: center;
       opacity: 0;
       pointer-events: none;
       z-index: 50;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
     }
     #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
     /* ======================================================================
-       LANDMARK / CREATURE INFO CARD (Bottom Sheet on Phone, Side Panel Unfolded)
+       APPLE HERO LANDMARK SHEET & TRADING CARD DRAWER
        ====================================================================== */
     #info-card {
       position: fixed;
       left: var(--sal);
       right: var(--sar);
       bottom: 0;
-      max-height: 68dvh;
+      max-height: 70dvh;
       padding: 10px 16px calc(var(--sab) + 16px);
-      border-radius: 24px 24px 0 0;
+      border-radius: 26px 26px 0 0;
       background: var(--glass-strong);
-      border-top: 1px solid var(--border);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
       z-index: 40;
       transform: translateY(105%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
-      box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.62);
     }
     #info-card.open { transform: translateY(0); }
 
@@ -540,11 +547,12 @@
     #btn-close-card {
       min-width: 44px;
       min-height: 44px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.09);
       color: #fff;
-      font-size: 18px;
+      font-size: 16px;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -554,54 +562,68 @@
       flex: 1 1 auto;
     }
 
-    /* Landmark Card Styling */
     .lc-media {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
-      background: #0a1b33;
-      margin-bottom: 6px;
+      background: #081529;
+      margin-bottom: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
-    .lc-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .lc-chips {
+    .lc-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lc-scrim {
       position: absolute;
-      left: 10px;
-      bottom: 10px;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(4, 10, 22, 0.04) 28%, rgba(4, 10, 22, 0.84) 100%);
+      pointer-events: none;
+    }
+    .lc-media-overlay {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 11px;
       display: flex;
+      flex-direction: column;
       gap: 6px;
     }
+    .lc-chips { display: flex; gap: 5px; flex-wrap: wrap; }
     .lc-chip {
-      padding: 4px 9px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(5, 14, 28, 0.78);
+      background: rgba(8, 16, 32, 0.72);
+      backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #fff;
     }
+    .lc-coord { color: #b7d2f0; font-variant-numeric: tabular-nums; }
     .lc-render-pill {
       position: absolute;
       top: 10px;
       right: 10px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(6, 182, 212, 0.9);
+      background: rgba(34, 245, 216, 0.92);
       color: #031520;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
+    }
+    .lc-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
     }
     .lc-credit {
       font-size: 11px;
       color: var(--muted);
-      margin-bottom: 8px;
-      line-height: 1.35;
+      margin-bottom: 10px;
+      line-height: 1.4;
     }
     .lc-credit a { color: #7dd3fc; text-decoration: none; }
     .render-badge {
@@ -613,37 +635,38 @@
       font-weight: 700;
       margin-right: 4px;
     }
-    .lc-title { margin: 0 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
-    .lc-desc { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: #d5e3f5; }
+    .lc-desc { margin: 0 0 15px; font-size: 13.5px; line-height: 1.55; color: #d8e5f7; }
     .lc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .btn-primary, .btn-secondary {
       flex: 1 1 auto;
       min-height: 44px;
       padding: 0 16px;
-      border-radius: 13px;
+      border-radius: 14px;
       font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
       border: 0;
+      transition: transform 0.14s ease;
     }
+    .btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
     .btn-primary { background: var(--accent); color: #04131c; }
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--glass-border);
       color: #fff;
     }
 
     /* ======================================================================
-       COLLECTIBLE FOIL TRADING CARD (Original Design + Interactive Tilt)
+       MUSEUM-GRADE PRISMATIC FOIL TRADING CARD
        ====================================================================== */
     .tc-shell {
       position: relative;
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 5px;
       background: var(--el-bg);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 24px color-mix(in srgb, var(--el-color) 42%, transparent);
-      transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), 0 0 28px color-mix(in srgb, var(--el-color) 48%, transparent);
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
       transition: transform 0.1s ease-out;
       overflow: hidden;
       margin-bottom: 4px;
@@ -654,44 +677,38 @@
       pointer-events: none;
       z-index: 3;
       background:
-        radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.08) 28%, transparent 62%),
-        linear-gradient(125deg, transparent 15%, rgba(255, 110, 220, 0.14) 38%, rgba(80, 245, 255, 0.18) 52%, rgba(255, 230, 90, 0.14) 68%, transparent 85%);
-      mix-blend-mode: screen;
+        radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.1) 26%, transparent 60%),
+        linear-gradient(var(--foil-ang, 125deg), transparent 10%, rgba(255, 110, 220, 0.18) 32%, rgba(56, 245, 255, 0.22) 50%, rgba(255, 224, 92, 0.18) 68%, transparent 88%);
+      mix-blend-mode: color-dodge;
     }
     .tc-inner {
       position: relative;
       z-index: 2;
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(10, 16, 36, 0.92), rgba(7, 11, 26, 0.96));
-      padding: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(10, 14, 32, 0.93), rgba(5, 8, 22, 0.97));
+      padding: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
-    .tc-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+    .tc-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
     .tc-rarity {
       display: inline-block;
       font-size: 9.5px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       color: var(--el-glow);
     }
-    .tc-name { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: -0.01em; }
+    .tc-name { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -0.02em; }
     .tc-hp-wrap { display: inline-flex; align-items: center; gap: 5px; }
     .tc-hp-label { font-size: 10px; font-weight: 800; color: var(--el-glow); }
-    .tc-hp-val { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .tc-hp-val { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
 
     .el-pip {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      color: #06101e;
+      color: #050f1e;
       vertical-align: middle;
       flex-shrink: 0;
     }
@@ -700,73 +717,70 @@
     .tc-stage-frame {
       position: relative;
       width: 100%;
-      height: 162px;
-      border-radius: 13px;
+      height: 174px;
+      border-radius: 15px;
       overflow: hidden;
-      border: 1.5px solid color-mix(in srgb, var(--el-color) 65%, white);
-      margin-bottom: 8px;
-      background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--el-color) 36%, #0b132b), #060b1c 78%);
+      border: 1.5px solid color-mix(in srgb, var(--el-color) 70%, white);
+      margin-bottom: 9px;
+      background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--el-color) 32%, #0d1230), #040714 82%);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.6);
     }
     .tc-portrait-bg {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 22% 24%, rgba(255, 255, 255, 0.16), transparent 40%),
-        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 18px);
+        radial-gradient(circle at 22% 20%, rgba(255, 255, 255, 0.14), transparent 40%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 20px);
       pointer-events: none;
     }
     .tc-stage-canvas { position: relative; z-index: 2; width: 100%; height: 100%; cursor: grab; touch-action: none; }
     .tc-stage-badge {
       position: absolute;
-      left: 8px;
-      bottom: 7px;
+      left: 9px;
+      bottom: 8px;
       z-index: 3;
       font-size: 10.5px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(5, 10, 24, 0.78);
+      background: rgba(5, 10, 24, 0.8);
+      backdrop-filter: blur(8px);
       color: var(--el-glow);
       pointer-events: none;
     }
     .tc-stage-spin-hint {
       position: absolute;
-      right: 8px;
-      top: 7px;
+      right: 9px;
+      top: 8px;
       z-index: 3;
       font-size: 9.5px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(5, 10, 24, 0.65);
+      background: rgba(5, 10, 24, 0.68);
       color: #cbd5e1;
       pointer-events: none;
     }
-    .tc-lore {
-      font-size: 11.5px;
-      line-height: 1.4;
-      color: #cbd9ee;
-      margin-bottom: 9px;
-    }
+    .tc-lore { font-size: 11.5px; line-height: 1.42; color: #ccd9ee; margin-bottom: 9px; }
     .tc-moves { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
     .tc-move {
       padding: 8px 10px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.055);
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .tc-move-top { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
     .tc-move-cost { display: inline-flex; gap: 3px; }
     .tc-move-name { font-size: 13px; font-weight: 800; flex: 1; }
-    .tc-move-dmg { font-size: 15px; font-weight: 900; color: var(--el-glow); }
-    .tc-move-text { font-size: 11px; color: #b7c8e0; line-height: 1.35; }
+    .tc-move-dmg { font-size: 15.5px; font-weight: 900; color: var(--el-glow); }
+    .tc-move-text { font-size: 11px; color: #b8cae2; line-height: 1.38; }
 
     .tc-stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      padding: 7px 8px;
-      border-radius: 10px;
+      padding: 8px 9px;
+      border-radius: 11px;
       background: rgba(255, 255, 255, 0.05);
       margin-bottom: 8px;
       font-size: 10.5px;
@@ -775,31 +789,19 @@
     .tc-stat > span { color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; }
     .tc-stat > strong { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
     .tc-retreat { display: inline-flex; gap: 4px; }
-    .retreat-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #fff, #94a3b8);
-      display: inline-block;
-    }
-    .tc-footer {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--muted);
-      font-weight: 700;
-    }
+    .retreat-dot { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #fff, #94a3b8); display: inline-block; }
+    .tc-footer { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-weight: 700; }
 
     /* ======================================================================
-       MODALS (About Sheet, Hologram Permission Prompt, Creature Hunt, WebGL Fallback)
+       MODALS (About, Hologram Prompt, Hunt, WebGL Fallback)
        ====================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(3, 8, 20, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(3, 7, 18, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -811,56 +813,44 @@
       width: 100%;
       max-width: 440px;
       max-height: 82dvh;
-      border-radius: 22px;
-      background: #09152b;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      background: rgba(10, 18, 34, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 28px 64px rgba(0, 0, 0, 0.7);
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       overflow: hidden;
     }
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .modal-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
-    .modal-body {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: #d2e0f3;
-    }
-    .modal-body h3 { margin: 12px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 13.5px; line-height: 1.52; color: #d3e1f4; }
+    .modal-body h3 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); }
     .modal-body p { margin: 0 0 8px; }
     .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* Creature Hunt List */
     .hunt-status { margin: 0 0 10px; font-size: 13px; color: #dbeafe; }
     .hunt-list { display: flex; flex-direction: column; gap: 7px; }
     .hunt-row {
       width: 100%;
-      min-height: 52px;
+      min-height: 54px;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 10px;
-      border-radius: 14px;
+      padding: 8px 11px;
+      border-radius: 15px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.05);
       color: #fff;
       text-align: left;
       cursor: pointer;
     }
-    .hunt-row.found { border-color: rgba(34, 245, 216, 0.42); background: rgba(34, 245, 216, 0.08); }
+    .hunt-row.found { border-color: rgba(34, 245, 216, 0.45); background: rgba(34, 245, 216, 0.09); }
     .hunt-pip {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -874,7 +864,7 @@
     .hunt-row-cta { font-size: 11.5px; font-weight: 800; color: var(--accent); flex-shrink: 0; }
 
     /* ======================================================================
-       FOLDABLE UNFOLDED (e.g. 760×840) & TABLET SIDE-BY-SIDE LAYOUT
+       FOLDABLE UNFOLDED (760×840) & TABLET SIDE-BY-SIDE LAYOUT
        ====================================================================== */
     @media (min-width: 720px) and (min-height: 501px) {
       #info-card {
@@ -890,32 +880,24 @@
         transform: none;
         overflow: hidden;
         flex: 0 0 0px;
-        transition: flex-basis 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: flex-basis 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       }
       #info-card.open {
-        width: clamp(325px, 44vw, 400px);
-        flex: 0 0 clamp(325px, 44vw, 400px);
+        width: clamp(325px, 44vw, 405px);
+        flex: 0 0 clamp(325px, 44vw, 405px);
         padding: calc(var(--sat) + 12px) 16px calc(var(--sab) + 16px);
-        border-left-color: var(--border);
+        border-left-color: var(--glass-border);
       }
       .sheet-handle { display: none; }
     }
 
     /* ======================================================================
-       LANDSCAPE PHONE (e.g. 874×402) — Ultra-clean compact chrome + side card
+       LANDSCAPE PHONE (874×402)
        ====================================================================== */
     @media (max-height: 500px) {
-      .top-hud {
-        top: calc(var(--sat) + 6px);
-        gap: 4px;
-      }
-      .title-banner { display: none; }
-      .bottom-hud {
-        bottom: calc(var(--sab) + 6px);
-        flex-direction: row;
-        justify-content: center;
-      }
-      #hint-pill { display: none; }
+      .top-hud { top: calc(var(--sat) + 6px); gap: 4px; }
+      .title-banner, #hint-pill { display: none; }
+      .bottom-hud { bottom: calc(var(--sab) + 6px); }
       #info-card {
         position: relative;
         inset: auto;
@@ -935,27 +917,28 @@
         width: 340px;
         flex: 0 0 340px;
         padding: 8px 12px calc(var(--sab) + 10px);
-        border-left-color: var(--border);
+        border-left-color: var(--glass-border);
       }
       .sheet-handle { display: none; }
-      .tc-stage-frame { height: 122px; }
+      .tc-stage-frame { height: 126px; }
     }
 
-    /* Compact phone portrait screens (360×780 Folded, 375×667 SE, 402×874 & 440×956 iPhone) */
+    /* Compact Phone Portrait Screens (360×780, 375×667, 402×874, 440×956) */
     @media (max-width: 445px) {
       .top-hud { left: calc(var(--sal) + 8px); right: calc(var(--sar) + 8px); }
       .nav-bar-row { gap: 5px; }
       .group-tab { padding: 0 9px; font-size: 12px; }
       .clock-pill { padding: 0 9px; font-size: 11.5px; }
       .clock-ico { display: none; }
-      .hud-btn { padding: 0 10px; font-size: 12px; }
+      .seg-btn { padding: 0 8.5px; font-size: 11.5px; }
+      .hud-btn { padding: 0 8px; font-size: 11.5px; }
+      .holo-txt { display: none; }
       #view-title { font-size: 14.5px; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- 3D Map Viewport -->
     <main id="map-stage">
       <canvas id="atlas-canvas" aria-label="Interactive 3D Holo Atlas Map"></canvas>
       <div id="holo-overlay" aria-hidden="true"></div>
@@ -964,13 +947,13 @@
       <!-- Top Navigation HUD -->
       <header class="top-hud">
         <div class="nav-bar-row">
-          <nav class="group-tabs" id="group-tabs" data-hud-obstacle aria-label="Regions"></nav>
+          <nav class="group-tabs glass-pill" id="group-tabs" data-hud-obstacle aria-label="Regions"></nav>
           <div class="top-right-tools" data-hud-obstacle>
-            <div class="clock-pill" title="Local time">
+            <div class="clock-pill glass-pill" title="Local time">
               <span class="clock-ico" aria-hidden="true">🕒</span>
               <span id="local-clock">--:--</span>
             </div>
-            <button type="button" class="icon-btn" id="btn-about" aria-label="About Holo Atlas">ⓘ</button>
+            <button type="button" class="icon-btn glass-pill" id="btn-about" aria-label="About Holo Atlas">ⓘ</button>
           </div>
         </div>
         <div class="view-pills" id="view-pills" data-hud-obstacle aria-label="Map views"></div>
@@ -980,23 +963,24 @@
         </div>
       </header>
 
-      <!-- Bottom Action HUD -->
+      <!-- Bottom Liquid Glass Action Dock -->
       <div class="bottom-hud">
         <div id="hint-pill">Drag to orbit · Pinch to zoom · Tap pins to explore</div>
-        <div class="hud-dock" data-hud-obstacle>
-          <button type="button" class="hud-btn" id="btn-style" data-style="real" aria-label="Toggle visual style">
-            <span aria-hidden="true">🎨</span>
-            <span class="hud-btn-label">Real</span>
-          </button>
-          <button type="button" class="hud-btn" id="btn-holo" aria-label="Toggle Hologram mode">
+        <div class="hud-dock glass-pill" data-hud-obstacle>
+          <div class="style-segment" role="group" aria-label="Visual style">
+            <button type="button" class="seg-btn active" data-style-choice="0">Real</button>
+            <button type="button" class="seg-btn" data-style-choice="1">Paper</button>
+            <button type="button" class="seg-btn" data-style-choice="2">Fantasy</button>
+          </div>
+          <button type="button" class="hud-btn" id="btn-holo" aria-label="Toggle Hologram mode" title="Hologram Mode">
             <span aria-hidden="true">✦</span>
-            <span>Holo</span>
+            <span class="holo-txt">Holo</span>
           </button>
           <button type="button" class="hud-btn hud-btn-hunt" id="btn-hunt" aria-label="Creature Hunt progress">
             <span aria-hidden="true">✨</span>
             <span id="hunt-count">0 / 12</span>
           </button>
-          <button type="button" class="hud-btn" id="btn-reset" aria-label="Reset camera">
+          <button type="button" class="hud-btn" id="btn-reset" aria-label="Reset camera" title="Reset view">
             <span aria-hidden="true">⌖</span>
           </button>
         </div>
@@ -1006,7 +990,6 @@
       <div id="toast" role="status" aria-live="polite"></div>
     </main>
 
-    <!-- Landmark / Creature Card (Bottom Sheet on phone, Side-by-Side when unfolded!) -->
     <aside id="info-card" aria-label="Details">
       <div class="card-top-bar">
         <div class="sheet-handle"></div>
@@ -1021,7 +1004,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <h2 id="holo-prompt-title">✦ Enable Hologram Mode</h2>
-        <button type="button" class="icon-btn" data-close-modal="holo-prompt" aria-label="Cancel">✕</button>
+        <button type="button" class="icon-btn glass-pill" data-close-modal="holo-prompt" aria-label="Cancel">✕</button>
       </div>
       <div class="modal-body">
         <p>Hologram Mode uses your front camera to gently track your head position for an off-axis 3D parallax window effect, layered with cyan holographic scanlines.</p>
@@ -1039,7 +1022,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <h2 id="hunt-modal-title">✨ Fantasy Creature Hunt</h2>
-        <button type="button" class="icon-btn" data-close-modal="hunt-modal" aria-label="Close">✕</button>
+        <button type="button" class="icon-btn glass-pill" data-close-modal="hunt-modal" aria-label="Close">✕</button>
       </div>
       <div class="modal-body" id="hunt-modal-body"></div>
     </div>
@@ -1050,7 +1033,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <h2 id="about-modal-title">About Holo Atlas</h2>
-        <button type="button" class="icon-btn" data-close-modal="about-modal" aria-label="Close">✕</button>
+        <button type="button" class="icon-btn glass-pill" data-close-modal="about-modal" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <p><strong>Holo Atlas</strong> transforms real geographic data of Seychelles, Cape Town &amp; Winelands, and Dubai into an interactive 3D hologram diorama right in your browser.</p>
@@ -1069,12 +1052,10 @@
     </div>
   </div>
 
-  <!-- Friendly WebGL Unavailable Fallback (e.g. iOS Lockdown Mode) -->
+  <!-- Friendly WebGL Unavailable Fallback -->
   <div class="modal-backdrop hidden" id="webgl-fallback" role="alertdialog" aria-modal="true">
     <div class="modal-card">
-      <div class="modal-head">
-        <h2>3D Graphics Unavailable</h2>
-      </div>
+      <div class="modal-head"><h2>3D Graphics Unavailable</h2></div>
       <div class="modal-body">
         <p>Holo Atlas needs WebGL to render its 3D hologram dioramas, and WebGL appears to be turned off in this browser.</p>
         <p>If you're using <strong>iOS Lockdown Mode</strong>, you can exclude this site from Lockdown Mode or open Holo Atlas in a standard browser session to enjoy the full 3D maps.</p>
@@ -1082,7 +1063,6 @@
     </div>
   </div>
 
-  <!-- Zero-build static scripts (Three.js r147) -->
   <script src="vendor/three.min.js"></script>
   <script src="info.js"></script>
   <script src="fantasy.js"></script>

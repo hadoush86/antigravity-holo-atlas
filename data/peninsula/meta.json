@@ -7,11 +7,11 @@
     18.515,
     -34.045
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 2.1,
   "seaLevel": 0.0,
-  "maxElev": 917.9,
+  "maxElev": 920.5,
   "buildingCount": 23998,
   "marks": [
     {
@@ -39,7 +39,7 @@
       "lon": 18.45304,
       "lat": -34.19842,
       "verified": "Overture Places (217 m)",
-      "elev": 15
+      "elev": 16
     },
     {
       "id": "simons_town",
@@ -48,7 +48,7 @@
       "lon": 18.43274,
       "lat": -34.19302,
       "verified": "Overture Places (62 m)",
-      "elev": 7
+      "elev": 6
     },
     {
       "id": "muizenberg",
@@ -57,7 +57,7 @@
       "lon": 18.46857,
       "lat": -34.10758,
       "verified": "Overture Places (408 m)",
-      "elev": 8
+      "elev": 12
     },
     {
       "id": "kalk_bay",
@@ -66,7 +66,7 @@
       "lon": 18.44849,
       "lat": -34.12708,
       "verified": "Overture Places (165 m)",
-      "elev": 11
+      "elev": 5
     }
   ]
 }

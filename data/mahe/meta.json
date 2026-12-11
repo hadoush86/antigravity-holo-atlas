@@ -7,11 +7,11 @@
     55.545,
     -4.555
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 2.2,
   "seaLevel": 0.0,
-  "maxElev": 910.7,
+  "maxElev": 910.9,
   "buildingCount": 24000,
   "marks": [
     {
@@ -49,7 +49,7 @@
       "lon": 55.50044,
       "lat": -4.78515,
       "verified": "Overture Places (184 m)",
-      "elev": 2
+      "elev": 0
     },
     {
       "id": "port_launay",
@@ -58,7 +58,7 @@
       "lon": 55.39996,
       "lat": -4.65319,
       "verified": "Overture Places (631 m)",
-      "elev": 2
+      "elev": 4
     },
     {
       "id": "eden_island",
@@ -67,7 +67,7 @@
       "lon": 55.47682,
       "lat": -4.63871,
       "verified": "Overture Places (272 m)",
-      "elev": 7
+      "elev": 6
     }
   ]
 }

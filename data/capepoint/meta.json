@@ -7,11 +7,11 @@
     18.525,
     -34.215
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 2.4,
   "seaLevel": 0.0,
-  "maxElev": 663.1,
+  "maxElev": 662.7,
   "buildingCount": 545,
   "marks": [
     {
@@ -21,7 +21,7 @@
       "lon": 18.4974,
       "lat": -34.3572,
       "verified": "Overture Places (754 m)",
-      "elev": 4
+      "elev": 8
     },
     {
       "id": "cape_of_good_hope",
@@ -30,7 +30,7 @@
       "lon": 18.47398,
       "lat": -34.35687,
       "verified": "Overture Places (8 m)",
-      "elev": 7
+      "elev": 6
     },
     {
       "id": "dias_beach",
@@ -57,7 +57,7 @@
       "lon": 18.46,
       "lat": -34.3185,
       "verified": "Curated + DEM",
-      "elev": 11
+      "elev": 5
     }
   ]
 }

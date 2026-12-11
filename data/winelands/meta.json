@@ -7,11 +7,11 @@
     19.18,
     -33.76
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 2.2,
   "seaLevel": -50.0,
-  "maxElev": 1776.4,
+  "maxElev": 1772.9,
   "buildingCount": 24000,
   "marks": [
     {
@@ -30,7 +30,7 @@
       "lon": 19.11796,
       "lat": -33.91057,
       "verified": "Overture Places (105 m)",
-      "elev": 263
+      "elev": 266
     },
     {
       "id": "simonsberg",
@@ -57,7 +57,7 @@
       "lon": 18.97601,
       "lat": -33.87432,
       "verified": "Overture Places (552 m)",
-      "elev": 193
+      "elev": 190
     },
     {
       "id": "huguenot_monument",

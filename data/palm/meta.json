@@ -7,11 +7,11 @@
     55.178,
     25.155
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 1.4,
   "seaLevel": 0.0,
-  "maxElev": 27.4,
+  "maxElev": 28.7,
   "buildingCount": 5629,
   "marks": [
     {
@@ -21,7 +21,7 @@
       "lon": 55.11719,
       "lat": 25.13042,
       "verified": "Overture Places (2 m)",
-      "elev": 8
+      "elev": 11
     },
     {
       "id": "atlantis_royal",

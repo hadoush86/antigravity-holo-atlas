@@ -7,11 +7,11 @@
     55.88,
     -4.26
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 3.5,
   "seaLevel": 0.0,
-  "maxElev": 874.4,
+  "maxElev": 906.0,
   "buildingCount": 0,
   "marks": [
     {
@@ -22,7 +22,7 @@
       "lat": -4.679,
       "go": "mahe",
       "verified": "Overture Places (1373 m)",
-      "elev": 196
+      "elev": 190
     },
     {
       "id": "praslin",
@@ -32,7 +32,7 @@
       "lat": -4.325,
       "go": "praslin",
       "verified": "Overture Places (1429 m)",
-      "elev": 255
+      "elev": 257
     },
     {
       "id": "ladigue",
@@ -42,7 +42,7 @@
       "lat": -4.36,
       "go": "ladigue",
       "verified": "Overture Places (1422 m)",
-      "elev": 80
+      "elev": 112
     },
     {
       "id": "sainte_anne",
@@ -51,7 +51,7 @@
       "lon": 55.50396,
       "lat": -4.60603,
       "verified": "Overture Places (594 m)",
-      "elev": 172
+      "elev": 231
     },
     {
       "id": "curieuse",

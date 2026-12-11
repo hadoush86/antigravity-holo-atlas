@@ -7,11 +7,11 @@
     55.79,
     -4.275
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 2.4,
   "seaLevel": 0.0,
-  "maxElev": 367.5,
+  "maxElev": 367.0,
   "buildingCount": 6852,
   "marks": [
     {
@@ -21,7 +21,7 @@
       "lon": 55.7401,
       "lat": -4.33185,
       "verified": "Overture Places (376 m)",
-      "elev": 172
+      "elev": 180
     },
     {
       "id": "anse_lazio",
@@ -30,7 +30,7 @@
       "lon": 55.70134,
       "lat": -4.29506,
       "verified": "Overture Places (244 m)",
-      "elev": 6
+      "elev": 8
     },
     {
       "id": "anse_georgette",
@@ -39,7 +39,7 @@
       "lon": 55.67901,
       "lat": -4.29962,
       "verified": "Overture Places (412 m)",
-      "elev": 12
+      "elev": 10
     },
     {
       "id": "cote_dor",
@@ -48,7 +48,7 @@
       "lon": 55.75197,
       "lat": -4.32004,
       "verified": "Overture Places (669 m)",
-      "elev": 7
+      "elev": 6
     },
     {
       "id": "fond_azore",
@@ -66,7 +66,7 @@
       "lon": 55.764,
       "lat": -4.349,
       "verified": "Curated + DEM",
-      "elev": 44
+      "elev": 36
     }
   ]
 }

@@ -7,11 +7,11 @@
     55.488,
     -4.6
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 1.6,
   "seaLevel": 0.0,
-  "maxElev": 913.7,
+  "maxElev": 914.0,
   "buildingCount": 11832,
   "marks": [
     {
@@ -39,7 +39,7 @@
       "lon": 55.4535,
       "lat": -4.6305,
       "verified": "Curated + DEM",
-      "elev": 36
+      "elev": 39
     },
     {
       "id": "port_victoria",

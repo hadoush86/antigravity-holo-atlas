@@ -7,11 +7,11 @@
     55.345,
     25.288
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 1.3,
   "seaLevel": 0.0,
-  "maxElev": 29.8,
+  "maxElev": 30.5,
   "buildingCount": 18806,
   "marks": [
     {
@@ -21,7 +21,7 @@
       "lon": 55.29712,
       "lat": 25.25807,
       "verified": "Overture Places (615 m)",
-      "elev": 7
+      "elev": 6
     },
     {
       "id": "gold_souk",
@@ -30,7 +30,7 @@
       "lon": 55.29734,
       "lat": 25.27333,
       "verified": "Overture Places (256 m)",
-      "elev": 3
+      "elev": 4
     },
     {
       "id": "spice_souk",
@@ -39,7 +39,7 @@
       "lon": 55.29656,
       "lat": 25.26763,
       "verified": "Overture Places (92 m)",
-      "elev": 5
+      "elev": 6
     },
     {
       "id": "dubai_creek",

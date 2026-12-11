@@ -7,11 +7,11 @@
     18.485,
     -33.965
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 1.8,
   "seaLevel": 0.0,
-  "maxElev": 1080.6,
+  "maxElev": 1080.8,
   "buildingCount": 23998,
   "marks": [
     {
@@ -30,7 +30,7 @@
       "lon": 18.42392,
       "lat": -34.02743,
       "verified": "Overture Places (674 m)",
-      "elev": 76
+      "elev": 78
     },
     {
       "id": "constantiaberg",
@@ -48,7 +48,7 @@
       "lon": 18.35722,
       "lat": -34.04285,
       "verified": "Overture Places (114 m)",
-      "elev": 8
+      "elev": 9
     },
     {
       "id": "klein_constantia",
@@ -57,7 +57,7 @@
       "lon": 18.41314,
       "lat": -34.03858,
       "verified": "Overture Places (271 m)",
-      "elev": 95
+      "elev": 97
     }
   ]
 }

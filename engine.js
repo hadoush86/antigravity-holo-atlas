@@ -1,12 +1,15 @@
 /* ==========================================================================
-   Holo Atlas — 3D Hologram Diorama Engine (Three.js r147, Single WebGL Canvas)
+   Holo Atlas — Tier-1 3D Hologram Diorama Engine (Three.js r147)
+   Apple-Grade PBR Water, Atmospheric Sky + Aurora Dome, Volumetric Clouds,
+   Real Shadows, Architectural Glass Buildings, Avatar/LOTR/GoT Fantasy World,
+   2-View LRU Cache, 0.5s HUD Collision Avoidance & On-Device Hologram Mode
    ========================================================================== */
 
 (function () {
   "use strict";
 
   // ------------------------------------------------------------------------
-  // Playful Web Audio Synthesizer (zero external audio files)
+  // Playful Web Audio Synthesizer (zero external files)
   // ------------------------------------------------------------------------
   const SFX = (function () {
     let ctx = null;
@@ -30,7 +33,7 @@
       osc.type = type || "sine";
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(vol || 0.08, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.06, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       osc.connect(gain).connect(c.destination);
       osc.start(now);
@@ -39,35 +42,40 @@
     return {
       isMuted: () => muted,
       toggleMute() { muted = !muted; return muted; },
-      tap() { tone(620, 0.07, "triangle", 0.055); },
+      tap() { tone(660, 0.06, "triangle", 0.045); },
       fly() {
-        tone(340, 0.14, "sine", 0.045, 0);
-        tone(510, 0.16, "sine", 0.045, 0.055);
+        tone(330, 0.14, "sine", 0.04, 0);
+        tone(495, 0.16, "sine", 0.04, 0.05);
       },
-      style() {
-        tone(523.25, 0.12, "triangle", 0.055, 0);
-        tone(659.25, 0.14, "triangle", 0.055, 0.055);
-        tone(783.99, 0.18, "sine", 0.05, 0.11);
+      style(idx) {
+        if (idx === 2) {
+          // Ethereal fantasy shimmer chord
+          [392, 493.88, 587.33, 783.99, 987.77].forEach((n, i) => tone(n, 0.35, "sine", 0.05, i * 0.055));
+        } else {
+          tone(523.25, 0.11, "triangle", 0.05, 0);
+          tone(659.25, 0.13, "triangle", 0.05, 0.05);
+          tone(783.99, 0.16, "sine", 0.045, 0.1);
+        }
       },
       discover() {
-        // Joyful sparkling discovery chime!
-        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-        notes.forEach((n, i) => tone(n, 0.28, i % 2 ? "triangle" : "sine", 0.075, i * 0.068));
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((n, i) =>
+          tone(n, 0.32, i % 2 ? "triangle" : "sine", 0.068, i * 0.06)
+        );
       },
       holo(on) {
         if (on) {
-          tone(330, 0.18, "sine", 0.05, 0);
-          tone(660, 0.24, "triangle", 0.05, 0.07);
+          tone(330, 0.18, "sine", 0.045, 0);
+          tone(660, 0.24, "triangle", 0.045, 0.065);
         } else {
-          tone(480, 0.14, "sine", 0.04, 0);
-          tone(280, 0.16, "sine", 0.04, 0.06);
+          tone(480, 0.14, "sine", 0.038, 0);
+          tone(280, 0.16, "sine", 0.038, 0.055);
         }
       },
     };
   })();
 
   // ------------------------------------------------------------------------
-  // Utilities: Hex -> sRGB Vec3, Base64 -> TypedArray, 2D Ear-Clipping
+  // Utilities
   // ------------------------------------------------------------------------
   function hexToSrgbVec3(hex) {
     const h = hex.replace("#", "");
@@ -80,9 +88,8 @@
 
   function b64ToUint8(b64) {
     const bin = atob(b64.trim());
-    const len = bin.length;
-    const out = new Uint8Array(len);
-    for (let i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
 
@@ -112,7 +119,6 @@
   }
 
   function triangulate2D(ring) {
-    // Returns index triples into `ring` assuming CCW winding
     const n = ring.length;
     if (n < 3) return [];
     if (n === 3) return [0, 1, 2];
@@ -124,9 +130,7 @@
       let clipped = false;
       const m = idx.length;
       for (let i = 0; i < m; i++) {
-        const i0 = idx[(i - 1 + m) % m];
-        const i1 = idx[i];
-        const i2 = idx[(i + 1) % m];
+        const i0 = idx[(i - 1 + m) % m], i1 = idx[i], i2 = idx[(i + 1) % m];
         const a = ring[i0], b = ring[i1], c = ring[i2];
         const cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
         if (cross <= 1e-10) continue;
@@ -134,8 +138,7 @@
         for (let j = 0; j < m; j++) {
           const ij = idx[j];
           if (ij === i0 || ij === i1 || ij === i2) continue;
-          const p = ring[ij];
-          if (ptInTri(p[0], p[1], a[0], a[1], b[0], b[1], c[0], c[1])) {
+          if (ptInTri(ring[ij][0], ring[ij][1], a[0], a[1], b[0], b[1], c[0], c[1])) {
             inside = true;
             break;
           }
@@ -148,7 +151,6 @@
         }
       }
       if (!clipped) {
-        // Fallback ear for slightly degenerate footprint
         tris.push(idx[0], idx[1], idx[2]);
         idx.splice(1, 1);
       }
@@ -158,41 +160,30 @@
   }
 
   // ------------------------------------------------------------------------
-  // Shared Shader Uniforms (patched via onBeforeCompile on Terrain & Buildings)
+  // Shared Shader Uniforms (patched via onBeforeCompile on Terrain, Buildings & Sky)
   // ------------------------------------------------------------------------
   const SHARED_UNIFORMS = {
     uTime: { value: 0 },
     uStyle: { value: 0 }, // 0 = Real, 1 = Paper, 2 = Fantasy
-    uHolo: { value: 0 },  // 0..1 hologram blend
+    uHolo: { value: 0 },
     uSeaLevel: { value: 0 },
     uMaxElev: { value: 0.25 },
-    uPalette: {
-      value: Array.from({ length: 8 }, () => new THREE.Vector3(0.2, 0.7, 0.5)),
-    },
-    uWaterShallow: { value: hexToSrgbVec3("#1af0d2") },
-    uWaterMid: { value: hexToSrgbVec3("#00a6c7") },
-    uWaterDeep: { value: hexToSrgbVec3("#04254d") },
+    uSunDir: { value: new THREE.Vector3(0.55, 0.72, 0.42).normalize() },
+    uPalette: { value: Array.from({ length: 8 }, () => new THREE.Vector3(0.2, 0.7, 0.5)) },
+    uWaterShallow: { value: hexToSrgbVec3("#14e5d0") },
+    uWaterMid: { value: hexToSrgbVec3("#0082ad") },
+    uWaterDeep: { value: hexToSrgbVec3("#031938") },
     uPaperWaterShallow: { value: hexToSrgbVec3("#32f2db") },
-    uPaperWaterDeep: { value: hexToSrgbVec3("#0082b4") },
-    uBldWall: {
-      value: [hexToSrgbVec3("#fff9ef"), hexToSrgbVec3("#ffe6cf"), hexToSrgbVec3("#e5fbff")],
-    },
-    uBldRoof: {
-      value: [hexToSrgbVec3("#ff5d5d"), hexToSrgbVec3("#ff9f1c"), hexToSrgbVec3("#00b4d8")],
-    },
+    uPaperWaterDeep: { value: hexToSrgbVec3("#0074a8") },
+    uBldWall: { value: [hexToSrgbVec3("#fff9ef"), hexToSrgbVec3("#ffe6cf"), hexToSrgbVec3("#e5fbff")] },
+    uBldRoof: { value: [hexToSrgbVec3("#ff5d5d"), hexToSrgbVec3("#ff9f1c"), hexToSrgbVec3("#00b4d8")] },
   };
 
   function applyGroupPaletteUniforms(groupId) {
     const grp = window.ATLAS_GROUPS.find((g) => g.id === groupId) || window.ATLAS_GROUPS[0];
-    grp.paperPalette.forEach((hex, i) => {
-      SHARED_UNIFORMS.uPalette.value[i].copy(hexToSrgbVec3(hex));
-    });
-    grp.buildingPalette.walls.forEach((hex, i) => {
-      SHARED_UNIFORMS.uBldWall.value[i].copy(hexToSrgbVec3(hex));
-    });
-    grp.buildingPalette.roofs.forEach((hex, i) => {
-      SHARED_UNIFORMS.uBldRoof.value[i].copy(hexToSrgbVec3(hex));
-    });
+    grp.paperPalette.forEach((hex, i) => SHARED_UNIFORMS.uPalette.value[i].copy(hexToSrgbVec3(hex)));
+    grp.buildingPalette.walls.forEach((hex, i) => SHARED_UNIFORMS.uBldWall.value[i].copy(hexToSrgbVec3(hex)));
+    grp.buildingPalette.roofs.forEach((hex, i) => SHARED_UNIFORMS.uBldRoof.value[i].copy(hexToSrgbVec3(hex)));
     SHARED_UNIFORMS.uWaterShallow.value.copy(hexToSrgbVec3(grp.waterTheme.shallow));
     SHARED_UNIFORMS.uWaterMid.value.copy(hexToSrgbVec3(grp.waterTheme.mid));
     SHARED_UNIFORMS.uWaterDeep.value.copy(hexToSrgbVec3(grp.waterTheme.deep));
@@ -200,11 +191,168 @@
     SHARED_UNIFORMS.uPaperWaterDeep.value.copy(hexToSrgbVec3(grp.waterTheme.paperDeep));
   }
 
+  // ------------------------------------------------------------------------
+  // Cinematic Atmospheric Sky Dome + Pandora/LOTR Aurora & Starfield
+  // ------------------------------------------------------------------------
+  function buildSkyDome() {
+    const geo = new THREE.SphereGeometry(18, 36, 24);
+    const mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: SHARED_UNIFORMS,
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uStyle;
+        uniform float uHolo;
+        uniform vec3 uSunDir;
+        varying vec3 vDir;
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        void main() {
+          vec3 d = normalize(vDir);
+          float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
+          float horizon = pow(1.0 - abs(d.y), 4.5);
+
+          float wReal = clamp(1.0 - uStyle, 0.0, 1.0);
+          float wPaper = clamp(1.0 - abs(uStyle - 1.0), 0.0, 1.0);
+          float wFan = clamp(uStyle - 1.0, 0.0, 1.0);
+
+          // Real mode: Apple Maps twilight-ocean deep studio atmosphere + subtle golden sun halo
+          vec3 realZenith = vec3(0.018, 0.048, 0.115);
+          vec3 realMid    = vec3(0.032, 0.105, 0.215);
+          vec3 realHoriz  = vec3(0.085, 0.205, 0.315);
+          vec3 realSky = mix(realHoriz, realMid, smoothstep(0.42, 0.65, h));
+          realSky = mix(realSky, realZenith, smoothstep(0.62, 0.92, h));
+          float sunAmt = max(0.0, dot(d, normalize(uSunDir)));
+          realSky += vec3(0.55, 0.42, 0.25) * pow(sunAmt, 16.0) * 0.45;
+          realSky += vec3(0.18, 0.28, 0.36) * horizon * 0.25;
+
+          // Paper mode: vivid editorial cerulean-indigo gallery backdrop
+          vec3 paperZenith = vec3(0.045, 0.095, 0.24);
+          vec3 paperHoriz  = vec3(0.12, 0.25, 0.45);
+          vec3 paperSky = mix(paperHoriz, paperZenith, smoothstep(0.38, 0.88, h));
+          paperSky += vec3(0.28, 0.18, 0.38) * horizon * 0.3;
+
+          // Fantasy mode: Deep Pandora / Middle-earth Cosmos + Starfield + Animated Aurora Borealis!
+          vec3 fanZenith = vec3(0.014, 0.012, 0.048);
+          vec3 fanHoriz  = vec3(0.055, 0.035, 0.14);
+          vec3 fanSky = mix(fanHoriz, fanZenith, smoothstep(0.35, 0.85, h));
+
+          // Swirling cosmic nebula tint
+          float neb = 0.5 + 0.5 * sin(d.x * 4.5 + d.z * 3.5 + uTime * 0.08) * cos(d.y * 5.0 - d.x * 3.0);
+          fanSky += vec3(0.09, 0.03, 0.18) * neb * smoothstep(0.35, 0.78, h);
+
+          // Sweeping animated Aurora Borealis ribbons!
+          if (wFan > 0.01 && d.y > -0.15) {
+            float wave1 = sin(d.x * 5.2 + uTime * 0.38 + sin(d.z * 4.0) * 1.4);
+            float wave2 = cos(d.z * 6.4 - uTime * 0.29 + d.x * 2.5);
+            float curtain = smoothstep(0.55, 0.98, 0.5 + 0.5 * wave1 * wave2) * smoothstep(-0.05, 0.28, d.y) * smoothstep(0.88, 0.22, d.y);
+            vec3 aurCol = mix(vec3(0.05, 0.95, 0.78), vec3(0.68, 0.22, 0.98), 0.5 + 0.5 * sin(d.x * 3.0 + uTime * 0.25));
+            fanSky += aurCol * curtain * 0.65;
+          }
+
+          // Twinkling crisp starfield in Fantasy sky
+          if (wFan > 0.01 && d.y > 0.0) {
+            vec2 suv = floor(vec2(atan(d.z, d.x) * 42.0, asin(clamp(d.y, -1.0, 1.0)) * 42.0));
+            float sr = hash21(suv);
+            if (sr > 0.968) {
+              float tw = 0.45 + 0.55 * sin(uTime * (2.5 + fract(sr * 80.0) * 4.0) + sr * 40.0);
+              fanSky += vec3(0.82, 0.92, 1.0) * tw * smoothstep(0.02, 0.35, d.y) * 0.85;
+            }
+          }
+
+          vec3 col = realSky * wReal + paperSky * wPaper + fanSky * wFan;
+          if (uHolo > 0.01) {
+            col = mix(col, vec3(0.01, 0.07, 0.12), uHolo * 0.75);
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    return new THREE.Mesh(geo, mat);
+  }
+
+  // ------------------------------------------------------------------------
+  // Volumetric Drifting Cloud Wisps Layer
+  // ------------------------------------------------------------------------
+  function createCloudTexture() {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 60);
+    g.addColorStop(0, "rgba(255,255,255,0.62)");
+    g.addColorStop(0.45, "rgba(235,246,255,0.28)");
+    g.addColorStop(1, "rgba(220,240,255,0.0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  let _sharedCloudTex = null;
+
+  function buildCloudLayer(maxWorldY) {
+    if (!_sharedCloudTex) _sharedCloudTex = createCloudTexture();
+    const group = new THREE.Group();
+    const puffs = [];
+    const altBase = Math.max(0.14, maxWorldY * 0.92);
+
+    for (let i = 0; i < 14; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        map: _sharedCloudTex,
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false,
+        color: 0xf4f9ff,
+      });
+      const size = 0.22 + (i % 4) * 0.075;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(size * 1.45, size), mat);
+      m.rotation.x = -Math.PI / 2;
+      const x0 = ((i * 0.37) % 1.2) - 0.6;
+      const z0 = ((i * 0.53) % 1.2) - 0.6;
+      const y0 = altBase + (i % 3) * 0.028;
+      m.position.set(x0, y0, z0);
+      group.add(m);
+      puffs.push({ mesh: m, mat, x0, y0, z0, speed: 0.008 + (i % 3) * 0.004 });
+    }
+
+    return {
+      group,
+      update(t, styleVal) {
+        const isFan = styleVal > 1.3;
+        puffs.forEach((p, idx) => {
+          const x = ((p.x0 + t * p.speed + 0.85) % 1.7) - 0.85;
+          p.mesh.position.set(x, p.y0 + Math.sin(t * 0.5 + idx) * 0.006, p.z0);
+          const edgeFade = Math.max(0, 1 - Math.abs(x) / 0.82);
+          p.mat.opacity = (isFan ? 0.2 : 0.25) * edgeFade;
+          p.mat.color.setHex(isFan ? 0xa5b4fc : 0xf4f9ff);
+        });
+      },
+    };
+  }
+
+  // ------------------------------------------------------------------------
+  // Tier-1 PBR Terrain & Ocean Shader (onBeforeCompile + SHARED_UNIFORMS)
+  // ------------------------------------------------------------------------
   function createTerrainMaterial(satTexture) {
     const mat = new THREE.MeshStandardMaterial({
       map: satTexture,
-      roughness: 0.84,
-      metalness: 0.04,
+      roughness: 0.82,
+      metalness: 0.05,
     });
     mat.onBeforeCompile = function (shader) {
       Object.assign(shader.uniforms, SHARED_UNIFORMS);
@@ -238,6 +386,7 @@
           uniform float uHolo;
           uniform float uSeaLevel;
           uniform float uMaxElev;
+          uniform vec3 uSunDir;
           uniform vec3 uPalette[8];
           uniform vec3 uWaterShallow;
           uniform vec3 uWaterMid;
@@ -251,6 +400,10 @@
 
           vec3 toLin(vec3 srgb) {
             return pow(max(srgb, vec3(0.0)), vec3(2.2));
+          }
+          // Multi-octave organic FBM noise for natural water ripples & Pandora veins
+          float waveVal(vec2 p) {
+            return sin(p.x) * cos(p.y);
           }`
         )
         .replace(
@@ -258,107 +411,120 @@
           `#include <map_fragment>
           vec3 satLin = diffuseColor.rgb;
           vec3 satSrgb = pow(max(satLin, vec3(0.0001)), vec3(1.0 / 2.2));
+          float wReal = clamp(1.0 - uStyle, 0.0, 1.0);
           float wPaper = clamp(1.0 - abs(uStyle - 1.0), 0.0, 1.0);
           float wFantasy = clamp(uStyle - 1.0, 0.0, 1.0);
-          float wReal = clamp(1.0 - uStyle, 0.0, 1.0);
 
           float elevNorm = clamp((vWorldY - uSeaLevel) / max(0.015, uMaxElev), 0.0, 1.0);
           float slope = 1.0 - clamp(vWorldNorm.y, 0.0, 1.0);
+          vec3 viewDirW = normalize(cameraPosition - vWorldPos);
 
           if (vWaterDepth > 0.004) {
-            // === WATER COLOUR-GRADING (Turquoise Lagoons, Coral Shallows, Deep Ocean) ===
-            float organicWave = 0.018 * sin(vWorldPos.x * 28.0 + vWorldPos.z * 21.0) + 0.012 * cos(vWorldPos.x * 47.0 - vWorldPos.z * 39.0);
-            float d = clamp(vWaterDepth + organicWave * smoothstep(0.0, 0.15, vWaterDepth), 0.0, 1.0);
-            float caustic = sin(vWorldPos.x * 52.0 + uTime * 1.9) * cos(vWorldPos.z * 48.0 - uTime * 1.5);
-            float caustic2 = sin((vWorldPos.x + vWorldPos.z) * 74.0 - uTime * 2.4);
-            float reefShimmer = (0.5 + 0.5 * caustic * caustic2) * smoothstep(0.24, 0.0, d);
+            // === PHYSICALLY-BASED ANIMATED OCEAN SHADER ===
+            vec2 wp = vWorldPos.xz;
+            // Subtle organic warp breaks up geometric distance rings
+            float warp = 0.016 * sin(wp.x * 32.0 + wp.y * 23.0) + 0.011 * cos(wp.x * 57.0 - wp.y * 41.0);
+            float d = clamp(vWaterDepth + warp * smoothstep(0.0, 0.14, vWaterDepth), 0.0, 1.0);
 
-            vec3 cShallow = toLin(uWaterShallow) * 0.82;
-            vec3 cMid = toLin(uWaterMid) * 0.78;
-            vec3 cDeep = toLin(uWaterDeep);
+            // Multi-octave animated wave normal perturbation
+            float w1 = sin(wp.x * 78.0 + wp.y * 42.0 + uTime * 2.1);
+            float w2 = cos(wp.x * 54.0 - wp.y * 86.0 - uTime * 1.7);
+            float w3 = sin((wp.x - wp.y) * 124.0 + uTime * 2.9);
+            vec3 waveN = normalize(vec3((w1 + w3 * 0.45) * 0.065, 1.0, (w2 - w3 * 0.45) * 0.065));
 
-            vec3 realWater = mix(cShallow, cMid, smoothstep(0.01, 0.13, d));
-            realWater = mix(realWater, cDeep, smoothstep(0.11, 0.44, d));
-            // Blend subtle satellite reef detail right near shore
-            realWater = mix(realWater, satLin * vec3(0.85, 1.12, 1.18), 0.28 * smoothstep(0.22, 0.0, d));
-            realWater += vec3(0.14, 0.34, 0.38) * reefShimmer * 0.38;
-            // Crisp shoreline foam
-            float foam = smoothstep(0.032, 0.004, d) * (0.72 + 0.28 * sin(uTime * 3.0 + vWorldPos.x * 35.0));
-            realWater = mix(realWater, vec3(0.82, 0.96, 1.0), foam * 0.5);
+            // Physically-based Fresnel sky reflection & sun specular glint
+            float fresnel = pow(1.0 - max(dot(waveN, viewDirW), 0.0), 4.0);
+            vec3 reflDir = reflect(-viewDirW, waveN);
+            float sunSpec = pow(max(dot(reflDir, normalize(uSunDir)), 0.0), 92.0);
+            float caustic = pow(0.5 + 0.5 * w1 * w2, 2.0) * smoothstep(0.24, 0.0, d);
 
-            // Paper style water: vivid stepped turquoise-to-cobalt papercraft
-            float stepD = floor(clamp(d * 1.8, 0.0, 1.0) * 6.0) / 6.0;
-            vec3 paperWater = mix(toLin(uPaperWaterShallow) * 0.88, toLin(uPaperWaterDeep) * 0.82, smoothstep(0.0, 0.85, stepD));
-            float waveRing = smoothstep(0.06, 0.0, abs(fract(d * 12.0 - uTime * 0.14) - 0.5));
-            paperWater += vec3(0.10, 0.22, 0.26) * waveRing * smoothstep(0.42, 0.0, d);
-            paperWater = mix(paperWater, vec3(0.92, 0.99, 1.0), foam * 0.55);
+            // Real ocean: lush coral-reef turquoise hugging shore -> deep marine sapphire
+            vec3 cShallow = toLin(uWaterShallow) * 0.72;
+            vec3 cMid     = toLin(uWaterMid) * 0.65;
+            vec3 cDeep    = toLin(uWaterDeep) * 0.85;
+            vec3 realWater = mix(cShallow, cMid, smoothstep(0.008, 0.11, d));
+            realWater = mix(realWater, cDeep, smoothstep(0.09, 0.36, d));
+            // Keep natural reef color from Sentinel-2 right at shoreline
+            realWater = mix(realWater, satLin * vec3(0.85, 1.12, 1.16), 0.30 * smoothstep(0.18, 0.0, d));
+            realWater += vec3(0.12, 0.32, 0.36) * caustic * 0.35;
+            realWater = mix(realWater, vec3(0.14, 0.28, 0.48), fresnel * 0.52);
+            realWater += vec3(1.0, 0.92, 0.76) * sunSpec * 0.95;
 
-            // Fantasy style water: enchanted bioluminescent starry lagoon
-            vec3 fanShallow = toLin(vec3(0.10, 0.92, 0.84));
-            vec3 fanDeep = toLin(vec3(0.03, 0.08, 0.32));
-            vec3 fanWater = mix(fanShallow, fanDeep, smoothstep(0.015, 0.38, d));
-            float sparkle = pow(max(0.0, sin(vWorldPos.x * 92.0 + uTime * 1.4) * cos(vWorldPos.z * 88.0 - uTime * 1.8)), 8.0);
-            fanWater += vec3(0.28, 0.85, 0.95) * (reefShimmer * 0.55 + sparkle * 0.75);
-            fanWater = mix(fanWater, vec3(0.55, 1.0, 0.95), foam * 0.65);
+            // Delicate animated lapping surf foam right at water's edge
+            float surfWave = sin(d * 95.0 - uTime * 3.4 + w1 * 2.0);
+            float foam = smoothstep(0.026, 0.003, d) * (0.65 + 0.35 * surfWave);
+            realWater = mix(realWater, vec3(0.86, 0.97, 1.0), foam * 0.58);
+
+            // Paper style water: clean tactile stepped papercraft ocean
+            float stepD = floor(clamp(d * 2.2, 0.0, 1.0) * 6.0) / 6.0;
+            vec3 paperWater = mix(toLin(uPaperWaterShallow) * 0.82, toLin(uPaperWaterDeep) * 0.76, smoothstep(0.0, 0.85, stepD));
+            float paperRing = smoothstep(0.055, 0.0, abs(fract(d * 14.0 - uTime * 0.12) - 0.5));
+            paperWater += vec3(0.12, 0.24, 0.28) * paperRing * smoothstep(0.36, 0.0, d);
+            paperWater = mix(paperWater, vec3(0.95, 0.99, 1.0), foam * 0.62);
+
+            // Fantasy style water: Pandora bioluminescent midnight starry lagoon!
+            vec3 fanShallow = toLin(vec3(0.05, 0.88, 0.85));
+            vec3 fanMid     = toLin(vec3(0.03, 0.18, 0.42));
+            vec3 fanDeep    = toLin(vec3(0.015, 0.028, 0.11));
+            vec3 fanWater = mix(fanShallow, fanMid, smoothstep(0.01, 0.14, d));
+            fanWater = mix(fanWater, fanDeep, smoothstep(0.12, 0.42, d));
+            // Aurora reflection on dark starry water
+            vec3 auroraRefl = mix(vec3(0.06, 0.75, 0.68), vec3(0.45, 0.16, 0.85), 0.5 + 0.5 * sin(wp.x * 6.0 + uTime * 0.5));
+            fanWater = mix(fanWater, auroraRefl * 0.55, fresnel * 0.62);
+            float starGlint = pow(max(0.0, sin(wp.x * 110.0 + uTime * 1.5) * cos(wp.y * 105.0 - uTime * 1.9)), 10.0);
+            fanWater += vec3(0.22, 0.95, 0.95) * (caustic * 0.55 + starGlint * 1.1);
+            fanWater = mix(fanWater, vec3(0.35, 1.0, 0.96), foam * 0.72);
 
             diffuseColor.rgb = realWater * wReal + paperWater * wPaper + fanWater * wFantasy;
           } else {
-            // === LAND CLASSIFICATION ===
-            // Real style: vivid true-colour Sentinel-2 with crisp clarity
-            vec3 realLand = satLin * 1.08;
-
-            // Paper style: classify into 8 vivid classes using height, vegetation & sand detection
+            // === LAND SHADING ===
             float r = satSrgb.r, g = satSrgb.g, b = satSrgb.b;
             float lum = 0.299 * r + 0.587 * g + 0.114 * b;
             float maxC = max(r, max(g, b));
             float minC = min(r, min(g, b));
             float sat = (maxC - minC) / max(0.001, maxC);
 
-            // Vegetation, sand/beach, and urban/town indicators from Sentinel-2 RGB
-            float veg = smoothstep(0.015, 0.12, g - max(r * 0.96, b * 0.96));
-            float sand = smoothstep(0.42, 0.66, lum) * smoothstep(0.01, 0.16, r - b) * smoothstep(0.22, 0.02, elevNorm);
-            float town = smoothstep(0.30, 0.08, sat) * smoothstep(0.26, 0.58, lum) * smoothstep(0.28, 0.04, elevNorm);
+            // Real style: rich Apple Maps satellite grading + crisp micro-contrast & golden-hour slope depth
+            float gray = dot(satLin, vec3(0.299, 0.587, 0.114));
+            vec3 realLand = mix(vec3(gray), satLin, 1.18);
+            // Subtle cliff rock highlight & warm sunlit rim
+            realLand *= (0.94 + 0.14 * clamp(dot(vWorldNorm, normalize(uSunDir)), 0.0, 1.0));
+            realLand = mix(realLand, realLand * vec3(1.06, 1.02, 0.95), smoothstep(0.45, 0.92, elevNorm) * 0.35);
 
-            vec3 cLowland  = toLin(uPalette[0]);
-            vec3 cPark     = toLin(uPalette[1]);
-            vec3 cBeach    = toLin(uPalette[2]);
-            vec3 cTown     = toLin(uPalette[3]);
-            vec3 cHills    = toLin(uPalette[4]);
-            vec3 cHighland = toLin(uPalette[5]);
-            vec3 cRock     = toLin(uPalette[6]);
-            vec3 cSummit   = toLin(uPalette[7]);
+            // Paper style: vivid saturated papercraft diorama using exact per-region hex palettes (pow 2.2)
+            float veg = smoothstep(0.015, 0.11, g - max(r * 0.96, b * 0.96));
+            float sand = smoothstep(0.40, 0.64, lum) * smoothstep(0.01, 0.15, r - b) * smoothstep(0.24, 0.02, elevNorm);
+            float town = smoothstep(0.30, 0.08, sat) * smoothstep(0.25, 0.58, lum) * smoothstep(0.28, 0.04, elevNorm);
 
-            vec3 paperCol = cLowland;
-            paperCol = mix(paperCol, cPark, veg * 0.88);
-            paperCol = mix(paperCol, cTown, town * 0.78);
-            paperCol = mix(paperCol, cBeach, sand * 0.92);
-            paperCol = mix(paperCol, cHills, smoothstep(0.14, 0.34, elevNorm));
-            paperCol = mix(paperCol, cHighland, smoothstep(0.36, 0.60, elevNorm));
-            paperCol = mix(paperCol, cRock, max(smoothstep(0.58, 0.78, elevNorm), smoothstep(0.28, 0.58, slope) * 0.85));
-            paperCol = mix(paperCol, cSummit, smoothstep(0.76, 0.94, elevNorm));
+            vec3 paperCol = toLin(uPalette[0]);
+            paperCol = mix(paperCol, toLin(uPalette[1]), veg * 0.88);
+            paperCol = mix(paperCol, toLin(uPalette[3]), town * 0.78);
+            paperCol = mix(paperCol, toLin(uPalette[2]), sand * 0.92);
+            paperCol = mix(paperCol, toLin(uPalette[4]), smoothstep(0.14, 0.34, elevNorm));
+            paperCol = mix(paperCol, toLin(uPalette[5]), smoothstep(0.36, 0.60, elevNorm));
+            paperCol = mix(paperCol, toLin(uPalette[6]), max(smoothstep(0.58, 0.78, elevNorm), smoothstep(0.26, 0.55, slope) * 0.85));
+            paperCol = mix(paperCol, toLin(uPalette[7]), smoothstep(0.76, 0.94, elevNorm));
 
-            // Crisp papercraft stepped contour terraces & tactile matte paper grain
-            float contourPhase = fract(elevNorm * 14.0);
-            float contourLine = smoothstep(0.06, 0.0, contourPhase) + smoothstep(0.94, 1.0, contourPhase);
-            paperCol *= (0.93 + 0.07 * floor(elevNorm * 14.0) / 14.0);
-            paperCol = mix(paperCol, paperCol * 1.18 + vec3(0.02), contourLine * 0.32);
+            // Crisp stepped topographic paper terraces
+            float contourPhase = fract(elevNorm * 16.0);
+            float contourLine = smoothstep(0.055, 0.0, contourPhase) + smoothstep(0.945, 1.0, contourPhase);
+            paperCol *= (0.86 + 0.14 * floor(elevNorm * 16.0) / 16.0);
+            paperCol = mix(paperCol, paperCol * 1.15 + vec3(0.015), contourLine * 0.32);
 
-            // Fantasy style: enchanted storybook glowing terrain
-            vec3 fanLow  = toLin(vec3(0.09, 0.56, 0.45));
-            vec3 fanPark = toLin(vec3(0.05, 0.82, 0.55));
-            vec3 fanMid  = toLin(vec3(0.24, 0.22, 0.74));
-            vec3 fanHigh = toLin(vec3(0.58, 0.28, 0.92));
-            vec3 fanPeak = toLin(vec3(0.86, 0.92, 1.0));
-            vec3 fanCol = mix(fanLow, fanPark, veg);
-            fanCol = mix(fanCol, toLin(vec3(0.98, 0.82, 0.36)), sand * 0.75);
-            fanCol = mix(fanCol, fanMid, smoothstep(0.18, 0.48, elevNorm));
-            fanCol = mix(fanCol, fanHigh, smoothstep(0.46, 0.76, elevNorm));
-            fanCol = mix(fanCol, fanPeak, smoothstep(0.76, 0.95, elevNorm));
+            // === FANTASY WORLD: AVATAR PANDORA + LORD OF THE RINGS + GAME OF THRONES ===
+            // Deep twilight obsidian-sapphire valleys so bioluminescence EXPLODES!
+            vec3 fanObsidian = toLin(vec3(0.045, 0.075, 0.165)); // Westeros/Pandora deep dusk valley
+            vec3 fanForest   = toLin(vec3(0.035, 0.32, 0.28));   // Deep emerald Pandora jungle
+            vec3 fanSand     = toLin(vec3(0.42, 0.31, 0.16));    // Moonlit Valyrian golden dunes
+            vec3 fanRidge    = toLin(vec3(0.16, 0.10, 0.36));    // Amethyst mountain flanks
+            vec3 fanCliff    = toLin(vec3(0.09, 0.07, 0.14));    // Dragonstone volcanic basalt cliffs
+            vec3 fanPeak     = toLin(vec3(0.68, 0.78, 0.98));    // Starlit Misty Mountains summits
 
-            // Glowing bioluminescent ley-line contours
-            float pulse = 0.6 + 0.4 * sin(uTime * 2.2 - elevNorm * 10.0);
-            float ley = smoothstep(0.07, 0.0, abs(fract(elevNorm * 9.0 - uTime * 0.04) - 0.5));
-            fanCol += toLin(vec3(0.18, 0.98, 0.88)) * ley * 0.42 * pulse;
+            vec3 fanCol = mix(fanObsidian, fanForest, veg * 0.95);
+            fanCol = mix(fanCol, fanSand, sand * 0.85);
+            fanCol = mix(fanCol, fanRidge, smoothstep(0.16, 0.52, elevNorm));
+            fanCol = mix(fanCol, fanCliff, smoothstep(0.24, 0.58, slope) * 0.78);
+            fanCol = mix(fanCol, fanPeak, smoothstep(0.72, 0.95, elevNorm));
 
             diffuseColor.rgb = realLand * wReal + paperCol * wPaper + fanCol * wFantasy;
           }`
@@ -369,29 +535,47 @@
           float wFanEm = clamp(uStyle - 1.0, 0.0, 1.0);
           if (wFanEm > 0.01) {
             float en = clamp((vWorldY - uSeaLevel) / max(0.015, uMaxElev), 0.0, 1.0);
-            float glowBand = smoothstep(0.65, 1.0, en) * 0.22;
-            totalEmissiveRadiance += vec3(0.16, 0.42, 0.55) * glowBand * wFanEm;
-            if (vWaterDepth > 0.004) {
-              totalEmissiveRadiance += vec3(0.04, 0.28, 0.36) * smoothstep(0.35, 0.0, vWaterDepth) * wFanEm;
+            float sl = 1.0 - clamp(vWorldNorm.y, 0.0, 1.0);
+            vec2 wp = vWorldPos.xz;
+            if (vWaterDepth <= 0.004) {
+              // Bioluminescent Pandora Eywa neural forest veins & golden runic ley-lines!
+              float veinNoise = sin(wp.x * 42.0 + sin(wp.y * 28.0) * 2.2) * cos(wp.y * 38.0 - sin(wp.x * 24.0) * 2.0);
+              float bioVeins = smoothstep(0.86, 0.98, abs(veinNoise)) * smoothstep(0.65, 0.02, en);
+              float leyPulse = 0.55 + 0.45 * sin(uTime * 2.1 - en * 12.0 + wp.x * 8.0);
+              float leyLines = smoothstep(0.055, 0.0, abs(fract(en * 10.0 - uTime * 0.025) - 0.5));
+              // Molten amber/gold volcanic ridge fissures on steep cliffs (GoT Dragonstone / Mount Doom touch)
+              float magmaGlow = smoothstep(0.32, 0.65, sl) * smoothstep(0.35, 0.82, en) * (0.6 + 0.4 * sin(uTime * 2.6 + wp.x * 18.0));
+
+              vec3 eywaCyan = vec3(0.06, 0.95, 0.85) * (bioVeins * 0.85 + leyLines * 0.45) * leyPulse;
+              vec3 valyrianGold = vec3(1.0, 0.48, 0.12) * magmaGlow * 0.58;
+              vec3 summitAura = vec3(0.45, 0.68, 1.0) * smoothstep(0.74, 1.0, en) * 0.34;
+              totalEmissiveRadiance += (eywaCyan + valyrianGold + summitAura) * wFanEm;
+            } else {
+              // Glowing bioluminescent shoreline tide
+              float bioShore = smoothstep(0.16, 0.0, vWaterDepth) * (0.65 + 0.35 * sin(uTime * 2.4 + wp.x * 20.0));
+              totalEmissiveRadiance += vec3(0.04, 0.52, 0.58) * bioShore * wFanEm;
             }
           }
           if (uHolo > 0.005) {
-            float scan = 0.5 + 0.5 * sin(gl_FragCoord.y * 1.45 - uTime * 6.0);
-            float grid = smoothstep(0.95, 1.0, max(abs(sin(vWorldPos.x * 38.0)), abs(sin(vWorldPos.z * 38.0))));
-            vec3 holoCyan = vec3(0.06, 0.88, 1.0);
-            diffuseColor.rgb = mix(diffuseColor.rgb, holoCyan * (0.28 + 0.72 * dot(diffuseColor.rgb, vec3(0.35, 0.5, 0.25))), uHolo * 0.62);
-            totalEmissiveRadiance += holoCyan * (0.14 + 0.14 * scan + 0.22 * grid) * uHolo;
+            float scan = 0.5 + 0.5 * sin(gl_FragCoord.y * 1.5 - uTime * 6.5);
+            float grid = smoothstep(0.955, 1.0, max(abs(sin(vWorldPos.x * 42.0)), abs(sin(vWorldPos.z * 42.0))));
+            vec3 holoCyan = vec3(0.06, 0.90, 1.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb, holoCyan * (0.26 + 0.74 * dot(diffuseColor.rgb, vec3(0.35, 0.5, 0.25))), uHolo * 0.64);
+            totalEmissiveRadiance += holoCyan * (0.14 + 0.14 * scan + 0.26 * grid) * uHolo;
           }`
         );
     };
     return mat;
   }
 
+  // ------------------------------------------------------------------------
+  // Architectural Glass & Vivid Papercraft Building Material
+  // ------------------------------------------------------------------------
   function createBuildingMaterial() {
     const mat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      roughness: 0.55,
-      metalness: 0.12,
+      roughness: 0.36,
+      metalness: 0.26,
     });
     mat.onBeforeCompile = function (shader) {
       Object.assign(shader.uniforms, SHARED_UNIFORMS);
@@ -402,9 +586,11 @@
           attribute float aIsRoof;
           attribute float aSeed;
           attribute float aHeightNorm;
+          attribute float aLocalY;
           varying float vIsRoof;
           varying float vSeed;
           varying float vHeightNorm;
+          varying float vLocalY;
           varying vec3 vWorldPos;`
         )
         .replace(
@@ -413,6 +599,7 @@
           vIsRoof = aIsRoof;
           vSeed = aSeed;
           vHeightNorm = aHeightNorm;
+          vLocalY = aLocalY;
           vWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`
         );
 
@@ -428,6 +615,7 @@
           varying float vIsRoof;
           varying float vSeed;
           varying float vHeightNorm;
+          varying float vLocalY;
           varying vec3 vWorldPos;
           vec3 toLinB(vec3 srgb) { return pow(max(srgb, vec3(0.0)), vec3(2.2)); }`
         )
@@ -435,29 +623,44 @@
           "#include <color_fragment>",
           `#include <color_fragment>
           float wPaperB = clamp(1.0 - abs(uStyle - 1.0), 0.0, 1.0);
-          // Real style: sleek sunlit ivory/sandstone & glass skyscraper tint
-          vec3 realWall = mix(toLinB(vec3(0.86, 0.84, 0.80)), toLinB(vec3(0.68, 0.82, 0.94)), smoothstep(0.12, 0.65, vHeightNorm));
-          vec3 realRoof = toLinB(vec3(0.94, 0.93, 0.90));
-          // Subtle glass floor bands on taller towers
-          float floors = smoothstep(0.45, 0.55, fract(vWorldPos.y * 165.0)) * smoothstep(0.08, 0.25, vHeightNorm) * (1.0 - vIsRoof);
-          realWall = mix(realWall, realWall * 0.78, floors * 0.35);
-          vec3 realCol = mix(realWall, realRoof, vIsRoof);
+          // Grounded contact ambient occlusion near base of every building
+          float baseAO = mix(0.62, 1.0, smoothstep(0.0, 0.35, vLocalY));
 
-          // Paper style: contrasting vivid walls and roofs per region!
+          // Real style: Apple Maps 3D architectural limestone, glass curtain walls & sunlit windows
+          vec3 lowTone = mix(toLinB(vec3(0.84, 0.80, 0.74)), toLinB(vec3(0.76, 0.78, 0.82)), vSeed);
+          vec3 glassTone = mix(toLinB(vec3(0.32, 0.56, 0.76)), toLinB(vec3(0.55, 0.76, 0.90)), vLocalY);
+          vec3 realWall = mix(lowTone, glassTone, smoothstep(0.08, 0.45, vHeightNorm));
+
+          // Crisp architectural floor bands & vertical mullion rhythm on skyscrapers
+          float floorBand = smoothstep(0.38, 0.52, fract(vWorldPos.y * 210.0));
+          float colBand = smoothstep(0.45, 0.6, fract((vWorldPos.x + vWorldPos.z) * 180.0));
+          float glassMask = smoothstep(0.06, 0.22, vHeightNorm) * (1.0 - vIsRoof);
+          realWall = mix(realWall, realWall * 0.72, floorBand * glassMask * 0.42);
+          realWall = mix(realWall, realWall * 1.15, colBand * (1.0 - floorBand) * glassMask * 0.22);
+
+          vec3 realRoof = mix(toLinB(vec3(0.88, 0.86, 0.83)), toLinB(vec3(0.78, 0.86, 0.94)), smoothstep(0.25, 0.7, vHeightNorm));
+          vec3 realCol = mix(realWall, realRoof, vIsRoof) * baseAO;
+
+          // Paper style: vivid saturated contrasting papercraft walls & roofs per region!
           vec3 pWall = vSeed < 0.33 ? toLinB(uBldWall[0]) : (vSeed < 0.66 ? toLinB(uBldWall[1]) : toLinB(uBldWall[2]));
           vec3 pRoof = vSeed < 0.33 ? toLinB(uBldRoof[0]) : (vSeed < 0.66 ? toLinB(uBldRoof[1]) : toLinB(uBldRoof[2]));
-          vec3 paperCol = mix(pWall, pRoof, vIsRoof);
+          vec3 paperCol = mix(pWall, pRoof, vIsRoof) * mix(0.8, 1.0, baseAO);
 
           diffuseColor.rgb = mix(realCol, paperCol, wPaperB);`
         )
         .replace(
           "#include <emissivemap_fragment>",
           `#include <emissivemap_fragment>
+          // Subtle warm golden-hour window shimmer on tall Real skyscrapers
+          float tallGlass = smoothstep(0.14, 0.55, vHeightNorm) * (1.0 - vIsRoof) * clamp(1.0 - uStyle, 0.0, 1.0);
+          float winSpark = smoothstep(0.65, 0.95, sin(vWorldPos.y * 320.0 + vSeed * 40.0) * cos((vWorldPos.x - vWorldPos.z) * 260.0));
+          totalEmissiveRadiance += vec3(0.85, 0.72, 0.45) * winSpark * tallGlass * 0.14;
+
           if (uHolo > 0.005) {
-            float scan = 0.5 + 0.5 * sin(gl_FragCoord.y * 1.45 - uTime * 6.0);
+            float scan = 0.5 + 0.5 * sin(gl_FragCoord.y * 1.5 - uTime * 6.5);
             vec3 holoCyan = vec3(0.1, 0.92, 1.0);
-            diffuseColor.rgb = mix(diffuseColor.rgb, holoCyan * (0.4 + 0.6 * vIsRoof), uHolo * 0.68);
-            totalEmissiveRadiance += holoCyan * (0.2 + 0.22 * vIsRoof + 0.14 * scan) * uHolo;
+            diffuseColor.rgb = mix(diffuseColor.rgb, holoCyan * (0.38 + 0.62 * vIsRoof), uHolo * 0.7);
+            totalEmissiveRadiance += holoCyan * (0.22 + 0.24 * vIsRoof + 0.14 * scan) * uHolo;
           }`
         );
     };
@@ -465,7 +668,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // Build Extruded Buildings (Merged Single BufferGeometry)
+  // Build Extruded Buildings (Merged Single BufferGeometry + Real Shadows)
   // ------------------------------------------------------------------------
   function buildBuildingsMesh(bldB64, demDm, demW, demH, worldW, worldD, yScale, vExag, seaLevel) {
     if (!bldB64 || bldB64.length < 12) return null;
@@ -479,19 +682,13 @@
       const c = Math.max(0, Math.min(demW - 1, Math.round(nxNorm * (demW - 1))));
       const r = Math.max(0, Math.min(demH - 1, Math.round(nyNorm * (demH - 1))));
       const dm = demDm[r * demW + c];
-      if (dm <= 0) return seaLevel;
-      return dm * 0.1 * yScale * vExag;
+      return dm <= 0 ? seaLevel : dm * 0.1 * yScale * vExag;
     }
 
-    // First pass: estimate vertex capacity and collect valid polygons
-    const pos = [];
-    const norm = [];
-    const isRoof = [];
-    const seeds = [];
-    const hNorms = [];
-
+    const pos = [], norm = [], isRoof = [], seeds = [], hNorms = [], localY = [];
     let off = 8;
-    const bldVExag = Math.max(1.0, vExag * 0.85);
+    const bldVExag = Math.max(1.0, vExag * 0.9);
+
     for (let i = 0; i < count; i++) {
       if (off + 4 > dv.byteLength) break;
       const numPts = dv.getUint16(off, true);
@@ -512,50 +709,45 @@
       if (numPts < 3) continue;
       cx /= numPts;
       cy /= numPts;
-
-      // Ensure consistent CCW winding in XZ plane
       if (polyArea2(pts) < 0) pts.reverse();
 
       const baseY = sampleDemY(cx, cy) - 0.002;
       const hMeters = heightDm * 0.1;
-      const hWorld = Math.max(0.0025, hMeters * yScale * bldVExag);
+      const hWorld = Math.max(0.0026, hMeters * yScale * bldVExag);
       const topY = baseY + hWorld;
       const seed = ((i * 2654435761) >>> 0) / 4294967295.0;
-      const hNorm = Math.min(1.0, hMeters / 260.0);
+      const hNorm = Math.min(1.0, hMeters / 240.0);
 
-      // Roof triangles (ear-clipped)
       const tris = triangulate2D(pts);
       for (let t = 0; t < tris.length; t += 3) {
         const a = pts[tris[t]], b = pts[tris[t + 1]], c = pts[tris[t + 2]];
-        // Wind roof CCW looking from +Y (normal = 0, +1, 0)
         pos.push(a[0], topY, a[1], c[0], topY, c[1], b[0], topY, b[1]);
         norm.push(0, 1, 0, 0, 1, 0, 0, 1, 0);
         isRoof.push(1, 1, 1);
         seeds.push(seed, seed, seed);
         hNorms.push(hNorm, hNorm, hNorm);
+        localY.push(1, 1, 1);
       }
 
-      // Extruded wall quads
       for (let p = 0; p < numPts; p++) {
-        const a = pts[p];
-        const b = pts[(p + 1) % numPts];
+        const a = pts[p], b = pts[(p + 1) % numPts];
         const dx = b[0] - a[0], dz = b[1] - a[1];
         const len = Math.hypot(dx, dz) || 1;
-        // Outward normal for CCW polygon in (x, z)
         const nx = dz / len, nz = -dx / len;
 
-        // Triangle 1
         pos.push(a[0], baseY, a[1], b[0], baseY, b[1], b[0], topY, b[1]);
         norm.push(nx, 0, nz, nx, 0, nz, nx, 0, nz);
         isRoof.push(0, 0, 0);
         seeds.push(seed, seed, seed);
         hNorms.push(hNorm, hNorm, hNorm);
-        // Triangle 2
+        localY.push(0, 0, 1);
+
         pos.push(a[0], baseY, a[1], b[0], topY, b[1], a[0], topY, a[1]);
         norm.push(nx, 0, nz, nx, 0, nz, nx, 0, nz);
         isRoof.push(0, 0, 0);
         seeds.push(seed, seed, seed);
         hNorms.push(hNorm, hNorm, hNorm);
+        localY.push(0, 1, 1);
       }
     }
 
@@ -566,18 +758,21 @@
     geom.setAttribute("aIsRoof", new THREE.Float32BufferAttribute(isRoof, 1));
     geom.setAttribute("aSeed", new THREE.Float32BufferAttribute(seeds, 1));
     geom.setAttribute("aHeightNorm", new THREE.Float32BufferAttribute(hNorms, 1));
+    geom.setAttribute("aLocalY", new THREE.Float32BufferAttribute(localY, 1));
     const mesh = new THREE.Mesh(geom, createBuildingMaterial());
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     return mesh;
   }
 
   // ------------------------------------------------------------------------
-  // Build Diorama Skirt / Pedestal under Terrain Edges
+  // Precision Apple-Hardware Obsidian & Titanium Floating Diorama Plinth
   // ------------------------------------------------------------------------
-  function buildDioramaSkirt(demDm, demW, demH, worldW, worldD, yScale, vExag, seaLevel) {
-    const baseDepth = -0.055;
-    const pos = [];
-    const norm = [];
+  function buildDioramaPlinth(demDm, demW, demH, worldW, worldD, yScale, vExag, seaLevel) {
+    const group = new THREE.Group();
+    const baseDepth = -0.052;
+    const pos = [], norm = [];
 
     function getY(c, r) {
       const dm = demDm[r * demW + c];
@@ -609,15 +804,50 @@
     addStrip(east, 1, 0);
     addStrip(west.reverse(), -1, 0);
 
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    geom.setAttribute("normal", new THREE.Float32BufferAttribute(norm, 3));
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0x0c1e38,
-      roughness: 0.72,
-      metalness: 0.25,
+    const skirtGeo = new THREE.BufferGeometry();
+    skirtGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    skirtGeo.setAttribute("normal", new THREE.Float32BufferAttribute(norm, 3));
+    const skirtMat = new THREE.MeshStandardMaterial({
+      color: 0x091326,
+      roughness: 0.35,
+      metalness: 0.65,
     });
-    return new THREE.Mesh(geom, mat);
+    group.add(new THREE.Mesh(skirtGeo, skirtMat));
+
+    // Sleek brushed-titanium bottom bezel rim
+    const bezelGeo = new THREE.BoxGeometry(worldW + 0.018, 0.014, worldD + 0.018);
+    const bezelMat = new THREE.MeshStandardMaterial({
+      color: 0x1e2c44,
+      roughness: 0.28,
+      metalness: 0.85,
+      emissive: 0x0b2a48,
+      emissiveIntensity: 0.35,
+    });
+    const bezel = new THREE.Mesh(bezelGeo, bezelMat);
+    bezel.position.y = baseDepth - 0.006;
+    group.add(bezel);
+
+    // Subtle floating holographic under-glow halo
+    const glowCanvas = document.createElement("canvas");
+    glowCanvas.width = 128;
+    glowCanvas.height = 128;
+    const gctx = glowCanvas.getContext("2d");
+    const grad = gctx.createRadialGradient(64, 64, 14, 64, 64, 62);
+    grad.addColorStop(0, "rgba(34, 245, 216, 0.42)");
+    grad.addColorStop(0.55, "rgba(56, 189, 248, 0.14)");
+    grad.addColorStop(1, "rgba(10, 20, 40, 0)");
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, 128, 128);
+    const glowTex = new THREE.CanvasTexture(glowCanvas);
+    const halo = new THREE.Mesh(
+      new THREE.PlaneGeometry(worldW * 1.48, worldD * 1.48),
+      new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    halo.rotation.x = -Math.PI / 2;
+    halo.position.y = baseDepth - 0.018;
+    group.add(halo);
+
+    return group;
   }
 
   // ------------------------------------------------------------------------
@@ -638,23 +868,21 @@
     if (viewBundle.satImg && viewBundle.satImg.naturalWidth > 0) {
       const iw = viewBundle.satImg.naturalWidth;
       const ih = viewBundle.satImg.naturalHeight;
-      const cropW = Math.round(iw * 0.28);
+      const cropW = Math.round(iw * 0.26);
       const cropH = Math.round(cropW * (400 / 640));
       const sx = Math.max(0, Math.min(iw - cropW, Math.round(u * iw - cropW * 0.5)));
       const sy = Math.max(0, Math.min(ih - cropH, Math.round(v * ih - cropH * 0.5)));
       ctx.drawImage(viewBundle.satImg, sx, sy, cropW, cropH, 0, 0, canvas.width, canvas.height);
     }
 
-    // Subtle elevation hillshade + holographic crosshair overlay
     const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, "rgba(6, 20, 42, 0.22)");
+    grad.addColorStop(0, "rgba(6, 20, 42, 0.2)");
     grad.addColorStop(0.55, "rgba(6, 20, 42, 0.0)");
-    grad.addColorStop(1, "rgba(4, 14, 30, 0.65)");
+    grad.addColorStop(1, "rgba(4, 14, 30, 0.68)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Target reticle at center
-    ctx.strokeStyle = "rgba(34, 245, 216, 0.85)";
+    ctx.strokeStyle = "rgba(34, 245, 216, 0.9)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(320, 200, 22, 0, Math.PI * 2);
@@ -676,28 +904,27 @@
     scene: null,
     camera: null,
     worldRoot: null,
+    sunLight: null,
+    hemiLight: null,
+    rimLight: null,
 
-    // View LRU Cache (strict max 2 views in GPU memory!)
-    viewCache: new Map(),
+    viewCache: new Map(), // Strict LRU max 2 views
     activeBundle: null,
     currentViewId: "mahe",
     loadToken: 0,
 
-    // Style: 0 = Real, 1 = Paper, 2 = Fantasy
     targetStyle: 0,
     styleName: ["real", "paper", "fantasy"],
 
-    // Camera spherical orbit state
     camTarget: new THREE.Vector3(0, 0.03, 0),
     camTargetGoal: new THREE.Vector3(0, 0.03, 0),
-    camAz: -32 * Math.PI / 180,
+    camAz: -52 * Math.PI / 180,
     camAzGoal: -32 * Math.PI / 180,
-    camEl: 38 * Math.PI / 180,
+    camEl: 48 * Math.PI / 180,
     camElGoal: 38 * Math.PI / 180,
-    camDist: 1.24,
+    camDist: 1.55,
     camDistGoal: 1.24,
 
-    // Hologram head-tracking parallax state
     holoActive: false,
     holoStream: null,
     holoVideo: null,
@@ -710,7 +937,6 @@
     holoHeadXGoal: 0,
     holoHeadYGoal: 0,
 
-    // Adaptive DPR & loop state
     dprCurrent: Math.min(window.devicePixelRatio || 1, 2),
     fpsFrames: 0,
     fpsLast: performance.now(),
@@ -718,7 +944,6 @@
     contextLost: false,
     rafId: 0,
 
-    // HUD collision avoidance (measured every 0.5 s, NOT every frame!)
     hudRects: [],
     lastHudMeasure: 0,
     labelEls: [],
@@ -752,7 +977,7 @@
       App.renderer = new THREE.WebGLRenderer({
         canvas: App.canvas,
         antialias: true,
-        alpha: true,
+        alpha: false,
         powerPreference: "high-performance",
       });
     } catch (_) {
@@ -764,25 +989,40 @@
     App.renderer.setPixelRatio(App.dprCurrent);
     App.renderer.outputEncoding = THREE.sRGBEncoding;
     App.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    App.renderer.toneMappingExposure = 1.08;
+    App.renderer.toneMappingExposure = 1.05;
+    App.renderer.shadowMap.enabled = true;
+    App.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     App.scene = new THREE.Scene();
-    App.camera = new THREE.PerspectiveCamera(42, 1, 0.01, 40);
+    App.camera = new THREE.PerspectiveCamera(40, 1, 0.01, 45);
 
-    // Rich sunlit + sky bounce lighting
-    const hemi = new THREE.HemisphereLight(0xdff4ff, 0x162944, 0.85);
-    App.scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xfff6e5, 1.35);
-    sun.position.set(1.8, 3.2, 2.2);
-    App.scene.add(sun);
-    const rim = new THREE.DirectionalLight(0x38bdf8, 0.45);
-    rim.position.set(-2.5, 1.4, -2.0);
-    App.scene.add(rim);
+    // Physical Sky Dome + Pandora Aurora Starfield
+    App.scene.add(buildSkyDome());
+
+    // Cinematic 3-point lighting with real directional sun shadows
+    App.hemiLight = new THREE.HemisphereLight(0xdff5ff, 0x11223d, 0.78);
+    App.scene.add(App.hemiLight);
+
+    App.sunLight = new THREE.DirectionalLight(0xfff2da, 1.48);
+    App.sunLight.position.set(1.9, 2.5, 1.5);
+    App.sunLight.castShadow = true;
+    App.sunLight.shadow.mapSize.set(1024, 1024);
+    App.sunLight.shadow.camera.near = 0.5;
+    App.sunLight.shadow.camera.far = 7.0;
+    App.sunLight.shadow.camera.left = -1.1;
+    App.sunLight.shadow.camera.right = 1.1;
+    App.sunLight.shadow.camera.top = 1.1;
+    App.sunLight.shadow.camera.bottom = -1.1;
+    App.sunLight.shadow.bias = -0.0005;
+    App.scene.add(App.sunLight);
+
+    App.rimLight = new THREE.DirectionalLight(0x38bdf8, 0.52);
+    App.rimLight.position.set(-2.2, 1.3, -1.8);
+    App.scene.add(App.rimLight);
 
     App.worldRoot = new THREE.Group();
     App.scene.add(App.worldRoot);
 
-    // WebGL Context Loss & Restore
     App.canvas.addEventListener("webglcontextlost", (e) => {
       e.preventDefault();
       App.contextLost = true;
@@ -815,24 +1055,22 @@
     App.renderer.setSize(w, h, false);
     App.camera.aspect = w / h;
     App.camera.updateProjectionMatrix();
-    App.lastHudMeasure = 0; // force HUD re-measure after resize
+    App.lastHudMeasure = 0;
   }
 
   // ------------------------------------------------------------------------
-  // LRU View Cache (Max 2 Views in Memory, Clean GPU Disposal)
+  // LRU View Cache (Max 2 Views in GPU Memory)
   // ------------------------------------------------------------------------
   function disposeViewBundle(bundle) {
     if (!bundle) return;
-    if (bundle.group3D && bundle.group3D.parent) {
-      bundle.group3D.parent.remove(bundle.group3D);
-    }
+    if (bundle.group3D && bundle.group3D.parent) bundle.group3D.parent.remove(bundle.group3D);
     if (bundle.group3D) {
       bundle.group3D.traverse((obj) => {
         if (obj.geometry) obj.geometry.dispose();
         if (obj.material) {
           const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
           mats.forEach((m) => {
-            if (m.map) m.map.dispose();
+            if (m.map && m.map !== _sharedCloudTex) m.map.dispose();
             m.dispose();
           });
         }
@@ -849,7 +1087,6 @@
   function putViewInLRU(id, bundle) {
     if (App.viewCache.has(id)) App.viewCache.delete(id);
     App.viewCache.set(id, bundle);
-    // Strict LRU limit: keep at most 2 views in memory!
     while (App.viewCache.size > 2) {
       const oldestKey = App.viewCache.keys().next().value;
       if (oldestKey === id) break;
@@ -859,9 +1096,6 @@
     }
   }
 
-  // ------------------------------------------------------------------------
-  // Load & Build a View Bundle from data/<viewId>/
-  // ------------------------------------------------------------------------
   function loadImage(url) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -872,6 +1106,9 @@
     });
   }
 
+  // ------------------------------------------------------------------------
+  // Build View Bundle (320x320 Terrain + Buildings + Plinth + Clouds + Fantasy)
+  // ------------------------------------------------------------------------
   async function buildViewBundle(viewDef) {
     const base = `data/${viewDef.id}`;
     const [meta, demTxt, bldTxt, satImg] = await Promise.all([
@@ -886,19 +1123,17 @@
     const demW = meta.demW;
     const demH = meta.demH;
 
-    // Preserve real geographic aspect ratio (cos(midLat) lon scaling)
     const [lonMin, latMin, lonMax, latMax] = meta.bounds;
     const midLat = (latMin + latMax) * 0.5;
     const widthM = (lonMax - lonMin) * 111320 * Math.cos((midLat * Math.PI) / 180);
     const heightM = (latMax - latMin) * 111320;
     const maxSpanM = Math.max(widthM, heightM);
-    const worldW = (widthM / maxSpanM) * 1.4;
-    const worldD = (heightM / maxSpanM) * 1.4;
-    const yScale = 1.4 / maxSpanM;
+    const worldW = (widthM / maxSpanM) * 1.42;
+    const worldD = (heightM / maxSpanM) * 1.42;
+    const yScale = 1.42 / maxSpanM;
     const vExag = meta.vExag || 1.6;
     const seaLevel = 0.0;
 
-    // Terrain Geometry
     const geom = new THREE.PlaneGeometry(worldW, worldD, demW - 1, demH - 1);
     geom.rotateX(-Math.PI / 2);
     const posAttr = geom.attributes.position;
@@ -925,22 +1160,22 @@
 
     const satTex = new THREE.Texture(satImg);
     satTex.encoding = THREE.sRGBEncoding;
-    satTex.anisotropy = Math.min(4, App.renderer.capabilities.getMaxAnisotropy());
+    satTex.anisotropy = Math.min(8, App.renderer.capabilities.getMaxAnisotropy());
     satTex.needsUpdate = true;
 
-    const terrainMat = createTerrainMaterial(satTex);
-    const terrainMesh = new THREE.Mesh(geom, terrainMat);
+    const terrainMesh = new THREE.Mesh(geom, createTerrainMaterial(satTex));
+    terrainMesh.receiveShadow = true;
 
     const group3D = new THREE.Group();
     group3D.add(terrainMesh);
-
-    const skirtMesh = buildDioramaSkirt(demDm, demW, demH, worldW, worldD, yScale, vExag, seaLevel);
-    group3D.add(skirtMesh);
+    group3D.add(buildDioramaPlinth(demDm, demW, demH, worldW, worldD, yScale, vExag, seaLevel));
 
     const bldMesh = buildBuildingsMesh(bldTxt, demDm, demW, demH, worldW, worldD, yScale, vExag, seaLevel);
     if (bldMesh) group3D.add(bldMesh);
 
-    // Helper: convert (lon, lat) -> 3D world point on terrain surface
+    const cloudLayer = buildCloudLayer(maxWorldY);
+    group3D.add(cloudLayer.group);
+
     function geoToWorld(lon, lat, extraY) {
       const u = Math.max(0, Math.min(1, (lon - lonMin) / (lonMax - lonMin)));
       const v = Math.max(0, Math.min(1, (latMax - lat) / (latMax - latMin)));
@@ -951,12 +1186,12 @@
       return new THREE.Vector3((u - 0.5) * worldW, baseY + (extraY || 0), (v - 0.5) * worldD);
     }
 
-    // 3D Landmark Pin Stems (subtle glowing dots on surface)
+    // Subtle glowing 3D pin beacons on terrain surface
     const pinGroup = new THREE.Group();
     const pinPositions = new Map();
-    const pinDotGeo = new THREE.SphereGeometry(0.0085, 10, 10);
+    const pinDotGeo = new THREE.SphereGeometry(0.007, 10, 10);
     meta.marks.forEach((m) => {
-      const p = geoToWorld(m.lon, m.lat, 0.012);
+      const p = geoToWorld(m.lon, m.lat, 0.01);
       pinPositions.set(m.id, p);
       const col = m.type === "peak" ? 0xc084fc : m.type === "beach" ? 0xffd84d : m.go ? 0x22f5d8 : 0x38bdf8;
       const dot = new THREE.Mesh(pinDotGeo, new THREE.MeshBasicMaterial({ color: col }));
@@ -965,24 +1200,7 @@
     });
     group3D.add(pinGroup);
 
-    // 3D Fantasy Creatures for this view
-    const creaturesGroup = new THREE.Group();
-    const creatureEntries = [];
-    if (window.HOLO_FANTASY) {
-      const list = window.HOLO_FANTASY.getCreaturesForView(viewDef.id);
-      list.forEach((c) => {
-        const basePos = geoToWorld(c.lon, c.lat, c.altOffset || 0.02);
-        const mesh = window.HOLO_FANTASY.buildCreatureMesh(c);
-        mesh.scale.setScalar(0.055);
-        mesh.position.copy(basePos);
-        creaturesGroup.add(mesh);
-        creatureEntries.push({ creature: c, mesh, basePos });
-      });
-    }
-    creaturesGroup.visible = App.targetStyle === 2;
-    group3D.add(creaturesGroup);
-
-    return {
+    const bundle = {
       id: viewDef.id,
       viewDef,
       meta,
@@ -991,13 +1209,38 @@
       group3D,
       terrainMesh,
       bldMesh,
+      cloudLayer,
       pinGroup,
       pinPositions,
-      creaturesGroup,
-      creatureEntries,
+      creaturesGroup: null,
+      creatureEntries: [],
+      fantasyProps: null,
       maxWorldY,
       geoToWorld,
     };
+
+    // Build Fantasy World: Sculpted 3D Creatures + Floating Hallelujah Islands + Beacons + 600 Spores!
+    const creaturesGroup = new THREE.Group();
+    if (window.HOLO_FANTASY) {
+      const list = window.HOLO_FANTASY.getCreaturesForView(viewDef.id);
+      list.forEach((c) => {
+        const basePos = geoToWorld(c.lon, c.lat, c.altOffset || 0.02);
+        const mesh = window.HOLO_FANTASY.buildCreatureMesh(c);
+        mesh.scale.setScalar(0.062);
+        mesh.position.copy(basePos);
+        creaturesGroup.add(mesh);
+        bundle.creatureEntries.push({ creature: c, mesh, basePos });
+      });
+      if (typeof window.HOLO_FANTASY.buildFantasyWorldProps === "function") {
+        bundle.fantasyProps = window.HOLO_FANTASY.buildFantasyWorldProps(bundle);
+        creaturesGroup.add(bundle.fantasyProps.group);
+      }
+    }
+    creaturesGroup.visible = App.targetStyle === 2;
+    group3D.add(creaturesGroup);
+    bundle.creaturesGroup = creaturesGroup;
+
+    return bundle;
   }
 
   async function loadView(viewId, silent) {
@@ -1024,19 +1267,14 @@
         }
         putViewInLRU(viewId, bundle);
       } else {
-        // Touch in LRU
         putViewInLRU(viewId, bundle);
       }
-
       if (myToken !== App.loadToken) return;
 
-      // Hide previously active bundle without disposing (kept in LRU up to 2!)
       if (App.activeBundle && App.activeBundle !== bundle) {
         App.activeBundle.group3D.visible = false;
       }
-      if (!bundle.group3D.parent) {
-        App.worldRoot.add(bundle.group3D);
-      }
+      if (!bundle.group3D.parent) App.worldRoot.add(bundle.group3D);
       bundle.group3D.visible = true;
       App.activeBundle = bundle;
 
@@ -1044,10 +1282,8 @@
       SHARED_UNIFORMS.uMaxElev.value = bundle.maxWorldY;
       SHARED_UNIFORMS.uSeaLevel.value = 0.0;
 
-      // Apply current style visibility (Fantasy hides buildings, shows creatures!)
       syncStyleVisibility();
 
-      // Fly camera smoothly to view default azimuth/elevation
       App.camTargetGoal.set(0, bundle.maxWorldY * 0.22, 0);
       App.camAzGoal = (viewDef.az * Math.PI) / 180;
       App.camElGoal = (viewDef.el * Math.PI) / 180;
@@ -1064,40 +1300,73 @@
   }
 
   // ------------------------------------------------------------------------
-  // Visual Style Switching (Real -> Paper -> Fantasy)
+  // Visual Style Switching (Real | Paper | Fantasy)
   // ------------------------------------------------------------------------
   function syncStyleVisibility() {
     if (!App.activeBundle) return;
     const isFantasy = App.targetStyle === 2;
-    if (App.activeBundle.bldMesh) {
-      App.activeBundle.bldMesh.visible = !isFantasy;
+    const isPaper = App.targetStyle === 1;
+    if (App.activeBundle.bldMesh) App.activeBundle.bldMesh.visible = !isFantasy;
+    if (App.activeBundle.creaturesGroup) App.activeBundle.creaturesGroup.visible = isFantasy;
+
+    // Tune scene lighting cinematically per style!
+    if (App.sunLight && App.hemiLight && App.rimLight && App.renderer) {
+      if (isFantasy) {
+        App.sunLight.color.setHex(0xb8d4ff);
+        App.sunLight.intensity = 1.15;
+        App.hemiLight.color.setHex(0x6888e8);
+        App.hemiLight.groundColor.setHex(0x090b24);
+        App.hemiLight.intensity = 0.72;
+        App.rimLight.color.setHex(0x22f5d8);
+        App.rimLight.intensity = 1.1;
+        App.renderer.toneMappingExposure = 1.14;
+      } else if (isPaper) {
+        App.sunLight.color.setHex(0xfffaf0);
+        App.sunLight.intensity = 1.25;
+        App.hemiLight.color.setHex(0xebf7ff);
+        App.hemiLight.groundColor.setHex(0x1f2d48);
+        App.hemiLight.intensity = 0.74;
+        App.rimLight.color.setHex(0x7dd3fc);
+        App.rimLight.intensity = 0.45;
+        App.renderer.toneMappingExposure = 0.96;
+      } else {
+        App.sunLight.color.setHex(0xfff1d6);
+        App.sunLight.intensity = 1.48;
+        App.hemiLight.color.setHex(0xdff5ff);
+        App.hemiLight.groundColor.setHex(0x11223d);
+        App.hemiLight.intensity = 0.78;
+        App.rimLight.color.setHex(0x38bdf8);
+        App.rimLight.intensity = 0.52;
+        App.renderer.toneMappingExposure = 1.05;
+      }
     }
-    if (App.activeBundle.creaturesGroup) {
-      App.activeBundle.creaturesGroup.visible = isFantasy;
-    }
+
     document.body.classList.toggle("mode-fantasy", isFantasy);
-    document.body.classList.toggle("mode-paper", App.targetStyle === 1);
+    document.body.classList.toggle("mode-paper", isPaper);
+
+    // Sync segmented style buttons + legacy toggle button
+    document.querySelectorAll("[data-style-choice]").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.styleChoice) === App.targetStyle);
+    });
+    const legacyBtn = document.getElementById("btn-style");
+    if (legacyBtn) {
+      const lbl = legacyBtn.querySelector(".hud-btn-label");
+      if (lbl) lbl.textContent = ["Real", "Paper", "Fantasy"][App.targetStyle];
+      legacyBtn.dataset.style = App.styleName[App.targetStyle];
+    }
   }
 
   function setStyle(idx) {
     App.targetStyle = ((idx % 3) + 3) % 3;
     syncStyleVisibility();
-    SFX.style();
-
-    const labels = ["Real", "Paper", "Fantasy"];
-    const btn = document.getElementById("btn-style");
-    if (btn) {
-      btn.querySelector(".hud-btn-label").textContent = labels[App.targetStyle];
-      btn.dataset.style = App.styleName[App.targetStyle];
-    }
-
+    SFX.style(App.targetStyle);
     if (App.activeBundle) rebuildPinLabels(App.activeBundle);
     if (App.targetStyle === 2 && App.activeBundle) {
       const here = App.activeBundle.creatureEntries.length;
       if (here > 0) {
-        showToast(`Fantasy Mode · ${here} creature${here > 1 ? "s" : ""} spotted here!`);
+        showToast(`Fantasy Realm · ${here} mythic creature${here > 1 ? "s" : ""} spotted here`);
       } else {
-        showToast("Fantasy Mode · Explore other views to find hidden creatures!");
+        showToast("Fantasy Realm · Explore other views to discover hidden creatures");
       }
     }
   }
@@ -1111,12 +1380,7 @@
       if (el.offsetParent === null) return;
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
-        rects.push({
-          left: r.left - 6,
-          top: r.top - 6,
-          right: r.right + 6,
-          bottom: r.bottom + 6,
-        });
+        rects.push({ left: r.left - 5, top: r.top - 5, right: r.right + 5, bottom: r.bottom + 5 });
       }
     });
     App.hudRects = rects;
@@ -1135,7 +1399,6 @@
 
     const isFantasy = App.targetStyle === 2;
 
-    // 1. Landmark pin labels
     bundle.meta.marks.forEach((mark) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -1158,7 +1421,6 @@
       });
     });
 
-    // 2. Fantasy Creature Mini-Cards on the Map!
     if (isFantasy && window.HOLO_FANTASY) {
       bundle.creatureEntries.forEach((entry) => {
         const c = entry.creature;
@@ -1185,7 +1447,7 @@
           id: c.id,
           entry,
           el: btn,
-          priority: 10, // Highest priority in Fantasy mode!
+          priority: 10,
         });
       });
     }
@@ -1201,43 +1463,39 @@
     const w = stageRect.width;
     const h = stageRect.height;
 
-    // Measure HUD obstacles every 0.5 s (500 ms), NEVER every frame!
+    // Measure HUD obstacles strictly every 0.5 s (500 ms)
     if (now - App.lastHudMeasure >= 500) {
       measureHudRects();
       App.lastHudMeasure = now;
     }
 
     const items = [];
-    const isFantasy = App.targetStyle === 2;
-
-    // Collect creature mini-cards (if Fantasy mode)
-    if (isFantasy) {
+    if (App.targetStyle === 2) {
       App.creatureLabelEls.forEach((item) => {
         const p = item.entry.mesh.position;
-        _projVec.set(p.x, p.y + 0.048, p.z).project(App.camera);
-        if (_projVec.z > 1) {
-          item.el.classList.add("occluded");
-          return;
-        }
-        const sx = (_projVec.x * 0.5 + 0.5) * w;
-        const sy = (-_projVec.y * 0.5 + 0.5) * h;
-        items.push({ item, sx, sy, prio: item.id === App.selectedId ? 100 : item.priority });
+        _projVec.set(p.x, p.y + 0.056, p.z).project(App.camera);
+        if (_projVec.z > 1) { item.el.classList.add("occluded"); return; }
+        items.push({
+          item,
+          sx: (_projVec.x * 0.5 + 0.5) * w,
+          sy: (-_projVec.y * 0.5 + 0.5) * h,
+          prio: item.id === App.selectedId ? 100 : item.priority,
+        });
       });
     }
 
-    // Collect landmark pins
     App.labelEls.forEach((item) => {
       if (!item.worldPos) return;
       _projVec.copy(item.worldPos);
       _projVec.y += 0.015;
       _projVec.project(App.camera);
-      if (_projVec.z > 1) {
-        item.el.classList.add("occluded");
-        return;
-      }
-      const sx = (_projVec.x * 0.5 + 0.5) * w;
-      const sy = (-_projVec.y * 0.5 + 0.5) * h;
-      items.push({ item, sx, sy, prio: item.id === App.selectedId ? 90 : item.priority });
+      if (_projVec.z > 1) { item.el.classList.add("occluded"); return; }
+      items.push({
+        item,
+        sx: (_projVec.x * 0.5 + 0.5) * w,
+        sy: (-_projVec.y * 0.5 + 0.5) * h,
+        prio: item.id === App.selectedId ? 90 : item.priority,
+      });
     });
 
     items.sort((a, b) => b.prio - a.prio);
@@ -1246,43 +1504,31 @@
     for (let i = 0; i < items.length; i++) {
       const { item, sx, sy } = items[i];
       const el = item.el;
-      const bw = el.offsetWidth || 100;
-      const bh = el.offsetHeight || 30;
+      const bw = el.offsetWidth || 92;
+      const bh = el.offsetHeight || 28;
 
-      // Out of stage viewport bounds check
       if (sx < bw * 0.5 + 6 || sx > w - bw * 0.5 - 6 || sy < bh + 8 || sy > h - 10) {
         el.classList.add("occluded");
         continue;
       }
 
-      // Screen-space rect (offset to viewport coords for comparing against HUD rects)
       const screenBox = {
-        left: stageRect.left + sx - bw * 0.5 - 4,
-        top: stageRect.top + sy - bh - 6,
-        right: stageRect.left + sx + bw * 0.5 + 4,
-        bottom: stageRect.top + sy + 4,
+        left: stageRect.left + sx - bw * 0.5 - 3,
+        top: stageRect.top + sy - bh - 5,
+        right: stageRect.left + sx + bw * 0.5 + 3,
+        bottom: stageRect.top + sy + 3,
       };
 
-      let hitsHud = false;
+      let blocked = false;
       for (let j = 0; j < App.hudRects.length; j++) {
-        if (rectsOverlap(screenBox, App.hudRects[j])) {
-          hitsHud = true;
-          break;
+        if (rectsOverlap(screenBox, App.hudRects[j])) { blocked = true; break; }
+      }
+      if (!blocked) {
+        for (let j = 0; j < placed.length; j++) {
+          if (rectsOverlap(screenBox, placed[j])) { blocked = true; break; }
         }
       }
-      if (hitsHud) {
-        el.classList.add("occluded");
-        continue;
-      }
-
-      let hitsLabel = false;
-      for (let j = 0; j < placed.length; j++) {
-        if (rectsOverlap(screenBox, placed[j])) {
-          hitsLabel = true;
-          break;
-        }
-      }
-      if (hitsLabel) {
+      if (blocked) {
         el.classList.add("occluded");
         continue;
       }
@@ -1307,19 +1553,16 @@
     if (!App.activeBundle) return;
     App.selectedId = mark.id;
     const p = App.activeBundle.pinPositions.get(mark.id);
-    if (p) flyToPoint(p, 0.72, 34);
+    if (p) flyToPoint(p, 0.7, 33);
     openLandmarkCard(mark);
   }
 
   function onSelectCreature(entry) {
     const c = entry.creature;
     App.selectedId = c.id;
-    // Frame flying creatures cleanly in view by targeting their real 3D altitude!
     const target = entry.mesh.position.clone();
     const isFlying = c.mode === "fly";
-    const camEl = isFlying ? 22 : 30;
-    const camDist = isFlying ? 0.58 : 0.62;
-    flyToPoint(target, camDist, camEl);
+    flyToPoint(target, isFlying ? 0.56 : 0.6, isFlying ? 21 : 29);
 
     const isNew = window.HOLO_FANTASY.markFound(c.id);
     updateHuntCounter();
@@ -1361,6 +1604,7 @@
 
     const typeLabel = mark.type.charAt(0).toUpperCase() + mark.type.slice(1);
     const elevBadge = mark.elev ? `<span class="lc-chip">${mark.elev} m</span>` : "";
+    const coordStr = `${Math.abs(mark.lat).toFixed(3)}°${mark.lat >= 0 ? "N" : "S"}, ${Math.abs(mark.lon).toFixed(3)}°${mark.lon >= 0 ? "E" : "W"}`;
     const openViewBtn = mark.go
       ? `<button type="button" class="btn-primary" id="lc-open-view">Open ${escapeHtml(mark.name)} View ↗</button>`
       : "";
@@ -1369,14 +1613,18 @@
       <div class="landmark-card">
         <div class="lc-media">
           <img id="lc-img" src="${photoSrc}" alt="${escapeHtml(mark.name)}" loading="eager" />
+          <div class="lc-scrim"></div>
           ${isRender ? `<span class="lc-render-pill">Aerial 3D Render</span>` : ""}
-          <div class="lc-chips">
-            <span class="lc-chip lc-type-${mark.type}">${typeLabel}</span>
-            ${elevBadge}
+          <div class="lc-media-overlay">
+            <div class="lc-chips">
+              <span class="lc-chip lc-type-${mark.type}">${typeLabel}</span>
+              ${elevBadge}
+              <span class="lc-chip lc-coord">${coordStr}</span>
+            </div>
+            <h2 class="lc-title">${escapeHtml(mark.name)}</h2>
           </div>
         </div>
         <div class="lc-credit">${creditHtml}</div>
-        <h2 class="lc-title">${escapeHtml(mark.name)}</h2>
         <p class="lc-desc">${escapeHtml(desc)}</p>
         <div class="lc-actions">
           <button type="button" class="btn-secondary" id="lc-fly-to">Fly To</button>
@@ -1384,7 +1632,6 @@
         </div>
       </div>`;
 
-    // Fallback to Aerial 3D Render if a Wikimedia image fails to load!
     const imgEl = document.getElementById("lc-img");
     if (imgEl && !isRender) {
       imgEl.onerror = function () {
@@ -1399,7 +1646,7 @@
 
     document.getElementById("lc-fly-to").addEventListener("click", () => {
       const p = App.activeBundle && App.activeBundle.pinPositions.get(mark.id);
-      if (p) flyToPoint(p, 0.56, 30);
+      if (p) flyToPoint(p, 0.54, 29);
     });
     const goBtn = document.getElementById("lc-open-view");
     if (goBtn && mark.go) {
@@ -1408,7 +1655,6 @@
         loadView(mark.go);
       });
     }
-
     showCardPanel("landmark");
   }
 
@@ -1422,12 +1668,8 @@
 
     const shell = content.querySelector(".tc-shell");
     const stage = document.getElementById("tc-3d-stage");
-    if (stage) {
-      window.HOLO_FANTASY.mountCardPreview(stage, creature);
-    }
-    if (shell) {
-      window.HOLO_FANTASY.attachFoilTilt(shell, stage);
-    }
+    if (stage) window.HOLO_FANTASY.mountCardPreview(stage, creature);
+    if (shell) window.HOLO_FANTASY.attachFoilTilt(shell, stage);
   }
 
   function showCardPanel(kind) {
@@ -1435,8 +1677,8 @@
     if (!panel) return;
     panel.dataset.kind = kind;
     panel.classList.add("open");
-    document.body.classList.add("card-open"); // hides hint text + triggers side-by-side layout on unfold!
-    setTimeout(handleResize, 260);
+    document.body.classList.add("card-open");
+    setTimeout(handleResize, 280);
   }
 
   function closeCard() {
@@ -1448,7 +1690,7 @@
       window.HOLO_FANTASY.destroyCardPreview();
       window.HOLO_FANTASY.detachFoilTilt();
     }
-    setTimeout(handleResize, 260);
+    setTimeout(handleResize, 280);
   }
 
   function escapeHtml(s) {
@@ -1456,14 +1698,12 @@
   }
 
   // ------------------------------------------------------------------------
-  // Creature Hunt Sheet & Counter
+  // Creature Hunt Sheet
   // ------------------------------------------------------------------------
   function updateHuntCounter() {
     if (!window.HOLO_FANTASY) return;
-    const found = window.HOLO_FANTASY.getFoundCount();
-    const total = window.HOLO_FANTASY.getTotalCount();
     const el = document.getElementById("hunt-count");
-    if (el) el.textContent = `${found} / ${total}`;
+    if (el) el.textContent = `${window.HOLO_FANTASY.getFoundCount()} / ${window.HOLO_FANTASY.getTotalCount()}`;
   }
 
   function openHuntSheet() {
@@ -1479,7 +1719,7 @@
 
     const statusLine =
       remaining === 0
-        ? "All 12 legendary creatures discovered! Tap any card to inspect its 3D figure."
+        ? "All 12 mythic creatures discovered! Tap any card to inspect its sculpted 3D figure."
         : `${remaining} creature${remaining === 1 ? " is" : "s are"} still hiding across Seychelles, Cape Town & Dubai. Switch to Fantasy mode to spot them!`;
 
     const rows = window.HOLO_FANTASY.CREATURES.map((c) => {
@@ -1489,7 +1729,7 @@
         <button type="button" class="hunt-row ${isFound ? "found" : "hidden-one"}" data-cid="${c.id}" data-vid="${c.viewId}">
           <span class="hunt-pip" style="background:${el.color}">${el.icon}</span>
           <span class="hunt-row-info">
-            <strong>${isFound ? c.name : "??? · Hidden Creature"}</strong>
+            <strong>${isFound ? c.name : "??? · Mythic Creature"}</strong>
             <span>${isFound ? `${c.regionName} · ${c.hp} HP · ${c.rarity}` : c.hint}</span>
           </span>
           <span class="hunt-row-cta">${isFound ? "Card" : "Go ↗"}</span>
@@ -1508,11 +1748,10 @@
         } else {
           if (App.targetStyle !== 2) setStyle(2);
           if (App.currentViewId !== vid) loadView(vid);
-          else showToast(`Look closely around ${c.regionName}!`);
+          else showToast(`Search carefully around ${c.regionName}!`);
         }
       });
     });
-
     modal.classList.remove("hidden");
   }
 
@@ -1520,10 +1759,7 @@
   // Hologram Mode (On-Device Front Camera Head Tracking + Cyan Scanlines)
   // ------------------------------------------------------------------------
   function requestHoloMode() {
-    if (App.holoActive) {
-      stopHoloMode();
-      return;
-    }
+    if (App.holoActive) { stopHoloMode(); return; }
     SFX.tap();
     const promptModal = document.getElementById("holo-prompt");
     if (promptModal) promptModal.classList.remove("hidden");
@@ -1555,11 +1791,9 @@
         App.holoCanvas.width = 64;
         App.holoCanvas.height = 48;
         App.holoCtx = App.holoCanvas.getContext("2d", { willReadFrequently: true });
-
         if ("FaceDetector" in window) {
           try { App.holoDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }); } catch (_) {}
         }
-
         App.holoTimer = setInterval(sampleHeadPosition, 80);
         showToast("Hologram Active · Move your head for 3D parallax (on-device)");
       } catch (_) {
@@ -1568,16 +1802,14 @@
     } else {
       showToast("Hologram Active · Tilt device or drag for parallax");
     }
-
-    // Also blend gentle device orientation tilt if available
     window.addEventListener("deviceorientation", onHoloOrient);
   }
 
   function onHoloOrient(e) {
     if (!App.holoActive || App.holoStream) return;
     if (e.gamma == null || e.beta == null) return;
-    App.holoHeadXGoal = Math.max(-1, Math.min(1, e.gamma / 30));
-    App.holoHeadYGoal = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+    App.holoHeadXGoal = Math.max(-1, Math.min(1, e.gamma / 28));
+    App.holoHeadYGoal = Math.max(-1, Math.min(1, (e.beta - 45) / 28));
   }
 
   async function sampleHeadPosition() {
@@ -1589,13 +1821,11 @@
           const bb = faces[0].boundingBox;
           const vw = App.holoVideo.videoWidth || 160;
           const vh = App.holoVideo.videoHeight || 120;
-          // Mirror X because front camera is mirrored
           App.holoHeadXGoal = -(((bb.x + bb.width * 0.5) / vw) * 2 - 1);
           App.holoHeadYGoal = -(((bb.y + bb.height * 0.5) / vh) * 2 - 1);
           return;
         }
       }
-      // Lightweight on-device pure-JS skin-tone / bright face centroid tracker (works on iOS Safari!)
       App.holoCtx.drawImage(App.holoVideo, 0, 0, 64, 48);
       const data = App.holoCtx.getImageData(0, 0, 64, 48).data;
       let sumX = 0, sumY = 0, wSum = 0;
@@ -1603,21 +1833,16 @@
         for (let x = 6; x < 58; x++) {
           const i = (y * 64 + x) * 4;
           const r = data[i], g = data[i + 1], b = data[i + 2];
-          // Broad YCbCr-inspired skin/warm-face tone detector
           const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
           const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
           if (cr > 132 && cr < 178 && cb > 75 && cb < 130 && r > 60) {
-            sumX += x;
-            sumY += y;
-            wSum += 1;
+            sumX += x; sumY += y; wSum += 1;
           }
         }
       }
       if (wSum > 25) {
-        const cx = sumX / wSum / 64;
-        const cy = sumY / wSum / 48;
-        App.holoHeadXGoal = Math.max(-1, Math.min(1, -(cx * 2 - 1) * 1.6));
-        App.holoHeadYGoal = Math.max(-1, Math.min(1, -(cy * 2 - 1) * 1.4));
+        App.holoHeadXGoal = Math.max(-1, Math.min(1, -((sumX / wSum / 64) * 2 - 1) * 1.6));
+        App.holoHeadYGoal = Math.max(-1, Math.min(1, -((sumY / wSum / 48) * 2 - 1) * 1.4));
       }
     } catch (_) {}
   }
@@ -1627,40 +1852,28 @@
     document.body.classList.remove("mode-holo");
     const btn = document.getElementById("btn-holo");
     if (btn) btn.classList.remove("active");
-    if (App.holoTimer) {
-      clearInterval(App.holoTimer);
-      App.holoTimer = 0;
-    }
-    if (App.holoStream) {
-      App.holoStream.getTracks().forEach((t) => t.stop());
-      App.holoStream = null;
-    }
+    if (App.holoTimer) { clearInterval(App.holoTimer); App.holoTimer = 0; }
+    if (App.holoStream) { App.holoStream.getTracks().forEach((t) => t.stop()); App.holoStream = null; }
     App.holoVideo = null;
     App.holoHeadXGoal = 0;
     App.holoHeadYGoal = 0;
     window.removeEventListener("deviceorientation", onHoloOrient);
-    if (App.camera) {
-      App.camera.clearViewOffset();
-      App.camera.updateProjectionMatrix();
-    }
+    if (App.camera) { App.camera.clearViewOffset(); App.camera.updateProjectionMatrix(); }
     SFX.holo(false);
   }
 
   // ------------------------------------------------------------------------
-  // Orbit, Pinch Zoom & Pan Pointer Controls
+  // Orbit, Pinch Zoom & Pan Controls
   // ------------------------------------------------------------------------
   function initControls() {
     const el = App.canvas;
     const pointers = new Map();
-    let prevDist = 0;
-    let prevMid = null;
+    let prevDist = 0, prevMid = null;
 
     function getPair() {
       const arr = Array.from(pointers.values());
-      const dx = arr[1].x - arr[0].x;
-      const dy = arr[1].y - arr[0].y;
       return {
-        dist: Math.hypot(dx, dy),
+        dist: Math.hypot(arr[1].x - arr[0].x, arr[1].y - arr[0].y),
         mx: (arr[0].x + arr[1].x) * 0.5,
         my: (arr[0].y + arr[1].y) * 0.5,
       };
@@ -1668,10 +1881,8 @@
 
     function panBy(dx, dy) {
       const scale = App.camDist * 0.0014;
-      const rightX = Math.cos(App.camAz);
-      const rightZ = -Math.sin(App.camAz);
-      const fwdX = -Math.sin(App.camAz);
-      const fwdZ = -Math.cos(App.camAz);
+      const rightX = Math.cos(App.camAz), rightZ = -Math.sin(App.camAz);
+      const fwdX = -Math.sin(App.camAz), fwdZ = -Math.cos(App.camAz);
       App.camTargetGoal.x = Math.max(-0.68, Math.min(0.68, App.camTargetGoal.x - (rightX * dx - fwdX * dy) * scale));
       App.camTargetGoal.z = Math.max(-0.68, Math.min(0.68, App.camTargetGoal.z - (rightZ * dx - fwdZ * dy) * scale));
     }
@@ -1689,27 +1900,18 @@
     el.addEventListener("pointermove", (e) => {
       if (!pointers.has(e.pointerId)) return;
       const prev = pointers.get(e.pointerId);
-      const dx = e.clientX - prev.x;
-      const dy = e.clientY - prev.y;
-      prev.x = e.clientX;
-      prev.y = e.clientY;
-
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      prev.x = e.clientX; prev.y = e.clientY;
       if (pointers.size === 1) {
-        if (prev.btn === 2 || prev.shift) {
-          panBy(dx, dy);
-        } else {
+        if (prev.btn === 2 || prev.shift) panBy(dx, dy);
+        else {
           App.camAzGoal -= dx * 0.0068;
           App.camElGoal = Math.max(0.18, Math.min(1.42, App.camElGoal + dy * 0.0056));
         }
       } else if (pointers.size === 2) {
         const pair = getPair();
-        if (prevDist > 0) {
-          const factor = prevDist / Math.max(10, pair.dist);
-          App.camDistGoal = Math.max(0.36, Math.min(2.35, App.camDistGoal * factor));
-        }
-        if (prevMid) {
-          panBy(pair.mx - prevMid.x, pair.my - prevMid.y);
-        }
+        if (prevDist > 0) App.camDistGoal = Math.max(0.36, Math.min(2.35, App.camDistGoal * (prevDist / Math.max(10, pair.dist))));
+        if (prevMid) panBy(pair.mx - prevMid.x, pair.my - prevMid.y);
         prevDist = pair.dist;
         prevMid = { x: pair.mx, y: pair.my };
       }
@@ -1717,24 +1919,15 @@
 
     function endPtr(e) {
       pointers.delete(e.pointerId);
-      if (pointers.size < 2) {
-        prevDist = 0;
-        prevMid = null;
-      }
+      if (pointers.size < 2) { prevDist = 0; prevMid = null; }
     }
     el.addEventListener("pointerup", endPtr);
     el.addEventListener("pointercancel", endPtr);
     el.addEventListener("contextmenu", (e) => e.preventDefault());
-
-    el.addEventListener(
-      "wheel",
-      (e) => {
-        e.preventDefault();
-        const factor = e.deltaY > 0 ? 1.08 : 0.92;
-        App.camDistGoal = Math.max(0.36, Math.min(2.35, App.camDistGoal * factor));
-      },
-      { passive: false }
-    );
+    el.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      App.camDistGoal = Math.max(0.36, Math.min(2.35, App.camDistGoal * (e.deltaY > 0 ? 1.08 : 0.92)));
+    }, { passive: false });
   }
 
   // ------------------------------------------------------------------------
@@ -1760,12 +1953,10 @@
   }
 
   function updateNavUI(viewDef) {
-    // Highlight active group tab
     document.querySelectorAll(".group-tab").forEach((b) => {
       b.classList.toggle("active", b.dataset.group === viewDef.group);
     });
 
-    // Populate view pills for active group (excluding detail views like Victoria!)
     const viewBar = document.getElementById("view-pills");
     if (viewBar) {
       viewBar.innerHTML = "";
@@ -1775,10 +1966,7 @@
         backBtn.type = "button";
         backBtn.className = "view-pill view-back";
         backBtn.innerHTML = `← ${parentView ? parentView.nav : "Back"}`;
-        backBtn.addEventListener("click", () => {
-          SFX.tap();
-          loadView(viewDef.parent);
-        });
+        backBtn.addEventListener("click", () => { SFX.tap(); loadView(viewDef.parent); });
         viewBar.appendChild(backBtn);
 
         const curBtn = document.createElement("span");
@@ -1792,17 +1980,13 @@
           btn.className = `view-pill${v.id === viewDef.id ? " active" : ""}`;
           btn.textContent = v.nav;
           btn.addEventListener("click", () => {
-            if (v.id !== App.currentViewId) {
-              SFX.tap();
-              loadView(v.id);
-            }
+            if (v.id !== App.currentViewId) { SFX.tap(); loadView(v.id); }
           });
           viewBar.appendChild(btn);
         });
       }
     }
 
-    // Update header title, subtitle & live local clock
     const titleEl = document.getElementById("view-title");
     const subEl = document.getElementById("view-subtitle");
     if (titleEl) titleEl.textContent = viewDef.name;
@@ -1820,12 +2004,11 @@
     const clockEl = document.getElementById("local-clock");
     if (!clockEl || !viewDef) return;
     try {
-      const fmt = new Intl.DateTimeFormat([], {
+      clockEl.textContent = new Intl.DateTimeFormat([], {
         timeZone: viewDef.tz,
         hour: "2-digit",
         minute: "2-digit",
-      });
-      clockEl.textContent = fmt.format(new Date());
+      }).format(new Date());
     } catch (_) {
       clockEl.textContent = "";
     }
@@ -1842,7 +2025,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // Main Render Loop (60 fps target, Adaptive DPR, Pause when hidden)
+  // Main 60 fps Render Loop
   // ------------------------------------------------------------------------
   const tStart = performance.now();
 
@@ -1852,24 +2035,17 @@
 
     const elapsed = (now - tStart) * 0.001;
     SHARED_UNIFORMS.uTime.value = elapsed;
+    SHARED_UNIFORMS.uStyle.value += (App.targetStyle - SHARED_UNIFORMS.uStyle.value) * 0.11;
+    SHARED_UNIFORMS.uHolo.value += ((App.holoActive ? 1 : 0) - SHARED_UNIFORMS.uHolo.value) * 0.1;
 
-    // Smoothly transition shader uniforms
-    SHARED_UNIFORMS.uStyle.value += (App.targetStyle - SHARED_UNIFORMS.uStyle.value) * 0.12;
-    const holoGoal = App.holoActive ? 1.0 : 0.0;
-    SHARED_UNIFORMS.uHolo.value += (holoGoal - SHARED_UNIFORMS.uHolo.value) * 0.1;
-
-    // Smoothly damp camera orbit & fly-to
     App.camTarget.lerp(App.camTargetGoal, 0.11);
     App.camAz += (App.camAzGoal - App.camAz) * 0.12;
     App.camEl += (App.camElGoal - App.camEl) * 0.12;
     App.camDist += (App.camDistGoal - App.camDist) * 0.12;
 
-    // Smoothly damp hologram head tracking parallax
     App.holoHeadX += (App.holoHeadXGoal - App.holoHeadX) * 0.12;
     App.holoHeadY += (App.holoHeadYGoal - App.holoHeadY) * 0.12;
 
-    const cosEl = Math.cos(App.camEl);
-    const sinEl = Math.sin(App.camEl);
     const eyeAz = App.camAz + App.holoHeadX * 0.24 * SHARED_UNIFORMS.uHolo.value;
     const eyeEl = Math.max(0.16, Math.min(1.44, App.camEl + App.holoHeadY * 0.16 * SHARED_UNIFORMS.uHolo.value));
 
@@ -1880,29 +2056,38 @@
     );
     App.camera.lookAt(App.camTarget);
 
-    // Off-axis frustum shift for genuine window-into-screen hologram depth!
     if (SHARED_UNIFORMS.uHolo.value > 0.01) {
       const stage = document.getElementById("map-stage");
       const sw = stage ? stage.clientWidth : window.innerWidth;
       const sh = stage ? stage.clientHeight : window.innerHeight;
-      const ox = -App.holoHeadX * sw * 0.065 * SHARED_UNIFORMS.uHolo.value;
-      const oy = App.holoHeadY * sh * 0.065 * SHARED_UNIFORMS.uHolo.value;
-      App.camera.setViewOffset(sw, sh, ox, oy, sw, sh);
+      App.camera.setViewOffset(
+        sw, sh,
+        -App.holoHeadX * sw * 0.065 * SHARED_UNIFORMS.uHolo.value,
+        App.holoHeadY * sh * 0.065 * SHARED_UNIFORMS.uHolo.value,
+        sw, sh
+      );
     } else if (App.camera.view && App.camera.view.enabled) {
       App.camera.clearViewOffset();
     }
 
-    // Animate Fantasy creatures in place!
-    if (App.activeBundle && App.targetStyle === 2 && window.HOLO_FANTASY) {
-      App.activeBundle.creatureEntries.forEach((entry) => {
-        window.HOLO_FANTASY.animateCreature(entry.mesh, entry.creature, elapsed, entry.basePos);
-      });
+    if (App.activeBundle) {
+      if (App.activeBundle.cloudLayer) {
+        App.activeBundle.cloudLayer.update(elapsed, SHARED_UNIFORMS.uStyle.value);
+      }
+      if (App.targetStyle === 2 && window.HOLO_FANTASY) {
+        App.activeBundle.creatureEntries.forEach((entry) => {
+          window.HOLO_FANTASY.animateCreature(entry.mesh, entry.creature, elapsed, entry.basePos);
+        });
+        if (App.activeBundle.fantasyProps) {
+          App.activeBundle.fantasyProps.update(elapsed);
+        }
+      }
     }
 
     App.renderer.render(App.scene, App.camera);
     updateLabels(now);
 
-    // Adaptive Pixel Ratio (every 1.2 s) to keep frame rate silky smooth at 60 fps
+    // Adaptive Pixel Ratio for steady 60 fps on mobile
     App.fpsFrames++;
     if (now - App.fpsLast >= 1200) {
       const fps = (App.fpsFrames * 1000) / (now - App.fpsLast);
@@ -1920,19 +2105,21 @@
   }
 
   // ------------------------------------------------------------------------
-  // Wire All UI Buttons & Boot
+  // Boot & Event Wiring
   // ------------------------------------------------------------------------
   async function boot() {
     buildTopNav();
     updateHuntCounter();
 
-    // Load Wikimedia photo credits
     try {
       const resp = await fetch("photos/credits.json");
       if (resp.ok) App.photoCredits = await resp.json();
     } catch (_) {}
 
-    // HUD buttons
+    // Direct 3-way segmented style buttons + cycle button
+    document.querySelectorAll("[data-style-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => setStyle(Number(btn.dataset.styleChoice)));
+    });
     const btnStyle = document.getElementById("btn-style");
     if (btnStyle) btnStyle.addEventListener("click", () => setStyle(App.targetStyle + 1));
 
@@ -1974,7 +2161,6 @@
     const btnCloseCard = document.getElementById("btn-close-card");
     if (btnCloseCard) btnCloseCard.addEventListener("click", () => { SFX.tap(); closeCard(); });
 
-    // Modal dismiss handlers
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
       btn.addEventListener("click", () => {
         SFX.tap();
@@ -1983,13 +2169,11 @@
       });
     });
 
-    // Hologram prompt buttons
     const holoAllow = document.getElementById("holo-allow-cam");
     if (holoAllow) holoAllow.addEventListener("click", () => startHoloMode(true));
     const holoTiltOnly = document.getElementById("holo-tilt-only");
     if (holoTiltOnly) holoTiltOnly.addEventListener("click", () => startHoloMode(false));
 
-    // Clock tick every 15 s
     App.clockTimer = setInterval(() => {
       const v = window.ATLAS_VIEWS.find((x) => x.id === App.currentViewId);
       if (v) updateLocalClock(v);
@@ -2001,7 +2185,6 @@
     App.rafId = requestAnimationFrame(animate);
   }
 
-  // Expose minimal debug / test hook
   window.HOLO_ATLAS = {
     loadView,
     setStyle,

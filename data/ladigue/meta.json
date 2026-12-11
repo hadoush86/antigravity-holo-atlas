@@ -7,11 +7,11 @@
     55.862,
     -4.335
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 2.2,
   "seaLevel": 0.0,
-  "maxElev": 328.2,
+  "maxElev": 327.8,
   "buildingCount": 2724,
   "marks": [
     {
@@ -21,7 +21,7 @@
       "lon": 55.82665,
       "lat": -4.37032,
       "verified": "Overture Places (276 m)",
-      "elev": 5
+      "elev": 2
     },
     {
       "id": "nid_daigle",
@@ -39,7 +39,7 @@
       "lon": 55.83226,
       "lat": -4.34745,
       "verified": "Overture Places (351 m)",
-      "elev": 8
+      "elev": 9
     },
     {
       "id": "grand_anse",
@@ -48,7 +48,7 @@
       "lon": 55.84431,
       "lat": -4.37132,
       "verified": "Overture Places (347 m)",
-      "elev": 34
+      "elev": 33
     },
     {
       "id": "anse_severe",

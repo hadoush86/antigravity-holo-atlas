@@ -728,14 +728,27 @@ def fetch_overture_buildings(view_id, bounds, max_buildings=24000):
             continue
         buildings.append({"h": round(h_m, 1), "pts": [[round(p[0], 6), round(p[1], 6)] for p in pts]})
 
-    # Ensure iconic Burj Khalifa reaches full 828m spire height in Downtown Dubai if Overture parts are shorter
+    # Ensure iconic Dubai landmarks match true architectural heights if Overture parts are simplified
     if view_id == "downtown":
         for b in buildings:
             cx = sum(p[0] for p in b["pts"]) / len(b["pts"])
             cy = sum(p[1] for p in b["pts"]) / len(b["pts"])
-            if abs(cx - 55.27438) < 0.0007 and abs(cy - 25.19720) < 0.0007:
-                if b["h"] > 120:
-                    b["h"] = max(b["h"], 828.0)
+            if abs(cx - 55.27438) < 0.0008 and abs(cy - 25.19720) < 0.0008 and b["h"] > 90:
+                b["h"] = max(b["h"], 828.0)
+            elif abs(cx - 55.2819) < 0.0007 and abs(cy - 25.2192) < 0.0007:
+                b["h"] = max(b["h"], 77.0)
+    elif view_id == "marina":
+        for b in buildings:
+            cx = sum(p[0] for p in b["pts"]) / len(b["pts"])
+            cy = sum(p[1] for p in b["pts"]) / len(b["pts"])
+            if abs(cx - 55.1452) < 0.0005 and abs(cy - 25.0869) < 0.0005:
+                b["h"] = max(b["h"], 306.0)
+    elif view_id == "olddubai":
+        for b in buildings:
+            cx = sum(p[0] for p in b["pts"]) / len(b["pts"])
+            cy = sum(p[1] for p in b["pts"]) / len(b["pts"])
+            if abs(cx - 55.3004) < 0.0006 and abs(cy - 25.2355) < 0.0006:
+                b["h"] = max(b["h"], 150.0)
 
     print(f"  [Overture] Got {len(buildings)} buildings for {view_id}")
     cache_path.write_text(json.dumps(buildings))
@@ -946,15 +959,22 @@ def refine_dem_and_water(dem_m, img_rgb, buildings, view):
         # Any non-ocean land pixel is strictly >= +1.5 m so shader NEVER colors streets blue!
         out_m = np.where(land_mask, np.maximum(out_m, 1.5), out_m)
 
-    # Encode water depth as negative decimetres based on distance from coastline!
-    # 0 px from shore -> -1 dm (reef shallows), far ocean -> -260 dm (deep sapphire)
+    # Encode smooth bathymetric depth as negative decimetres based on distance from coastline,
+    # with gentle Gaussian smoothing so coral-reef shallows wrap organically without circular lobes!
     dist_px = ndimage.distance_transform_edt(water_mask)
-    depth_dm = -np.clip(np.round(1.0 + dist_px * 6.5), 1, 260)
+    dist_smooth = ndimage.gaussian_filter(dist_px, sigma=1.4)
+    # Non-linear shelf curve: narrow bright lagoon near shore -> rapid dropoff to deep sapphire ocean
+    depth_dm = -np.clip(np.round(1.0 + (dist_smooth ** 1.28) * 11.5), 1, 260)
+
+    # Gentle coastal elevation smoothing on land to prevent jagged cliff staircases at shoreline
+    land_elev_smooth = ndimage.gaussian_filter(np.where(land_mask, out_m, 0.0), sigma=0.6)
+    land_w_smooth = np.maximum(0.2, ndimage.gaussian_filter(land_mask.astype(np.float32), sigma=0.6))
+    blended_land = np.where(out_m > 18.0, out_m, np.maximum(out_m, land_elev_smooth / land_w_smooth))
 
     dem_dm = np.where(
         water_mask,
         depth_dm,
-        np.clip(np.round(out_m * 10.0), 12, 32000),
+        np.clip(np.round(blended_land * 10.0), 12, 32000),
     ).astype(np.int16)
 
     return dem_dm
@@ -1116,8 +1136,10 @@ def main():
         vdir.mkdir(parents=True, exist_ok=True)
 
         bounds = view["bounds"]
-        # 1. Copernicus 30m DEM
-        dem_m, full_dem, full_tf = load_dem_for_bounds(bounds, view["demW"], view["demH"])
+        dem_w = 320
+        dem_h = 320
+        # 1. Copernicus 30m DEM (high-res 320x320 grid)
+        dem_m, full_dem, full_tf = load_dem_for_bounds(bounds, dem_w, dem_h)
 
         # 2. Sentinel-2 True-Colour Imagery (reprojected to EPSG:4326)
         img_rgb = fetch_sentinel2_image(bounds, view["imgW"], view["imgH"])
@@ -1182,7 +1204,7 @@ def main():
             baked_marks.append(m_out)
 
             # Fetch real photo from Wikimedia Commons
-            if m["id"] not in credits and m.get("wiki"):
+            if not os.environ.get("OFFLINE") and m["id"] not in credits and m.get("wiki"):
                 c = fetch_wiki_photo(m["wiki"], m["id"], m.get("photoQuery") or f"{m['name']} {view['region']}")
                 if c:
                     credits[m["id"]] = c
@@ -1193,8 +1215,8 @@ def main():
             "id": vid,
             "region": view["region"],
             "bounds": bounds,
-            "demW": view["demW"],
-            "demH": view["demH"],
+            "demW": dem_w,
+            "demH": dem_h,
             "vExag": view["vExag"],
             "seaLevel": view["seaLevel"],
             "maxElev": round(max_elev, 1),

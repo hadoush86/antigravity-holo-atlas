@@ -7,11 +7,11 @@
     55.162,
     25.105
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 1.2,
   "seaLevel": 0.0,
-  "maxElev": 29.0,
+  "maxElev": 28.7,
   "buildingCount": 3842,
   "marks": [
     {

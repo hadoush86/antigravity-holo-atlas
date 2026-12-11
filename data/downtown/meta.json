@@ -7,11 +7,11 @@
     55.308,
     25.226
   ],
-  "demW": 256,
-  "demH": 256,
+  "demW": 320,
+  "demH": 320,
   "vExag": 1.2,
   "seaLevel": 0.0,
-  "maxElev": 33.0,
+  "maxElev": 33.3,
   "buildingCount": 17799,
   "marks": [
     {
@@ -57,7 +57,7 @@
       "lon": 55.26219,
       "lat": 25.18536,
       "verified": "Overture Places (183 m)",
-      "elev": 11
+      "elev": 12
     },
     {
       "id": "difc",
@@ -66,7 +66,7 @@
       "lon": 55.28293,
       "lat": 25.21306,
       "verified": "Overture Places (300 m)",
-      "elev": 13
+      "elev": 12
     }
   ]
 }
